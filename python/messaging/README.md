@@ -17,7 +17,7 @@ extra software and arguments before running an example.
 | [discord_bot](discord_bot.py) | Discord bot example — bidirectional messaging via the gateway | `uv run --locked --extra discord python -m messaging.discord_bot` |
 | [edit_delete_by_platform_id](edit_delete_by_platform_id.py) | Edit and delete a platform's message by the id the platform gave it | `uv run --locked python -m messaging.edit_delete_by_platform_id` |
 | [edit_delete_messages](edit_delete_messages.py) | Message editing and deletion | `uv run --locked python -m messaging.edit_delete_messages` |
-| [elasticemail](elasticemail.py) | Elastic Email example — send an email through Elastic Email | `uv run --locked python -m messaging.elasticemail` |
+| [elasticemail](elasticemail.py) | Elastic Email example — send an email through Elastic Email | `uv run --locked --extra providers python -m messaging.elasticemail` |
 | [facebook_messenger](facebook_messenger.py) | Facebook Messenger example — receive and send messages via Messenger | `uv run --locked python -m messaging.facebook_messenger` |
 | [http_webhook](http_webhook.py) | HTTP webhook example — receive and send messages via generic HTTP | `uv run --locked python -m messaging.http_webhook` |
 | [location_sharing](location_sharing.py) | Location sharing between channels | `uv run --locked python -m messaging.location_sharing` |

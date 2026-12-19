@@ -5,7 +5,7 @@ your Elastic Email account.
 
 Run with:
     ELASTIC_EMAIL_API_KEY=... EMAIL_FROM=you@yourdomain.com EMAIL_TO=friend@example.com \
-        uv run --locked python -m messaging.elasticemail
+        uv run --locked --extra providers python -m messaging.elasticemail
 
 Environment variables:
     ELASTIC_EMAIL_API_KEY  Elastic Email API key (required)
@@ -18,10 +18,9 @@ Exits non-zero when Elastic Email refuses the send.
 from __future__ import annotations
 
 import asyncio
-import sys
 
 from roomkit import EmailChannel, InboundMessage, RoomKit, TextContent, WebSocketChannel
-from roomkit.providers.elasticemail import ElasticEmailConfig, ElasticEmailProvider
+from roomkit_providers.email.elasticemail import ElasticEmail, ElasticEmailConfig
 
 from shared import require_env
 
@@ -35,19 +34,16 @@ async def main() -> None:
         from_email=env["EMAIL_FROM"],
         from_name="RoomKit Demo",
     )
-    provider = ElasticEmailProvider(config)
+    async with RoomKit() as kit:
+        await send_email(kit, config, env["EMAIL_TO"])
 
-    # --- RoomKit setup -------------------------------------------------------
-    kit = RoomKit()
 
-    # The WebSocket channel acts as the message source (e.g. a user typing
-    # in a web UI).  The email channel is a broadcast target — when a message
-    # arrives from ws-system, RoomKit delivers it to email-main via the
-    # ElasticEmail provider.
+async def send_email(kit: RoomKit, config: ElasticEmailConfig, recipient: str) -> None:
+    """Broadcast one WebSocket message to the room's email channel."""
     ws = WebSocketChannel("ws-system")
     email_ch = EmailChannel(
         "email-main",
-        provider=provider,
+        provider=ElasticEmail(config),
         from_address=config.from_email,
     )
     kit.register_channel(ws)
@@ -59,14 +55,14 @@ async def main() -> None:
         "demo-room",
         "email-main",
         metadata={
-            "email_address": env["EMAIL_TO"],
+            "email_address": recipient,
             "subject": "Hello from RoomKit",
         },
     )
 
     # --- Send a message ------------------------------------------------------
     # The message enters from ws-system and gets broadcast to email-main,
-    # which triggers ElasticEmailProvider.send().
+    # which triggers ElasticEmail.send().
     result = await kit.process_inbound(
         InboundMessage(
             channel_id="ws-system",
@@ -80,9 +76,9 @@ async def main() -> None:
     email = result.delivery_results.get("email-main")
     if email is None or email.status == "failed":
         reason = email.error.message if email and email.error else "not delivered"
-        print(f"Email to {env['EMAIL_TO']} FAILED: {reason}")
+        print(f"Email to {recipient} FAILED: {reason}")
     else:
-        print(f"Email to {env['EMAIL_TO']} {email.status} (id={email.provider_message_id})")
+        print(f"Email to {recipient} {email.status} (id={email.provider_message_id})")
 
     # --- Show conversation history -------------------------------------------
     events = await kit.store.list_events("demo-room")
@@ -90,9 +86,8 @@ async def main() -> None:
     for ev in events:
         print(f"  [{ev.source.channel_id}] {ev.content.body}")  # type: ignore[union-attr]
 
-    await kit.close()  # also closes the provider's HTTP client
     if email is None or email.status == "failed":
-        sys.exit(1)
+        raise SystemExit(1)
     print("\nDone.")
 
 

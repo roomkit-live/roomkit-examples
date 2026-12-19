@@ -16,6 +16,11 @@ jobs:
       - run: make check
         env:
           RUSTUP_TOOLCHAIN: "1.92.0"
+      - name: Test the Elastic Email example with the published provider
+        working-directory: python
+        run: >-
+          uv run --locked --group test --with roomkit-providers==0.2.0
+          python -m pytest -q tests/test_elasticemail.py
 
   rust-integrations:
     runs-on: ubuntu-latest
