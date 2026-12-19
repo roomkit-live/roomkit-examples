@@ -1,6 +1,6 @@
 # RoomKit examples
 
-Explore 331 Python programs and 42 Rust examples by topic. The four
+Explore 333 Python programs and 43 Rust examples by topic. The four
 examples below show the same tasks in both languages. Start with a room
 that pauses after inactivity and closes when its timer expires.
 
@@ -45,9 +45,9 @@ and permissions. Some programs can make calls or control the desktop.
 | Models | [25](python/models/README.md) | [1](rust/models/README.md) |
 | Tools and skills | [29](python/tools/README.md) | [3](rust/tools/README.md) |
 | Voice | [63](python/voice/README.md) | [1](rust/voice/README.md) |
-| Realtime voice | [31](python/realtime/README.md) | [2](rust/realtime/README.md) |
+| Realtime voice | [32](python/realtime/README.md) | [2](rust/realtime/README.md) |
 | Telephony | [22](python/telephony/README.md) | — |
-| Conferencing | [15](python/conferencing/README.md) | [1](rust/conferencing/README.md) |
+| Conferencing | [16](python/conferencing/README.md) | [2](rust/conferencing/README.md) |
 | Media | [14](python/media/README.md) | [3](rust/media/README.md) |
 | Desktop | [4](python/desktop/README.md) | [1](rust/desktop/README.md) |
 | Infrastructure | [22](python/infrastructure/README.md) | [5](rust/infrastructure/README.md) |

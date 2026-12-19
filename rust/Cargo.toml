@@ -11,15 +11,15 @@ name = "shared"
 path = "shared/lib.rs"
 
 [dependencies]
-roomkit = { git = "https://github.com/roomkit-live/roomkit-rs", rev = "35b252043df444ee24325cd80b31119ad5b61e3c" }
-roomkit-ai = { git = "https://github.com/roomkit-live/roomkit-rs", rev = "35b252043df444ee24325cd80b31119ad5b61e3c" }
+roomkit = { git = "https://github.com/roomkit-live/roomkit-rs", rev = "d59c64f03d1bf01cc9a9f2802fc8f4a38aa180b9" }
+roomkit-ai = { git = "https://github.com/roomkit-live/roomkit-rs", rev = "d59c64f03d1bf01cc9a9f2802fc8f4a38aa180b9" }
 serde_json = { version = "1", features = ["preserve_order"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time"] }
 
 [dev-dependencies]
-roomkit-acp = { git = "https://github.com/roomkit-live/roomkit-rs", rev = "35b252043df444ee24325cd80b31119ad5b61e3c" }
-roomkit-mcp = { git = "https://github.com/roomkit-live/roomkit-rs", rev = "35b252043df444ee24325cd80b31119ad5b61e3c" }
-roomkit-realtime = { git = "https://github.com/roomkit-live/roomkit-rs", rev = "35b252043df444ee24325cd80b31119ad5b61e3c" }
+roomkit-acp = { git = "https://github.com/roomkit-live/roomkit-rs", rev = "d59c64f03d1bf01cc9a9f2802fc8f4a38aa180b9" }
+roomkit-mcp = { git = "https://github.com/roomkit-live/roomkit-rs", rev = "d59c64f03d1bf01cc9a9f2802fc8f4a38aa180b9" }
+roomkit-realtime = { git = "https://github.com/roomkit-live/roomkit-rs", rev = "d59c64f03d1bf01cc9a9f2802fc8f4a38aa180b9" }
 futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
 serde = { version = "1", features = ["derive"] }
 
@@ -40,6 +40,10 @@ path = "agents/ai_turn_context.rs"
 [[example]]
 name = "conference_quickstart"
 path = "conferencing/conference_quickstart.rs"
+
+[[example]]
+name = "conference_vision"
+path = "conferencing/conference_vision.rs"
 
 [[example]]
 name = "desktop_observations"

@@ -22,7 +22,7 @@ and checks. The [Python catalogue](../python/README.md) uses the same topic name
 | [Tools and skills](tools/README.md) | 3 |
 | [Voice](voice/README.md) | 1 |
 | [Realtime voice](realtime/README.md) | 2 |
-| [Conferencing](conferencing/README.md) | 1 |
+| [Conferencing](conferencing/README.md) | 2 |
 | [Media](media/README.md) | 3 |
 | [Desktop](desktop/README.md) | 1 |
 | [Infrastructure](infrastructure/README.md) | 5 |

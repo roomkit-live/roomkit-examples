@@ -7,6 +7,7 @@ extra software and arguments before running an example.
 
 | Source | Scenario | Launch command |
 | --- | --- | --- |
+| [openai_live_webrtc](openai_live_webrtc.py) | Start a direct GPT-Live call with optional camera sharing | `uv run --locked --extra realtime-openai --extra web python -m realtime.openai_live_webrtc` |
 | [realtime_av_anam](realtime_av_anam.py) | Talk to an Anam AI avatar with your local mic and speakers | `uv run --locked --extra anam --extra local-audio --extra webrtc-aec python -m realtime.realtime_av_anam` |
 | [realtime_av_bridge_detections](realtime_av_bridge_detections.py) | What a RealtimeAVBridge's video filters detect, handed to the application | `uv run --locked python -m realtime.realtime_av_bridge_detections` |
 | [realtime_background_tools](realtime_background_tools.py) | Watch Gemini 3.8 Live Extended Thinking keep talking while a tool runs | `uv run --locked --extra realtime-gemini python -m realtime.realtime_background_tools` |

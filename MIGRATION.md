@@ -6,7 +6,7 @@ revision imported here. [Python commands](python/README.md) and
 
 ## Python
 
-[Original roomkit examples](https://github.com/roomkit-live/roomkit/tree/28414cbeeb80955abb6c60a7ba043a96def1639c/examples)
+[Original roomkit examples](https://github.com/roomkit-live/roomkit/tree/67513b1664a1a5acbd43ad543535993dff980c24/examples)
 
 | Previous path in `roomkit` | Current source |
 | --- | --- |
@@ -68,6 +68,7 @@ revision imported here. [Python commands](python/README.md) and
 | `examples/conference_quickstart.py` | [`python/conferencing/conference_quickstart.py`](python/conferencing/conference_quickstart.py) |
 | `examples/conference_realtime_ai.py` | [`python/conferencing/conference_realtime_ai.py`](python/conferencing/conference_realtime_ai.py) |
 | `examples/conference_recording_result.py` | [`python/conferencing/conference_recording_result.py`](python/conferencing/conference_recording_result.py) |
+| `examples/conference_vision.py` | [`python/conferencing/conference_vision.py`](python/conferencing/conference_vision.py) |
 | `examples/conversation_order.py` | [`python/rooms/conversation_order.py`](python/rooms/conversation_order.py) |
 | `examples/custom_identity_resolver.py` | [`python/rooms/custom_identity_resolver.py`](python/rooms/custom_identity_resolver.py) |
 | `examples/declared_agent.py` | [`python/agents/declared_agent.py`](python/agents/declared_agent.py) |
@@ -142,6 +143,7 @@ revision imported here. [Python commands](python/README.md) and
 | `examples/ollama_think_levels.py` | [`python/models/ollama_think_levels.py`](python/models/ollama_think_levels.py) |
 | `examples/openai_ai.py` | [`python/models/openai_ai.py`](python/models/openai_ai.py) |
 | `examples/openai_compatible_tool_effort.py` | [`python/models/openai_compatible_tool_effort.py`](python/models/openai_compatible_tool_effort.py) |
+| `examples/openai_live_webrtc.py` | [`python/realtime/openai_live_webrtc.py`](python/realtime/openai_live_webrtc.py) |
 | `examples/openai_outbound_policy.py` | [`python/models/openai_outbound_policy.py`](python/models/openai_outbound_policy.py) |
 | `examples/openai_responses_token_source.py` | [`python/models/openai_responses_token_source.py`](python/models/openai_responses_token_source.py) |
 | `examples/openrouter_ai.py` | [`python/models/openrouter_ai.py`](python/models/openrouter_ai.py) |
@@ -344,7 +346,7 @@ revision imported here. [Python commands](python/README.md) and
 
 ## Rust
 
-[Original roomkit-rs examples](https://github.com/roomkit-live/roomkit-rs/tree/35b252043df444ee24325cd80b31119ad5b61e3c/examples)
+[Original roomkit-rs examples](https://github.com/roomkit-live/roomkit-rs/tree/d59c64f03d1bf01cc9a9f2802fc8f4a38aa180b9/examples)
 
 | Previous path in `roomkit-rs` | Current source |
 | --- | --- |
@@ -359,6 +361,7 @@ revision imported here. [Python commands](python/README.md) and
 | `examples/channel_mute_unmute.rs` | [`rust/rooms/channel_mute_unmute.rs`](rust/rooms/channel_mute_unmute.rs) |
 | `examples/close_with_work_in_flight.rs` | [`rust/infrastructure/close_with_work_in_flight.rs`](rust/infrastructure/close_with_work_in_flight.rs) |
 | `examples/conference_quickstart.rs` | [`rust/conferencing/conference_quickstart.rs`](rust/conferencing/conference_quickstart.rs) |
+| `examples/conference_vision.rs` | [`rust/conferencing/conference_vision.rs`](rust/conferencing/conference_vision.rs) |
 | `examples/conversation_order.rs` | [`rust/rooms/conversation_order.rs`](rust/rooms/conversation_order.rs) |
 | `examples/desktop_observations.rs` | [`rust/desktop/desktop_observations.rs`](rust/desktop/desktop_observations.rs) |
 | `examples/echo_room.rs` | [`rust/rooms/echo_room.rs`](rust/rooms/echo_room.rs) |
@@ -396,5 +399,5 @@ revision imported here. [Python commands](python/README.md) and
 - [Python helpers](python/shared/) include the [voice web interface](python/shared/voice_agent_ui.html).
 - The [screen assistant](python/desktop/screen_assistant/) keeps its modules beside its entry point.
 - [MCP servers](python/tools/mcp/mcp_servers/) and [skill resources](python/tools/skills/resources/) live under Tools.
-- The [Gemini page](python/realtime/realtime_voice_gemini.html) stays beside its server.
+- The [Gemini page](python/realtime/realtime_voice_gemini.html) and [GPT-Live camera page](python/realtime/openai_live_webrtc.html) stay beside their servers.
 - [Rust helpers](rust/shared/) are shared across targets. Each example's private modules stay beside its source.

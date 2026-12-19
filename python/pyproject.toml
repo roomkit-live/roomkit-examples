@@ -2,7 +2,7 @@
 name = "roomkit-examples"
 version = "0.1.0"
 requires-python = ">=3.12"
-dependencies = ["roomkit==0.125.0"]
+dependencies = ["roomkit"]
 
 [tool.uv]
 package = false
@@ -12,6 +12,9 @@ conflicts = [
     [{ extra = "smart-turn" }, { extra = "qwen-tts" }],
     [{ extra = "smart-turn" }, { extra = "qwen-asr" }],
 ]
+
+[tool.uv.sources]
+roomkit = { git = "https://github.com/roomkit-live/roomkit.git", rev = "67513b1664a1a5acbd43ad543535993dff980c24" }
 
 [dependency-groups]
 test = ["pytest>=8", "pytest-asyncio>=1", "websockets>=15", "numpy>=2"]

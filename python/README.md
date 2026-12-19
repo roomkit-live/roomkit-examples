@@ -1,7 +1,7 @@
 # Python examples
 
 Run commands from `roomkit-examples/python/` with Python 3.12+ and
-[uv](https://docs.astral.sh/uv/). The lockfile selects RoomKit 0.125.0.
+[uv](https://docs.astral.sh/uv/). The lockfile selects [RoomKit 67513b16](https://github.com/roomkit-live/roomkit/commit/67513b1664a1a5acbd43ad543535993dff980c24).
 Start with one of these local examples. They require no credentials or devices.
 
 ```sh
@@ -26,9 +26,9 @@ real desktop. Run only the commands for the features you want to try.
 | [Models](models/README.md) | 25 | Choose a provider and configure model requests. |
 | [Tools and skills](tools/README.md) | 29 | Run tools, serve MCP requests and expose skills. |
 | [Voice](voice/README.md) | 63 | Transcribe, synthesize and process audio. |
-| [Realtime voice](realtime/README.md) | 31 | Connect a live speech model to a voice channel. |
+| [Realtime voice](realtime/README.md) | 32 | Connect a live speech model to a voice channel. |
 | [Telephony](telephony/README.md) | 22 | Handle SIP calls and RTP media. |
-| [Conferencing](conferencing/README.md) | 15 | Manage meetings, participants and conference media. |
+| [Conferencing](conferencing/README.md) | 16 | Manage meetings, participants and conference media. |
 | [Media](media/README.md) | 14 | Work with video, images and recordings. |
 | [Desktop](desktop/README.md) | 4 | Observe an interface or connect a screen assistant. |
 | [Infrastructure](infrastructure/README.md) | 22 | Configure storage, telemetry and turn execution. |
