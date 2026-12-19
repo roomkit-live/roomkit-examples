@@ -30,6 +30,30 @@ MEDIA = ["webcam", "room_media_recorder", "livekit_conference"]
 CHECK_ONLY = {"tts_elevenlabs_speaker", "webcam", "room_media_recorder"}
 
 
+def match_provider_core(source: str, sdk: Path) -> str:
+    """Use one RoomKit type identity for provider crates and their examples."""
+    workspace = tomllib.loads((sdk / "Cargo.toml").read_text())["workspace"]
+    core = workspace["dependencies"]["roomkit"]
+    # Include direct SDK dependencies such as roomkit-mcp even when the
+    # provider workspace does not itself depend on that particular crate.
+    git = json.dumps(core["git"])
+    pin = f"version = {json.dumps(core['version'])}, git = {git}, rev = {json.dumps(core['rev'])}"
+    pattern = (
+        rf'^(roomkit(?:-[\w-]+)? = {{ )version = "[^"]+", git = {re.escape(git)}, rev = "[a-f0-9]+"'
+    )
+    updated = re.sub(pattern, lambda match: match[1] + pin, source, flags=re.MULTILINE)
+    manifest = tomllib.loads(updated)
+    for section in ("dependencies", "dev-dependencies"):
+        for crate, dep in manifest.get(section, {}).items():
+            if (
+                isinstance(dep, dict)
+                and dep.get("git") == core["git"]
+                and dep.get("rev") != core["rev"]
+            ):
+                raise SystemExit(f"Could not align {crate} with the provider checkout")
+    return updated
+
+
 def use_checkout(folder: Path, package: str, sdk: Path) -> None:
     """Resolve only the selected project's crates from a sibling or CI checkout."""
     # Match the candidate's tested versions for shared dependencies. Cargo
@@ -37,6 +61,8 @@ def use_checkout(folder: Path, package: str, sdk: Path) -> None:
     shutil.copyfile(sdk / "Cargo.lock", folder / "Cargo.lock")
     manifest = folder / "Cargo.toml"
     source = manifest.read_text()
+    if package == "providers":
+        source = match_provider_core(source, sdk)
     crate_count = 0
 
     def replace(match: re.Match[str]) -> str:
