@@ -28,6 +28,8 @@ without editing either lockfile, use
 For the Rust integrations use Rust 1.94+ and `make check-tools check-providers`.
 Node.js runs the web chat check. Use `make examples` in a sibling Tools or
 Providers checkout to exercise its current code. That target builds a temporary
-copy of the package against local crates and leaves the catalogue locks intact.
+copy of the package against local crates. Cargo starts from the local
+workspace's lockfile and resolves any extra dependencies in the temporary
+copy. Both repositories keep their original lockfiles.
 Providers also checks its media examples there. See each repository's
 contributing guide for platform dependencies and network isolation.

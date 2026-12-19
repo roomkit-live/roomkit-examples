@@ -32,6 +32,9 @@ CHECK_ONLY = {"tts_elevenlabs_speaker", "webcam", "room_media_recorder"}
 
 def use_checkout(folder: Path, package: str, sdk: Path) -> None:
     """Resolve only the selected project's crates from a sibling or CI checkout."""
+    # Match the candidate's tested versions for shared dependencies. Cargo
+    # adds example-only packages to this temporary lock during the build.
+    shutil.copyfile(sdk / "Cargo.lock", folder / "Cargo.lock")
     manifest = folder / "Cargo.toml"
     source = manifest.read_text()
     crate_count = 0
