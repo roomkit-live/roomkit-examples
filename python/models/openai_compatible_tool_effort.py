@@ -20,7 +20,7 @@ that cannot read its own reasoning back fails on the second round.
 Run with:
     OPENAI_COMPAT_BASE_URL=https://api.inceptionlabs.ai/v1 \\
     OPENAI_COMPAT_API_KEY=... OPENAI_COMPAT_MODEL=mercury-2.5 \\
-        uv run --locked python -m models.openai_compatible_tool_effort
+        uv run --locked --extra openai python -m models.openai_compatible_tool_effort
 
 ``OPENAI_COMPAT_EFFORT`` picks the effort (default ``low``), ``RUNS`` the runs
 per half (default 3).

@@ -1,7 +1,7 @@
 """RoomKit - a voice room that knows who is speaking (Meta Muse diarization).
 
     META_API_KEY=... uv run --extra meta-stt --extra local-audio \\
-        uv run --locked --extra meta-stt --extra local-audio python -m voice.stt.voice_meta_diarization
+        python -m voice.stt.voice_meta_diarization
 
 Two or more people talk in turn near one microphone. The VoiceChannel runs
 Meta's ``muse-voice-transcribe-1.0`` in ``DIARIZATION`` mode, in continuous

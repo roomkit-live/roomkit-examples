@@ -1,7 +1,7 @@
 """RoomKit - live speech-to-text on Meta Muse Voice Transcribe.
 
     META_API_KEY=... uv run --extra meta-stt \\
-        uv run --locked --extra meta-stt python -m voice.stt.stt_meta_live [recording.wav] [--push-to-talk]
+        python -m voice.stt.stt_meta_live [recording.wav] [--push-to-talk]
 
 Streams a 16-bit mono PCM WAV file to ``muse-voice-transcribe-1.0`` in real
 time, as a microphone would, then sends the same file once over the REST

@@ -20,7 +20,7 @@ Start the vLLM server first:
         --enforce-eager --max-model-len 3072
 
 Then run:
-    uv run --locked python -m models.vllm_huggingface
+    uv run --locked --extra vllm python -m models.vllm_huggingface
 
 Try:
     - "C'est quoi une chocolatine ?"

@@ -9,7 +9,7 @@ delegates work; the framework controls the execution flow.
 Requires ``ANTHROPIC_API_KEY`` environment variable.
 
 Run with:
-    ANTHROPIC_API_KEY=sk-... uv run --locked python -m orchestration.orchestration_supervisor_parallel_tasks
+    ANTHROPIC_API_KEY=sk-... uv run --locked --extra anthropic python -m orchestration.orchestration_supervisor_parallel_tasks
 """
 
 from __future__ import annotations

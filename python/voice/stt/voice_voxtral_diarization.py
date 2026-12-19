@@ -1,7 +1,7 @@
 """RoomKit - a voice room that knows who is speaking (Mistral Voxtral diarization).
 
     MISTRAL_API_KEY=... uv run --extra mistral-voice --extra local-audio \\
-        uv run --locked --extra mistral-voice --extra local-audio python -m voice.stt.voice_voxtral_diarization
+        python -m voice.stt.voice_voxtral_diarization
 
 Two or more people talk in turn near one microphone. The VoiceChannel runs
 Voxtral Mini Transcribe Realtime 3 with ``diarize=True``, in continuous mode

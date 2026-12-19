@@ -1,7 +1,7 @@
 """Anthropic AI example — AI-powered assistant using Anthropic Claude.
 
 Run with:
-    ANTHROPIC_API_KEY=sk-... uv run --locked python -m models.anthropic_ai
+    ANTHROPIC_API_KEY=sk-... uv run --locked --extra anthropic python -m models.anthropic_ai
 """
 
 from __future__ import annotations

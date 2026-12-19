@@ -29,7 +29,7 @@ succeeds (e.g. no Ollama server at ``OLLAMA_HOST``, or an unknown model).
 
 Run with:
     OLLAMA_HOST=http://localhost:11434 OLLAMA_MODEL=qwen3:8b \\
-        uv run --locked python -m models.ollama_think_levels
+        uv run --locked --extra ollama python -m models.ollama_think_levels
 """
 
 from __future__ import annotations

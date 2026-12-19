@@ -2,7 +2,7 @@
 
     META_API_KEY=... SPEAKER_MODEL=nemo_en_titanet_large.onnx \\
         uv run --extra meta-stt --extra local-audio --extra sherpa-onnx \\
-        uv run --locked --extra meta-stt --extra local-audio --extra sherpa-onnx python -m voice.audio.voice_pipeline_speakers Sylvain Julie
+        python -m voice.audio.voice_pipeline_speakers Sylvain Julie
 
 Each name on the command line records a few seconds of that person's voice
 from the microphone and enrolls it with sherpa-onnx speaker embeddings. Then

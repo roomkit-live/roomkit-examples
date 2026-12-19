@@ -9,7 +9,7 @@ llama.cpp do not load the model yet.)
 Create a key in the OVHcloud control panel (Public Cloud > AI Endpoints > API
 keys), then run:
 
-    OVH_AI_ENDPOINTS_ACCESS_TOKEN=... uv run --locked python -m models.ovhcloud_olala
+    OVH_AI_ENDPOINTS_ACCESS_TOKEN=... uv run --locked --extra openai python -m models.ovhcloud_olala
 
 Try:
     - "Quelle heure est-il ?"

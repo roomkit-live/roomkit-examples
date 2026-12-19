@@ -23,7 +23,7 @@ Uses CLIChannel for interactive exploration. Try:
     is unavailable
 
 Run with:
-    ANTHROPIC_API_KEY=sk-... uv run --locked python -m tools.skills.skill_visibility
+    ANTHROPIC_API_KEY=sk-... uv run --locked --extra anthropic python -m tools.skills.skill_visibility
 """
 
 from __future__ import annotations

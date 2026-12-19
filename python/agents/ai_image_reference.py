@@ -18,7 +18,7 @@ that needs the image again, and shows what the model received.
 
 Run with:
     uv run --locked python -m agents.ai_image_reference              # offline, mock
-    ANTHROPIC_API_KEY=... uv run --locked python -m agents.ai_image_reference anthropic
+    ANTHROPIC_API_KEY=... uv run --locked --extra anthropic python -m agents.ai_image_reference anthropic
 """
 
 from __future__ import annotations

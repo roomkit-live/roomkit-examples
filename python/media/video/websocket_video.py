@@ -23,7 +23,7 @@ raw_rgb24 frames.
 Requirements:
     pip install roomkit fastapi uvicorn
 
-Run with (from the repository root):
+Run with (from roomkit-examples/python/):
     uv run --locked --extra web uvicorn media.video.websocket_video:app
 
 Then open http://localhost:8000 and click Start.  GET /health returns

@@ -7,7 +7,7 @@ search it (``query="..."``) for the lines that contain a text: one call
 instead of every page, and "no match" is a sure answer.
 
 Run with:
-    ANTHROPIC_API_KEY=sk-... uv run --locked python -m agents.ai_eviction
+    ANTHROPIC_API_KEY=sk-... uv run --locked --extra anthropic python -m agents.ai_eviction
 """
 
 from __future__ import annotations

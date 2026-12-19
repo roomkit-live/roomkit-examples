@@ -8,7 +8,7 @@ extra software and arguments before running an example.
 | Source | Scenario | Launch command |
 | --- | --- | --- |
 | [ai_router_local_or_hosted](ai_router_local_or_hosted.py) | Each turn on a local or a hosted model, picked by a router (RFC §6.4) | `uv run --locked python -m models.ai_router_local_or_hosted` |
-| [anthropic_ai](anthropic_ai.py) | Anthropic AI example — AI-powered assistant using Anthropic Claude | `uv run --locked python -m models.anthropic_ai` |
+| [anthropic_ai](anthropic_ai.py) | Anthropic AI example — AI-powered assistant using Anthropic Claude | `uv run --locked --extra anthropic python -m models.anthropic_ai` |
 | [azure_ai](azure_ai.py) | Azure AI Studio provider example | `uv run --locked --extra azure python -m models.azure_ai` |
 | [cerebras_ai](cerebras_ai.py) | Cerebras assistant using RoomKit's shared OpenAI-compatible transport | `uv run --locked --extra cerebras python -m models.cerebras_ai` |
 | [deepseek_ai](deepseek_ai.py) | Interactive DeepSeek CLI — chat with a DeepSeek model through the full pipeline | `uv run --locked --extra deepseek python -m models.deepseek_ai` |
@@ -19,16 +19,16 @@ extra software and arguments before running an example.
 | [meta_ai](meta_ai.py) | Interactive Meta Muse CLI — chat with Spark, Wonder or Ember through the pipeline | `uv run --locked --extra meta python -m models.meta_ai` |
 | [minimax_ai](minimax_ai.py) | MiniMax with a tool: a round's reasoning goes back to the model, on MiniMax's API or on a server of your own | `uv run --locked --extra minimax python -m models.minimax_ai` |
 | [mistral_ai](mistral_ai.py) | Interactive Mistral CLI — chat with reasoning (thinking) streamed live | `uv run --locked --extra mistral python -m models.mistral_ai` |
-| [ollama_ai](ollama_ai.py) | Ollama AI example — AI-powered assistant via Ollama's native API | `uv run --locked python -m models.ollama_ai` |
-| [ollama_cli](ollama_cli.py) | Interactive CLI test bed for the Ollama provider | `uv run --locked python -m models.ollama_cli` |
-| [ollama_think_levels](ollama_think_levels.py) | Ollama thinking-effort benchmark | `uv run --locked python -m models.ollama_think_levels` |
-| [openai_ai](openai_ai.py) | OpenAI AI example — AI-powered assistant using OpenAI GPT | `uv run --locked python -m models.openai_ai` |
-| [openai_compatible_tool_effort](openai_compatible_tool_effort.py) | Reasoning effort on a tool turn, on an OpenAI-compatible server | `uv run --locked python -m models.openai_compatible_tool_effort` |
-| [openai_outbound_policy](openai_outbound_policy.py) | An outbound policy on an OpenAI-compatible provider, through transport= | `uv run --locked python -m models.openai_outbound_policy` |
-| [openai_responses_token_source](openai_responses_token_source.py) | OpenAI's Responses API, its bearer token from a host's renewable source | `uv run --locked python -m models.openai_responses_token_source` |
+| [ollama_ai](ollama_ai.py) | Ollama AI example — AI-powered assistant via Ollama's native API | `uv run --locked --extra ollama python -m models.ollama_ai` |
+| [ollama_cli](ollama_cli.py) | Interactive CLI test bed for the Ollama provider | `uv run --locked --extra ollama python -m models.ollama_cli` |
+| [ollama_think_levels](ollama_think_levels.py) | Ollama thinking-effort benchmark | `uv run --locked --extra ollama python -m models.ollama_think_levels` |
+| [openai_ai](openai_ai.py) | OpenAI AI example — AI-powered assistant using OpenAI GPT | `uv run --locked --extra openai python -m models.openai_ai` |
+| [openai_compatible_tool_effort](openai_compatible_tool_effort.py) | Reasoning effort on a tool turn, on an OpenAI-compatible server | `uv run --locked --extra openai python -m models.openai_compatible_tool_effort` |
+| [openai_outbound_policy](openai_outbound_policy.py) | An outbound policy on an OpenAI-compatible provider, through transport= | `uv run --locked --extra openai python -m models.openai_outbound_policy` |
+| [openai_responses_token_source](openai_responses_token_source.py) | OpenAI's Responses API, its bearer token from a host's renewable source | `uv run --locked --extra openai python -m models.openai_responses_token_source` |
 | [openrouter_ai](openrouter_ai.py) | Interactive OpenRouter CLI — chat through any of 300+ models, one key | `uv run --locked --extra openrouter python -m models.openrouter_ai` |
-| [ovhcloud_olala](ovhcloud_olala.py) | OVHcloud Olala -- chat with Olala 1.0 mini, its reasoning shown, calling tools | `uv run --locked python -m models.ovhcloud_olala` |
-| [polargrid_ai](polargrid_ai.py) | PolarGrid AI example — Canadian-hosted chat completions | `uv run --locked python -m models.polargrid_ai` |
+| [ovhcloud_olala](ovhcloud_olala.py) | OVHcloud Olala -- chat with Olala 1.0 mini, its reasoning shown, calling tools | `uv run --locked --extra openai python -m models.ovhcloud_olala` |
+| [polargrid_ai](polargrid_ai.py) | PolarGrid AI example — Canadian-hosted chat completions | `uv run --locked --extra polargrid python -m models.polargrid_ai` |
 | [qwen_ai](qwen_ai.py) | Interactive Qwen CLI — chat with a Qwen model through the full pipeline | `uv run --locked --extra qwen-ai python -m models.qwen_ai` |
-| [vllm_huggingface](vllm_huggingface.py) | VLLM + HuggingFace — chat with any local HuggingFace model | `uv run --locked python -m models.vllm_huggingface` |
+| [vllm_huggingface](vllm_huggingface.py) | VLLM + HuggingFace — chat with any local HuggingFace model | `uv run --locked --extra vllm python -m models.vllm_huggingface` |
 | [xai_ai](xai_ai.py) | Interactive xAI (Grok) CLI — chat with a Grok model through the full pipeline | `uv run --locked --extra xai python -m models.xai_ai` |

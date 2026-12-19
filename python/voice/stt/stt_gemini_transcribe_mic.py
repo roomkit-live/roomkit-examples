@@ -1,7 +1,7 @@
 """RoomKit - speak into your microphone and watch the text appear.
 
     GEMINI_API_KEY=... uv run --extra realtime-gemini --extra local-audio \
-        uv run --locked --extra realtime-gemini --extra local-audio python -m voice.stt.stt_gemini_transcribe_mic
+        python -m voice.stt.stt_gemini_transcribe_mic
 
 Live speech-to-text on ``gemini-3.5-transcribe-live``, fed by your own voice
 rather than a file. The line at the bottom of the terminal rewrites itself

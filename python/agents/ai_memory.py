@@ -12,7 +12,7 @@ just a few exchanges. Ask about a few cities, then which one came first:
 the printed summary is what still knows.
 
 Run with:
-    ANTHROPIC_API_KEY=sk-... uv run --locked python -m agents.ai_memory
+    ANTHROPIC_API_KEY=sk-... uv run --locked --extra anthropic python -m agents.ai_memory
 """
 
 from __future__ import annotations

@@ -1,7 +1,7 @@
 """RoomKit - hear a voice agent keep talking while a tool runs.
 
     GEMINI_API_KEY=... uv run --extra realtime-gemini --extra local-audio \
-        uv run --locked --extra realtime-gemini --extra local-audio python -m realtime.realtime_background_tools_mic
+        python -m realtime.realtime_background_tools_mic
 
 Ask out loud: "how many blue widgets do we have in stock?"
 

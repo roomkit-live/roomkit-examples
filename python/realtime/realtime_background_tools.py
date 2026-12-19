@@ -1,7 +1,7 @@
 """Watch Gemini 3.8 Live Extended Thinking keep talking while a tool runs.
 
     GEMINI_API_KEY=... uv run --extra realtime-gemini \
-        uv run --locked --extra realtime-gemini python -m realtime.realtime_background_tools
+        python -m realtime.realtime_background_tools
 
 Through Gemini 3.1 a tool call froze the conversation: the model asked, waited
 for the result, then spoke. From 3.8 the call runs in the background and the

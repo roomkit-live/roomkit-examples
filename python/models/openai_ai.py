@@ -1,7 +1,7 @@
 """OpenAI AI example — AI-powered assistant using OpenAI GPT.
 
 Run with:
-    OPENAI_API_KEY=sk-... uv run --locked python -m models.openai_ai
+    OPENAI_API_KEY=sk-... uv run --locked --extra openai python -m models.openai_ai
 """
 
 from __future__ import annotations

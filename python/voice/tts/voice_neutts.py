@@ -27,7 +27,7 @@ Requirements:
       Save as a WAV file (mono, 16-44 kHz). Use a same-language reference
       for best results (French for the default model).
 
-Run (from the repository root):
+Run (from roomkit-examples/python/):
     REF_AUDIO=reference_fr.wav \\
     REF_TEXT="Bonjour, je suis un assistant vocal." \\
     LLM_MODEL=qwen3:8b \\

@@ -17,7 +17,7 @@ model received and what the store kept.
 
 Run with:
     uv run --locked python -m agents.ai_attached_media              # offline, mock
-    ANTHROPIC_API_KEY=... uv run --locked python -m agents.ai_attached_media anthropic
+    ANTHROPIC_API_KEY=... uv run --locked --extra anthropic python -m agents.ai_attached_media anthropic
 """
 
 from __future__ import annotations

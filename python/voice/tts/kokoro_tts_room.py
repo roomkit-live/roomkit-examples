@@ -39,7 +39,7 @@ Run with:
 
     In French:
     KOKORO_LANG=fr KOKORO_VOICE=ff_siwis uv run --extra sherpa-onnx --extra local-audio \\
-        uv run --locked --extra sherpa-onnx --extra local-audio python -m voice.tts.kokoro_tts_room
+        python -m voice.tts.kokoro_tts_room
 
 Type a line and press Enter. Ctrl+D (or Ctrl+C) to quit.
 """

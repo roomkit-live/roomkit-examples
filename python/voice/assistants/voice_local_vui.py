@@ -35,12 +35,12 @@ huggingface.co/Banafo/Kroko-ASR):
 
     Vui's weights and voice presets download from Hugging Face on first run.
 
-Run (from the repository root; .venv-vui keeps the Python 3.12 environment
+Run (from roomkit-examples/python/; .venv-vui keeps the Python 3.12 environment
 apart from the project's .venv):
     UV_PROJECT_ENVIRONMENT=.venv-vui uv run --python 3.12 \\
         --extra local-audio --extra webrtc-aec --extra llamacpp \\
         --extra sherpa-onnx --extra smart-turn --extra vui \\
-        uv run --locked python -m voice.assistants.voice_local_vui
+        python -m voice.assistants.voice_local_vui
 
 Environment variables:
     --- LLM ---

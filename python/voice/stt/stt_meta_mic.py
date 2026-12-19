@@ -1,7 +1,7 @@
 """RoomKit - speak into your microphone and watch Meta Muse transcribe it.
 
     META_API_KEY=... uv run --extra meta-stt --extra local-audio \\
-        uv run --locked --extra meta-stt --extra local-audio python -m voice.stt.stt_meta_mic [--diarize]
+        python -m voice.stt.stt_meta_mic [--diarize]
 
 Live speech-to-text on Meta's ``muse-voice-transcribe-1.0``, fed by your own
 voice. The line at the bottom of the terminal reacts as soon as the model hears

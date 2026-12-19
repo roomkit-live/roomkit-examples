@@ -15,7 +15,7 @@ dialled, so it judges every request, redirects included. Shows:
 Runs without a key: a MockTransport stands in for the endpoint.
 
 Run with:
-    uv run --locked python -m models.openai_outbound_policy
+    uv run --locked --extra openai python -m models.openai_outbound_policy
 """
 
 from __future__ import annotations

@@ -14,7 +14,7 @@ are renewed, not a key fixed at startup. Shows:
 Runs without a key: a MockTransport stands in for the endpoint.
 
 Run with:
-    uv run --locked python -m models.openai_responses_token_source
+    uv run --locked --extra openai python -m models.openai_responses_token_source
 """
 
 from __future__ import annotations

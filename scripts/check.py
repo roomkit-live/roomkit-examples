@@ -43,7 +43,12 @@ def check_catalogue() -> None:
 
 
 def check_imports(path: Path) -> None:
-    for node in ast.walk(ast.parse(path.read_text())):
+    tree = ast.parse(path.read_text(), filename=str(path))
+    doc = ast.get_docstring(tree) or ""
+    for line in re.sub(r"\\\n[ \t]+", " ", doc).splitlines():
+        if line.count("uv run ") > 1:
+            raise SystemExit(f"{path}: nested uv run command")
+    for node in ast.walk(tree):
         if isinstance(node, ast.ImportFrom) and (node.module or "").split(".")[0] == "roomkit":
             module = importlib.import_module(node.module)
             for item in node.names:
@@ -80,7 +85,8 @@ def check_python() -> None:
             lines = [line for line in catalogue.splitlines() if entry in line]
             name = ".".join(module.parts)
             if len(lines) != 1 or not any(
-                cmd in lines[0] for cmd in (f"python -m {name}`", f"uvicorn {name}:app`")
+                cmd in lines[0]
+                for cmd in (f"python -m {name}`", f"python -m {name} ", f"uvicorn {name}:app`")
             ):
                 raise SystemExit(f"Missing or invalid catalogue entry for {source}")
             count += 1

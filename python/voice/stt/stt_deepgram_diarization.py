@@ -1,7 +1,7 @@
 """RoomKit - who said what in a recording, with Deepgram's diarizer.
 
     DEEPGRAM_API_KEY=... uv run --extra deepgram --extra local-audio \\
-        uv run --locked --extra deepgram --extra local-audio python -m voice.stt.stt_deepgram_diarization [--seconds 20]
+        python -m voice.stt.stt_deepgram_diarization [--seconds 20]
 
 Records the microphone for a few seconds - take turns speaking with someone -
 then sends the recording to Deepgram with ``diarize_model="latest"`` and prints

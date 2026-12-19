@@ -29,14 +29,14 @@ Models (download once, while online):
     Pocket TTS weights and its pre-made voices download from Hugging Face on
     first run (licences per voice: huggingface.co/kyutai/tts-voices).
 
-Run (from the repository root):
+Run (from roomkit-examples/python/):
     uv run --extra local-audio --extra webrtc-aec --extra llamacpp \\
         --extra sherpa-onnx --extra pocket-tts --extra smart-turn \\
-        uv run --locked --extra local-audio --extra webrtc-aec --extra llamacpp python -m voice.assistants.voice_local_pocket_fr
+        python -m voice.assistants.voice_local_pocket_fr
 
     With tools from an MCP server started as a command (add --extra mcp):
     MCP_COMMAND="uvx mcp-server-time" uv run ... --extra mcp \\
-        uv run --locked --extra local-audio --extra webrtc-aec --extra llamacpp python -m voice.assistants.voice_local_pocket_fr
+        python -m voice.assistants.voice_local_pocket_fr
 
     On Linux this installs the CUDA build of PyTorch (~3 GB). For CPU only,
     install torch from https://download.pytorch.org/whl/cpu first (see the

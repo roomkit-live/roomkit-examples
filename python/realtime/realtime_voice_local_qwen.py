@@ -1,8 +1,8 @@
 """Talk to Qwen Audio Live with a microphone and speakers.
 
-Set DASHSCOPE_API_KEY and run from the repository root:
+Set DASHSCOPE_API_KEY and run from roomkit-examples/python/:
     uv run --extra websocket --extra local-audio --extra webrtc-aec \\
-        uv run --locked --extra websocket --extra local-audio --extra webrtc-aec python -m realtime.realtime_voice_local_qwen
+        python -m realtime.realtime_voice_local_qwen
 
 Ask how many black umbrellas are in stock to hear the example tool's answer.
 QWEN_REGION defaults to ap-southeast-1. QWEN_VOICE selects a Qwen voice and

@@ -15,7 +15,7 @@ extra software and arguments before running an example.
 | [realtime_deferred_connection](realtime_deferred_connection.py) | Prepare a realtime provider while waiting for a client connection | `uv run --locked python -m realtime.realtime_deferred_connection` |
 | [realtime_elevenlabs_tools](realtime_elevenlabs_tools.py) | ElevenLabs Conversational AI with client-side tool calling | `uv run --locked --extra realtime-elevenlabs --extra local-audio python -m realtime.realtime_elevenlabs_tools` |
 | [realtime_human_input](realtime_human_input.py) | Ask a person from a speech-to-speech session with human_input_handler= | `uv run --locked python -m realtime.realtime_human_input` |
-| [realtime_qwen_live_probe](realtime_qwen_live_probe.py) | Exercise a real Qwen Audio Live session through a RoomKit voice channel | `uv run --locked python -m realtime.realtime_qwen_live_probe` |
+| [realtime_qwen_live_probe](realtime_qwen_live_probe.py) | Exercise a real Qwen Audio Live session through a RoomKit voice channel | `uv run --locked --extra websocket python -m realtime.realtime_qwen_live_probe frontend` |
 | [realtime_redis](realtime_redis.py) | Distributed ephemeral events and status bus over Redis | `uv run --locked --extra redis python -m realtime.realtime_redis` |
 | [realtime_skills](realtime_skills.py) | Load a canonical skill on demand over one bounded Gemini Live connection | `uv run --locked --extra realtime-gemini python -m realtime.realtime_skills` |
 | [realtime_tool_call_cancelled](realtime_tool_call_cancelled.py) | A tool call the model abandons: the handler stops, the audit sees it | `uv run --locked python -m realtime.realtime_tool_call_cancelled` |

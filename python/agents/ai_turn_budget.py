@@ -12,7 +12,7 @@ The agent here is asked to look up thirty orders one by one on a budget
 of 2 cents, which it cannot finish.
 
 Run with:
-    ANTHROPIC_API_KEY=sk-... uv run --locked python -m agents.ai_turn_budget
+    ANTHROPIC_API_KEY=sk-... uv run --locked --extra anthropic python -m agents.ai_turn_budget
 """
 
 from __future__ import annotations

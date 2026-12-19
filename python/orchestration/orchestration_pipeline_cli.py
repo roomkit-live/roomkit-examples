@@ -8,7 +8,7 @@ the user to a specialist, who can then hand off to a resolver.
 Requires ``ANTHROPIC_API_KEY`` environment variable.
 
 Run with:
-    ANTHROPIC_API_KEY=sk-... uv run --locked python -m orchestration.orchestration_pipeline_cli
+    ANTHROPIC_API_KEY=sk-... uv run --locked --extra anthropic python -m orchestration.orchestration_pipeline_cli
 """
 
 from __future__ import annotations

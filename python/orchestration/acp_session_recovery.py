@@ -1,6 +1,6 @@
 """Recover a refused ACP prompt once, using a local demonstration transport.
 
-Run: uv run --locked python -m orchestration.acp_session_recovery
+Run: uv run --locked --extra acp python -m orchestration.acp_session_recovery
 Requires: roomkit[acp]. No server, credentials or external agent is contacted.
 
 The fake host reserves one retry in memory before refusing the first prompt.

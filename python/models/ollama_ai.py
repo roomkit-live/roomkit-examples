@@ -13,12 +13,12 @@ through RoomKit's channel pipeline.
 
 Run with:
     OLLAMA_HOST=http://localhost:11434 OLLAMA_MODEL=qwen3:8b \\
-        uv run --locked python -m models.ollama_ai
+        uv run --locked --extra ollama python -m models.ollama_ai
 
 Set ``CONSOLE=1`` for the branded console mode (startup banner with the
 RoomKit version and model, progressive Markdown, styled tool activity)::
 
-    CONSOLE=1 uv run --locked python -m models.ollama_ai
+    CONSOLE=1 uv run --locked --extra ollama python -m models.ollama_ai
 
 Set ``OLLAMA_API_KEY`` to authenticate against a protected endpoint
 (Ollama Cloud/Turbo, or a self-hosted server behind a Bearer-checking

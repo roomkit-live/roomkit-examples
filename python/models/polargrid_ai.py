@@ -34,7 +34,7 @@ a pilot edge you have access to. The default ``qwen-3.8-27b`` is text-only
 banner reflects the configured model.
 
 Run with:
-    POLARGRID_API_KEY=pg_... uv run --locked python -m models.polargrid_ai
+    POLARGRID_API_KEY=pg_... uv run --locked --extra polargrid python -m models.polargrid_ai
 
 Optional overrides (defaults come from PolarGridConfig):
     POLARGRID_MODEL=qwen-3.8-27b

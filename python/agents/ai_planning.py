@@ -6,7 +6,7 @@ plan rides every turn's input, after the user's words, so the AI always
 knows where it left off.
 
 Run with:
-    ANTHROPIC_API_KEY=sk-... uv run --locked python -m agents.ai_planning
+    ANTHROPIC_API_KEY=sk-... uv run --locked --extra anthropic python -m agents.ai_planning
 """
 
 from __future__ import annotations

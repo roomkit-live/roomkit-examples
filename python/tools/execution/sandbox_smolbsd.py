@@ -31,11 +31,11 @@ Try asking:
 
 Run with:
     ANTHROPIC_API_KEY=sk-... SMOLBSD_DIR=/path/to/smolBSD \\
-        uv run --with "roomkit-sandbox>=0.5.0" python -m tools.execution.sandbox_smolbsd
+        uv run --locked --extra anthropic --with "roomkit-sandbox>=0.5.0" python -m tools.execution.sandbox_smolbsd
 
 Delete the VM and its workspace:
     SMOLBSD_DIR=/path/to/smolBSD \\
-        uv run --with "roomkit-sandbox>=0.5.0" python -m tools.execution.sandbox_smolbsd --cleanup
+        uv run --locked --extra anthropic --with "roomkit-sandbox>=0.5.0" python -m tools.execution.sandbox_smolbsd --cleanup
 """
 
 from __future__ import annotations
@@ -68,7 +68,7 @@ def require_sandbox() -> None:
         found = f"found {installed}" if installed else "not installed"
         sys.exit(
             f"Error: this example needs roomkit-sandbox 0.5.0 or later ({found}): "
-            'uv run --with "roomkit-sandbox>=0.5.0" python -m tools.execution.sandbox_smolbsd'
+            'uv run --locked --extra anthropic --with "roomkit-sandbox>=0.5.0" python -m tools.execution.sandbox_smolbsd'
         )
 
 

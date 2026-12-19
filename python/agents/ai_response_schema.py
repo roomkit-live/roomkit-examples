@@ -24,10 +24,10 @@ response schemas.
 
 Run with:
     uv run --locked python -m agents.ai_response_schema                     # offline, mock
-    GEMINI_API_KEY=... uv run --locked python -m agents.ai_response_schema gemini
-    ANTHROPIC_API_KEY=... uv run --locked python -m agents.ai_response_schema anthropic
-    OPENAI_API_KEY=... uv run --locked python -m agents.ai_response_schema openai
-    uv run --locked python -m agents.ai_response_schema ollama              # local server
+    GEMINI_API_KEY=... uv run --locked --extra gemini python -m agents.ai_response_schema gemini
+    ANTHROPIC_API_KEY=... uv run --locked --extra anthropic python -m agents.ai_response_schema anthropic
+    OPENAI_API_KEY=... uv run --locked --extra openai python -m agents.ai_response_schema openai
+    uv run --locked --extra ollama python -m agents.ai_response_schema ollama              # local server
 
 A real vision provider encodes the frame as JPEG, which takes Pillow or
 opencv-python-headless. Anthropic has no vision provider, so that run skips

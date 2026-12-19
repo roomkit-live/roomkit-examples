@@ -28,13 +28,13 @@ Zipformer transducer (model license: huggingface.co/Banafo/Kroko-ASR):
     python -m roomkit.local_models download ten-vad zipformer-fr-kroko-2025-08-06
     (with TURN_DETECTOR=smart-turn, add smart-turn-v3.2-cpu)
 
-Run (from the repository root):
+Run (from roomkit-examples/python/):
     uv run --extra local-audio --extra webrtc-aec --extra llamacpp \\
         --extra sherpa-onnx --extra phonon \\
-        uv run --locked --extra local-audio --extra webrtc-aec --extra llamacpp python -m voice.audio.voice_local_phonon
+        python -m voice.audio.voice_local_phonon
 
     With the console dashboard (add --extra console):
-    CONSOLE=1 uv run ... --extra console python -m voice.audio.voice_local_phonon
+    CONSOLE=1 uv run --locked --extra local-audio --extra webrtc-aec --extra llamacpp --extra sherpa-onnx --extra phonon python -m voice.audio.voice_local_phonon
 
 Environment variables:
     --- Phonon ---

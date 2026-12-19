@@ -17,7 +17,7 @@ Try asking:
   - "Write a hello.py file and run it"
 
 Run with:
-    ANTHROPIC_API_KEY=sk-... uv run --locked python -m tools.execution.sandbox_docker
+    ANTHROPIC_API_KEY=sk-... uv run --locked --extra anthropic --with "roomkit-sandbox[docker]" python -m tools.execution.sandbox_docker
 """
 
 from __future__ import annotations

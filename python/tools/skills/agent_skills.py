@@ -15,7 +15,7 @@ skill's full instructions and any later one returns a short ack — the body has
 moved into the system prompt, where each turn's rebuild carries it for free.
 
 Run with:
-    ANTHROPIC_API_KEY=sk-... uv run --locked python -m tools.skills.agent_skills
+    ANTHROPIC_API_KEY=sk-... uv run --locked --extra anthropic python -m tools.skills.agent_skills
 """
 
 from __future__ import annotations

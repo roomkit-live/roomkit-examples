@@ -19,7 +19,7 @@ Uses CLIChannel for interactive exploration. Try asking:
   - "Show me its git log"
 
 Run with:
-    ANTHROPIC_API_KEY=sk-... uv run --locked python -m tools.execution.sandbox_executor
+    ANTHROPIC_API_KEY=sk-... uv run --locked --extra anthropic python -m tools.execution.sandbox_executor
 """
 
 from __future__ import annotations

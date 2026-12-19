@@ -1,7 +1,7 @@
 """RoomKit - live speech-to-text on Gemini 3.5 Transcribe.
 
     GEMINI_API_KEY=... uv run --extra realtime-gemini \
-        uv run --locked --extra realtime-gemini python -m voice.stt.stt_gemini_transcribe_live [recording.wav]
+        python -m voice.stt.stt_gemini_transcribe_live [recording.wav]
 
 ``gemini-3.5-transcribe-live`` is a dedicated recogniser reached over the Live
 API: it takes a PCM stream and answers with interim transcripts while the

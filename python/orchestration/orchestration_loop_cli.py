@@ -9,7 +9,7 @@ and the cycle repeats until all approve or max iterations are reached.
 Requires ``ANTHROPIC_API_KEY`` environment variable.
 
 Run with:
-    ANTHROPIC_API_KEY=sk-... uv run --locked python -m orchestration.orchestration_loop_cli
+    ANTHROPIC_API_KEY=sk-... uv run --locked --extra anthropic python -m orchestration.orchestration_loop_cli
 """
 
 from __future__ import annotations
