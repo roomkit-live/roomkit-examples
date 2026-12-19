@@ -26,7 +26,7 @@ real desktop. Run only the commands for the features you want to try.
 | [Models](models/README.md) | 27 | Choose a provider and configure model requests. |
 | [Tools and skills](tools/README.md) | 45 | Run tools, serve MCP requests and expose skills. |
 | [Voice](voice/README.md) | 64 | Transcribe, synthesize and process audio. |
-| [Realtime voice](realtime/README.md) | 34 | Connect a live speech model to a voice channel. |
+| [Realtime voice](realtime/README.md) | 35 | Connect a live speech model to a voice channel. |
 | [Telephony](telephony/README.md) | 24 | Handle SIP calls and RTP media. |
 | [Conferencing](conferencing/README.md) | 16 | Manage meetings, participants and conference media. |
 | [Media](media/README.md) | 14 | Work with video, images and recordings. |
@@ -43,6 +43,7 @@ The examples share the same Python environment definition as the SDK.
 
 - [Read a file with Tools](tools/README.md#roomkit-tools)
 - [Choose an AI provider](agents/README.md#roomkit-providers)
+- [Monitor both sides of a call](realtime/README.md#monitor-both-sides-of-a-call)
 - [Connect a voice model](realtime/README.md#roomkit-providers)
 - [Run a desktop example](desktop/README.md#roomkit-tools)
 

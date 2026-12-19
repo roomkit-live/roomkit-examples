@@ -1,6 +1,6 @@
 # RoomKit examples
 
-Explore 373 Python programs and 101 Rust examples by topic. The four
+Explore 374 Python programs and 101 Rust examples by topic. The four
 examples below show the same tasks in both languages. Start with a room
 that pauses after inactivity and closes when its timer expires.
 
@@ -31,6 +31,10 @@ or screen access. Each program checks its own result.
 | Correct a request while a tool runs | [agent_steered_turn](python/agents/agent_steered_turn.py) | [agent_steered_turn](rust/agents/agent_steered_turn.rs) | The agent replies once with `a.py, main.py`. |
 | Verify a click on a simulated desktop | [desktop_observations](python/desktop/desktop_observations.py) | [desktop_observations](rust/desktop/desktop_observations.rs) | A fresh read confirms Alice. The audit log retains the original heading. |
 
+[Monitor both sides of a call](python/realtime/README.md#monitor-both-sides-of-a-call)
+from the terminal with the [audio telemetry example](python/realtime/providers/audio_telemetry.py).
+Start with two simulated tracks or talk to Gemini Live.
+
 ## Browse by topic
 
 Check the source of each live example for required keys, services, hardware
@@ -45,7 +49,7 @@ and permissions. Some programs can make calls or control the desktop.
 | Models | [27](python/models/README.md) | [1](rust/models/README.md) |
 | Tools and skills | [45](python/tools/README.md) | [23](rust/tools/README.md) |
 | Voice | [64](python/voice/README.md) | [1](rust/voice/README.md) |
-| Realtime voice | [34](python/realtime/README.md) | [2](rust/realtime/README.md) |
+| Realtime voice | [35](python/realtime/README.md) | [2](rust/realtime/README.md) |
 | Telephony | [24](python/telephony/README.md) | — |
 | Conferencing | [16](python/conferencing/README.md) | [2](rust/conferencing/README.md) |
 | Media | [14](python/media/README.md) | [3](rust/media/README.md) |
