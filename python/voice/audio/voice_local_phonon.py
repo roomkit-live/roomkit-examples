@@ -31,10 +31,10 @@ Zipformer transducer (model license: huggingface.co/Banafo/Kroko-ASR):
 Run (from the repository root):
     uv run --extra local-audio --extra webrtc-aec --extra llamacpp \\
         --extra sherpa-onnx --extra phonon \\
-        python examples/voice_local_phonon.py
+        uv run --locked --extra local-audio --extra webrtc-aec --extra llamacpp python -m voice.audio.voice_local_phonon
 
     With the console dashboard (add --extra console):
-    CONSOLE=1 uv run ... --extra console python examples/voice_local_phonon.py
+    CONSOLE=1 uv run ... --extra console python -m voice.audio.voice_local_phonon
 
 Environment variables:
     --- Phonon ---
@@ -85,23 +85,8 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
-import sys
-from pathlib import Path
 
 import ptts
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import (
-    build_aec,
-    build_interruption,
-    build_turn_detector,
-    enable_voice_debug,
-    require_local_models,
-    run_until_stopped,
-    setup_console,
-    setup_logging,
-)
-
 from roomkit import (
     AIChannel,
     ChannelCategory,
@@ -118,6 +103,17 @@ from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import AudioPipelineConfig, SherpaOnnxVADConfig, SherpaOnnxVADProvider
 from roomkit.voice.stt import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
 from roomkit.voice.tts import PhononTTSConfig, PhononTTSProvider, StripEmoji
+
+from shared import (
+    build_aec,
+    build_interruption,
+    build_turn_detector,
+    enable_voice_debug,
+    require_local_models,
+    run_until_stopped,
+    setup_console,
+    setup_logging,
+)
 
 logger = setup_logging("voice_local_phonon")
 # Request lines: httpx2 under the model client (openai 3.x), httpx under the server check.

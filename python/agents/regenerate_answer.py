@@ -11,17 +11,12 @@ closed room is refused before the agent runs.
 Everything is mock, so it runs without keys.
 
 Run with:
-    uv run python examples/regenerate_answer.py
+    uv run --locked python -m agents.regenerate_answer
 """
 
 from __future__ import annotations
 
 import asyncio
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import setup_logging
 
 from roomkit import (
     AIChannel,
@@ -34,6 +29,8 @@ from roomkit import (
 )
 from roomkit.channels import SMSChannel
 from roomkit.providers.ai import MockAIProvider
+
+from shared import setup_logging
 
 
 async def show(kit: RoomKit, room_id: str, title: str) -> None:

@@ -9,7 +9,7 @@ Requirements:
     pip install roomkit[websocket,local-audio,webrtc-aec]
 
 Run with:
-    XAI_API_KEY=xai-... uv run python examples/realtime_voice_local_xai.py
+    XAI_API_KEY=xai-... uv run --locked --extra websocket --extra local-audio --extra webrtc-aec python -m realtime.realtime_voice_local_xai
 
 Environment variables:
     XAI_API_KEY         (required) xAI API key
@@ -29,10 +29,10 @@ from __future__ import annotations
 
 import asyncio
 import os
-import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+from roomkit import RealtimeVoiceChannel, RoomKit
+from roomkit.providers.xai import XAIRealtimeConfig, XAIRealtimeProvider
+from roomkit.voice.backends import LocalAudioBackend
 
 from shared import (
     build_aec,
@@ -44,10 +44,6 @@ from shared import (
     setup_console,
     setup_logging,
 )
-
-from roomkit import RealtimeVoiceChannel, RoomKit
-from roomkit.providers.xai import XAIRealtimeConfig, XAIRealtimeProvider
-from roomkit.voice.backends import LocalAudioBackend
 
 logger = setup_logging("realtime_voice_local_xai")
 

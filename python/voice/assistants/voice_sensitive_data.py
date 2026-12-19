@@ -21,18 +21,14 @@ key management. It is NOT encryption -- see the note in `run()`.
 The recording lands in a fresh temporary directory, logged at the end.
 
 Run with:
-    uv run python examples/voice_sensitive_data.py
+    uv run --locked python -m voice.assistants.voice_sensitive_data
 """
 
 from __future__ import annotations
 
 import asyncio
-import sys
 import tempfile
 from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import setup_logging
 
 from roomkit import ChannelCategory, HookExecution, HookTrigger, RoomKit, VoiceChannel
 from roomkit.voice import AudioFrame
@@ -49,6 +45,8 @@ from roomkit.voice.pipeline import (
 )
 from roomkit.voice.stt import MockSTTProvider
 from roomkit.voice.tts import MockTTSProvider
+
+from shared import setup_logging
 
 logger = setup_logging("voice_sensitive_data")
 

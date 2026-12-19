@@ -1,7 +1,7 @@
 """RoomKit - speak into your microphone and watch Meta Muse transcribe it.
 
     META_API_KEY=... uv run --extra meta-stt --extra local-audio \\
-        python examples/stt_meta_mic.py [--diarize]
+        uv run --locked --extra meta-stt --extra local-audio python -m voice.stt.stt_meta_mic [--diarize]
 
 Live speech-to-text on Meta's ``muse-voice-transcribe-1.0``, fed by your own
 voice. The line at the bottom of the terminal reacts as soon as the model hears
@@ -33,22 +33,17 @@ Press Ctrl+C to stop.
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
 import argparse
 import asyncio
 import contextlib
 import os
 from collections.abc import AsyncIterator
 
-from shared import require_env, setup_logging
-
 from roomkit.voice import AudioChunk, AudioFrame, VoiceSession
 from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.stt import MetaSTTConfig, MetaSTTProvider
+
+from shared import require_env, setup_logging
 
 logger = setup_logging("roomkit.examples.stt_meta_mic")
 

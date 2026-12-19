@@ -1,6 +1,6 @@
 """Ask a person from a speech-to-speech session with human_input_handler=.
 
-    uv run python examples/realtime_human_input.py
+    uv run --locked python -m realtime.realtime_human_input
 
 A realtime voice model calls ``ask_operator`` when the caller asks for
 something only a person can grant. The channel serves the tool itself, before
@@ -22,8 +22,6 @@ from __future__ import annotations
 import asyncio
 from typing import Any
 
-from shared import setup_logging
-
 from roomkit import (
     HookExecution,
     HookResult,
@@ -34,6 +32,8 @@ from roomkit import (
 )
 from roomkit.providers.ai import AITool
 from roomkit.voice.realtime import MockRealtimeProvider, MockRealtimeTransport
+
+from shared import setup_logging
 
 logger = setup_logging("realtime_human_input")
 

@@ -23,11 +23,11 @@ only strings carry ``enum``. That subset runs on every provider that supports
 response schemas.
 
 Run with:
-    uv run python examples/ai_response_schema.py                     # offline, mock
-    GEMINI_API_KEY=... uv run python examples/ai_response_schema.py gemini
-    ANTHROPIC_API_KEY=... uv run python examples/ai_response_schema.py anthropic
-    OPENAI_API_KEY=... uv run python examples/ai_response_schema.py openai
-    uv run python examples/ai_response_schema.py ollama              # local server
+    uv run --locked python -m agents.ai_response_schema                     # offline, mock
+    GEMINI_API_KEY=... uv run --locked python -m agents.ai_response_schema gemini
+    ANTHROPIC_API_KEY=... uv run --locked python -m agents.ai_response_schema anthropic
+    OPENAI_API_KEY=... uv run --locked python -m agents.ai_response_schema openai
+    uv run --locked python -m agents.ai_response_schema ollama              # local server
 
 A real vision provider encodes the frame as JPEG, which takes Pillow or
 opencv-python-headless. Anthropic has no vision provider, so that run skips
@@ -36,16 +36,9 @@ the third section.
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
 import argparse
 import asyncio
 import json
-
-from shared import require_env
 
 from roomkit import (
     AIChannel,
@@ -71,6 +64,8 @@ from roomkit.video import (
     VideoFrame,
     VisionProvider,
 )
+
+from shared import require_env
 
 TRIAGE_SCHEMA = {
     "type": "object",

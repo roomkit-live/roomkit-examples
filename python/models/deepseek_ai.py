@@ -10,7 +10,7 @@ rather than a separate model id, and its depth rides ``--effort``
 (``low`` / ``high`` / ``max``). Unlike most providers here, the reasoning trace
 *is* returned — it arrives in a dedicated field and shows up as thinking in the
 terminal. Token budgets are ignored by this API, so ``--effort`` is the only
-lever. List the catalog with ``examples/list_models.py``.
+lever. List the catalog with ``models/list_models.py``.
 
 DeepSeek also fronts an Anthropic-compatible endpoint at ``/anthropic``. This
 example uses the OpenAI-shaped one, which is the richer of the two: the
@@ -24,9 +24,9 @@ Environment:
     DEEPSEEK_MODEL    — model id (default: deepseek-v4-pro)
 
 Run with:
-    DEEPSEEK_API_KEY=sk-... uv run python examples/deepseek_ai.py
-    DEEPSEEK_API_KEY=sk-... uv run python examples/deepseek_ai.py --model deepseek-v4-flash
-    DEEPSEEK_API_KEY=sk-... uv run python examples/deepseek_ai.py --no-thinking
+    DEEPSEEK_API_KEY=sk-... uv run --locked --extra deepseek python -m models.deepseek_ai
+    DEEPSEEK_API_KEY=sk-... uv run --locked --extra deepseek python -m models.deepseek_ai --model deepseek-v4-flash
+    DEEPSEEK_API_KEY=sk-... uv run --locked --extra deepseek python -m models.deepseek_ai --no-thinking
 
 Type a message at the prompt. Type ``quit`` (or Ctrl+D) to exit.
 """
@@ -36,15 +36,11 @@ from __future__ import annotations
 import argparse
 import asyncio
 import os
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from shared import require_env, setup_logging
 
 from roomkit import AIChannel, ChannelCategory, CLIChannel, RoomKit
 from roomkit.providers.deepseek import DeepSeekAIProvider, DeepSeekConfig
+
+from shared import require_env, setup_logging
 
 
 async def main(args: argparse.Namespace) -> None:

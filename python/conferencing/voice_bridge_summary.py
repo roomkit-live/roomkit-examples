@@ -17,17 +17,12 @@ This example uses mock providers so it runs locally without any
 external services.
 
 Run with:
-    uv run python examples/voice_bridge_summary.py
+    uv run --locked python -m conferencing.voice_bridge_summary
 """
 
 from __future__ import annotations
 
 import asyncio
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import setup_console, setup_logging
 
 from roomkit import (
     AIChannel,
@@ -51,6 +46,8 @@ from roomkit.voice.pipeline import (
 )
 from roomkit.voice.stt import MockSTTProvider
 from roomkit.voice.tts import MockTTSProvider
+
+from shared import setup_console, setup_logging
 
 logger = setup_logging("voice_bridge_summary")
 

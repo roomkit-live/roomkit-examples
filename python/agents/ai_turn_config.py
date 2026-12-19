@@ -23,7 +23,7 @@ not the same in an agent's tool loop — where the model mostly shapes results
 it already has — as in a chat turn where the reasoning is the value.
 
 Run with:
-    uv run python examples/ai_turn_config.py
+    uv run --locked python -m agents.ai_turn_config
 """
 
 from __future__ import annotations

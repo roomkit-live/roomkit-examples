@@ -13,20 +13,15 @@ Requirements:
     a Redis server: docker run --rm -d -p 6379:6379 redis:7, or set REDIS_URL
 
 Run with:
-    uv run python examples/telemetry_otel_turns.py
+    uv run --locked --extra redis --extra opentelemetry python -m infrastructure.telemetry_otel_turns
 """
 
 from __future__ import annotations
 
 import asyncio
 import os
-import sys
-from pathlib import Path
 from typing import Any
 from uuid import uuid4
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import setup_logging
 
 from roomkit import (
     Agent,
@@ -42,6 +37,8 @@ from roomkit import (
 )
 from roomkit.providers.ai import MockAIProvider
 
+from shared import setup_logging
+
 logger = setup_logging("telemetry_otel_turns")
 
 REDIS_URL = os.environ.get("REDIS_URL", "redis://localhost:6379")
@@ -51,7 +48,6 @@ def otel(exporter: Any, service: str) -> Any:
     """One process's provider: a tracer of its own, the shared exporter."""
     from opentelemetry.sdk.trace import TracerProvider
     from opentelemetry.sdk.trace.export import SimpleSpanProcessor
-
     from roomkit.telemetry import OpenTelemetryProvider
 
     tracer_provider = TracerProvider()

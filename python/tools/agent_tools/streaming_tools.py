@@ -10,7 +10,7 @@ Shows:
 - LoopEndMarker: why the loop stopped, on every exit, and the limits it ran under
 
 Run with:
-    uv run python examples/streaming_tools.py
+    uv run --locked python -m tools.agent_tools.streaming_tools
 """
 
 from __future__ import annotations

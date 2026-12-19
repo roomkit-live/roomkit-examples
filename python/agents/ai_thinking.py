@@ -10,7 +10,7 @@ Supported providers:
 - OpenAI: <think> tag parsing via the OpenAI-compatible API
 
 Run with:
-    uv run python examples/ai_thinking.py
+    uv run --locked python -m agents.ai_thinking
 """
 
 from __future__ import annotations

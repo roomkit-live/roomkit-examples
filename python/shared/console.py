@@ -2,8 +2,8 @@
 
 Enable it by setting ``CONSOLE=1``::
 
-    CONSOLE=1 uv run python examples/realtime_voice_local_gemini.py   # voice dashboard
-    CONSOLE=1 uv run python examples/ollama_ai.py                     # CLI console mode
+    CONSOLE=1 uv run python -m realtime.realtime_voice_local_gemini   # voice dashboard
+    CONSOLE=1 uv run python -m models.ollama_ai                     # CLI console mode
 
 Voice examples call ``setup_console(kit)`` (full-screen dashboard); CLI
 examples pass ``console=console_enabled()`` to :class:`roomkit.CLIChannel`

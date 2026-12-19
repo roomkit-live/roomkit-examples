@@ -20,7 +20,7 @@ OFFLINE = (
 
 
 def check_catalogue() -> None:
-    for doc in [*ROOT.glob("*.md"), *ROOT.glob("*/README.md")]:
+    for doc in [*ROOT.glob("*.md"), *ROOT.glob("*/README.md"), *ROOT.glob("*/*/README.md")]:
         for link in re.findall(r"\]\(([^)]+)\)", doc.read_text()):
             if "://" not in link and not (doc.parent / link.split("#")[0]).exists():
                 raise SystemExit(f"{doc}: missing {link}")
@@ -45,14 +45,48 @@ def check_imports(path: Path) -> None:
                     raise SystemExit(f"{path}:{node.lineno}: {node.module}.{item.name} is private")
 
 
+def check_python() -> None:
+    # Reading syntax and SDK exports leaves live examples and device drivers idle.
+    extras = tomllib.loads((PYTHON / "pyproject.toml").read_text())["project"][
+        "optional-dependencies"
+    ]
+    count = 0
+    for topic in PYTHON.iterdir():
+        if not topic.is_dir() or topic.name.startswith((".", "_")) or topic.name == "tests":
+            continue
+        for source in topic.rglob("*.py"):
+            check_imports(source)
+        if topic.name == "shared":
+            continue
+        catalogue = (topic / "README.md").read_text()
+        for flag in re.findall(r"--extra ([\w-]+)", catalogue):
+            if flag not in extras:
+                raise SystemExit(f"{topic}: unknown extra {flag}")
+        for source in topic.rglob("*.py"):
+            if source.name == "__init__.py" or "mcp_servers" in source.parts:
+                continue
+            if source.parent.name == "screen_assistant" and source.name != "__main__.py":
+                continue
+            module = source.relative_to(PYTHON).with_suffix("")
+            if source.name == "__main__.py":
+                module = module.parent
+            entry = f"]({source.relative_to(topic)})"
+            lines = [line for line in catalogue.splitlines() if entry in line]
+            name = ".".join(module.parts)
+            if len(lines) != 1 or not any(
+                cmd in lines[0] for cmd in (f"python -m {name}`", f"uvicorn {name}:app`")
+            ):
+                raise SystemExit(f"Missing or invalid catalogue entry for {source}")
+            count += 1
+    print(f"Checked {count} Python programs", flush=True)
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Run with Python assertions enabled.")
     check_catalogue()
-    for helper in (PYTHON / "shared").glob("*.py"):
-        check_imports(helper)
+    check_python()
     for scenario in OFFLINE:
-        check_imports(PYTHON / f"{scenario}.py")
         print(f"== Python {scenario}", flush=True)
         subprocess.run(
             [sys.executable, "-m", scenario.replace("/", ".")], cwd=PYTHON, check=True, timeout=30

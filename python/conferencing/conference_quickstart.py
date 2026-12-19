@@ -25,7 +25,7 @@ Three things to watch for in the output:
    nothing, check this first.
 
 Run with:
-    uv run python examples/conference_quickstart.py
+    uv run --locked python -m conferencing.conference_quickstart
 """
 
 from __future__ import annotations
@@ -59,9 +59,7 @@ SILENCE_FRAMES = 30  # 600 ms — past its 500 ms end-of-speech threshold
 def speech_frame() -> AudioFrame:
     """A frame loud enough for the energy VAD to call it speech."""
     samples = [8000, -8000] * (SAMPLES_PER_FRAME // 2)
-    return AudioFrame(
-        data=struct.pack(f"<{SAMPLES_PER_FRAME}h", *samples), sample_rate=SAMPLE_RATE
-    )
+    return AudioFrame(data=struct.pack(f"<{SAMPLES_PER_FRAME}h", *samples), sample_rate=SAMPLE_RATE)
 
 
 def silence_frame() -> AudioFrame:

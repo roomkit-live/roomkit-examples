@@ -29,7 +29,7 @@ Run with:
     BUZZ_PRIVATE_KEY=nsec1... \
     BUZZ_AUTH_TAG='["auth","<owner-pubkey>","","<sig>"]' \
     BUZZ_CHANNEL_ID=<relay-channel-uuid> \
-    uv run python examples/buzz_agent.py
+    uv run --locked --extra buzz python -m messaging.buzz_agent
 
 The auth tag is the owner's attestation over the agent's pubkey
 (``buzzkit.compute_auth_tag(owner_nsec, agent_pubkey_hex)``); without it (or
@@ -46,16 +46,10 @@ Environment variables:
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
 import asyncio
 import os
+import sys
 import time
-
-from shared import require_env, setup_logging
 
 from roomkit import (
     BuzzChannel,
@@ -72,6 +66,8 @@ from roomkit import (
 from roomkit.models import ChannelData
 from roomkit.providers.buzz import BuzzAgent, BuzzConfig, BuzzProvider
 from roomkit.sources import BuzzRelaySource
+
+from shared import require_env, setup_logging
 
 logger = setup_logging("buzz_agent")
 

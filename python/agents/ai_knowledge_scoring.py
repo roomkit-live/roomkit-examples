@@ -10,7 +10,7 @@ Demonstrates:
 5. kit.submit_feedback() — user quality ratings
 
 Run with:
-    uv run python examples/ai_knowledge_scoring.py
+    uv run --locked python -m agents.ai_knowledge_scoring
 """
 
 from __future__ import annotations

@@ -19,7 +19,7 @@ Requirements:
     pip install roomkit[sip]
 
 Run with:
-    uv run python examples/voice_sip_dtmf.py
+    uv run --locked --extra sip python -m telephony.voice_sip_dtmf
 
 Environment variables (all optional):
     SIP_PROXY_HOST  — SIP proxy IP        (default: 127.0.0.1)
@@ -37,10 +37,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
-import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 from shared import run_until_stopped, setup_console, setup_logging
 
 logger = setup_logging("voice_sip_dtmf")

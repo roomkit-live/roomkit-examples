@@ -33,7 +33,7 @@ This example uses a scripted MockAIProvider so it runs without API keys and
 prints the visible tool surface at each round, then the turn's declaration.
 
 Run with:
-    uv run python examples/ai_tool_search.py
+    uv run --locked python -m tools.agent_tools.ai_tool_search
 """
 
 from __future__ import annotations

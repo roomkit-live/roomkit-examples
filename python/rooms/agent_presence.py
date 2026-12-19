@@ -17,17 +17,12 @@ Across processes (``RedisTurnBackend``) the same reads list the executors
 of every process, and one room owner publishes each change.
 
 Run with:
-    uv run python examples/agent_presence.py
+    uv run --locked python -m rooms.agent_presence
 """
 
 from __future__ import annotations
 
 import asyncio
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import setup_logging
 
 from roomkit import (
     Agent,
@@ -45,6 +40,8 @@ from roomkit import (
 from roomkit.providers.ai import MockAIProvider
 from roomkit.realtime import EphemeralEvent, EphemeralEventType
 from roomkit.turns import InMemoryTurnBackend, TurnExecutor
+
+from shared import setup_logging
 
 logger = setup_logging("example.agent_presence")
 

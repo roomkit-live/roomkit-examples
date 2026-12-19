@@ -32,24 +32,19 @@ The classifier is chosen by ``CLASSIFIER``:
   another; the first run downloads llama.cpp and the model).
 
 Run with:
-    uv run python examples/classifier_judgments.py
-    CLASSIFIER=jev TYPESAFE_API_KEY=... uv run python examples/classifier_judgments.py
-    CLASSIFIER=gemini GEMINI_API_KEY=... uv run python examples/classifier_judgments.py
+    uv run --locked --extra typesafe python -m agents.classifier_judgments
+    CLASSIFIER=jev TYPESAFE_API_KEY=... uv run --locked --extra typesafe python -m agents.classifier_judgments
+    CLASSIFIER=gemini GEMINI_API_KEY=... uv run --locked --extra typesafe python -m agents.classifier_judgments
     CLASSIFIER=system-one SYSTEM_ONE_URL=http://localhost:11434 SYSTEM_ONE_MODEL=d3:2b \
-        uv run python examples/classifier_judgments.py
-    CLASSIFIER=llamacpp uv run python examples/classifier_judgments.py
+        uv run --locked --extra typesafe python -m agents.classifier_judgments
+    CLASSIFIER=llamacpp uv run --locked --extra typesafe python -m agents.classifier_judgments
 """
 
 from __future__ import annotations
 
 import asyncio
 import os
-import sys
 import time
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import require_env, setup_logging
 
 from roomkit import (
     Answers,
@@ -68,6 +63,8 @@ from roomkit import (
 )
 from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
 from roomkit.providers.llamacpp import LlamaCppConfig
+
+from shared import require_env, setup_logging
 
 logger = setup_logging("example.classifier_judgments")
 

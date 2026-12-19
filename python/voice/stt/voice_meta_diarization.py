@@ -1,7 +1,7 @@
 """RoomKit - a voice room that knows who is speaking (Meta Muse diarization).
 
     META_API_KEY=... uv run --extra meta-stt --extra local-audio \\
-        python examples/voice_meta_diarization.py
+        uv run --locked --extra meta-stt --extra local-audio python -m voice.stt.voice_meta_diarization
 
 Two or more people talk in turn near one microphone. The VoiceChannel runs
 Meta's ``muse-voice-transcribe-1.0`` in ``DIARIZATION`` mode, in continuous
@@ -33,22 +33,17 @@ Press Ctrl+C to stop.
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
 import asyncio
 import dataclasses
 import os
 from typing import Any
 
-from shared import require_env, run_until_stopped, setup_logging
-
 from roomkit import HookExecution, HookResult, HookTrigger, RoomKit, VoiceChannel
 from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import AudioPipelineConfig
 from roomkit.voice.stt import MetaSTTConfig, MetaSTTProvider
+
+from shared import require_env, run_until_stopped, setup_logging
 
 logger = setup_logging("roomkit.examples.voice_meta_diarization")
 

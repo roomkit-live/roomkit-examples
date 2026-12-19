@@ -21,8 +21,8 @@ Requires:
     npx -y @agentclientprotocol/claude-agent-acp@0.61.0 --cli auth login --claudeai
 
 Run with:
-    uv run python examples/discussion_acp.py
-    uv run python examples/discussion_acp.py --console
+    uv run --locked --extra acp --extra console python -m orchestration.discussion_acp
+    uv run --locked --extra acp --extra console python -m orchestration.discussion_acp --console
 """
 
 from __future__ import annotations
@@ -31,14 +31,10 @@ import argparse
 import asyncio
 import logging
 import shutil
-import sys
 import tempfile
 import time
 from collections.abc import Callable
 from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import setup_logging
 
 from roomkit import (
     ACPChannel,
@@ -55,6 +51,8 @@ from roomkit import (
 from roomkit.console import DiscussionConsole
 from roomkit.providers.ai import AIResponse, MockAIProvider
 from roomkit.tools import PolicyExternalToolHandler, ToolPolicy
+
+from shared import setup_logging
 
 setup_logging("discussion_acp")
 logging.getLogger("roomkit").setLevel(logging.WARNING)

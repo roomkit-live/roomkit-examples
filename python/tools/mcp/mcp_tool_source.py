@@ -7,7 +7,7 @@ elapsed or a change announced (RFC §21.2). Here the server adds
 ``issue_refund`` once a customer is verified, and announces it: the model is
 offered it at the next turn, and its call runs on the server.
 
-    MCPToolProvider ── stdio ── examples/mcp_servers/refunds_server.py
+    MCPToolProvider ── stdio ── tools/mcp/mcp_servers/refunds_server.py
         └── AIChannel(tools=[mcp])      read at the start of each turn
               turn 1: verify_customer   the server adds issue_refund
               turn 2: issue_refund      offered, and served
@@ -18,7 +18,7 @@ Requirements:
     pip install roomkit[mcp]
 
 Run:
-    uv run python examples/mcp_tool_source.py
+    uv run --locked --extra mcp python -m tools.mcp.mcp_tool_source
 """
 
 from __future__ import annotations
@@ -26,9 +26,6 @@ from __future__ import annotations
 import asyncio
 import sys
 from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import log_tool_call, setup_logging
 
 from roomkit import (
     AIChannel,
@@ -41,6 +38,8 @@ from roomkit import (
 )
 from roomkit.providers.ai import AIResponse, AIToolCall, MockAIProvider
 from roomkit.tools import MCPToolProvider
+
+from shared import log_tool_call, setup_logging
 
 logger = setup_logging("mcp_tool_source")
 

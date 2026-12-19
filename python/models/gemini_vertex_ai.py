@@ -19,20 +19,14 @@ Environment variables:
                                project's charges by them, 24 to 48 h later
 
 Run with:
-    GOOGLE_CLOUD_PROJECT=my-proj uv run python examples/gemini_vertex_ai.py
+    GOOGLE_CLOUD_PROJECT=my-proj uv run --locked --extra gemini python -m models.gemini_vertex_ai
 """
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
 import asyncio
 import os
-
-from shared import require_env
+import sys
 
 from roomkit import (
     AIChannel,
@@ -44,6 +38,8 @@ from roomkit import (
     WebSocketChannel,
 )
 from roomkit.providers.gemini import GeminiVertexConfig, GeminiVertexProvider
+
+from shared import require_env
 
 
 def parse_labels(raw: str) -> dict[str, str] | None:

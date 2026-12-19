@@ -1,0 +1,39 @@
+# Messaging
+
+Connect SMS, chat applications and other messaging channels. [All Python examples](../README.md)
+
+Run from `roomkit-examples/python/`. Check the source for credentials, devices,
+extra software and arguments before running an example.
+
+| Source | Scenario | Launch command |
+| --- | --- | --- |
+| [async_sms_notification](async_sms_notification.py) | Async SMS notification during a voice conversation | `uv run --locked python -m messaging.async_sms_notification` |
+| [buzz_agent](buzz_agent.py) | A first-class Buzz agent, powered by RoomKit's BuzzAgent runner | `uv run --locked --extra buzz python -m messaging.buzz_agent` |
+| [buzz_bot](buzz_bot.py) | Buzz bot example — a RoomKit agent on a Buzz (Nostr) relay | `uv run --locked --extra buzz python -m messaging.buzz_bot` |
+| [cancel_delivery](cancel_delivery.py) | Cancel a suspended tool, drain it, and continue using the same RoomKit | `uv run --locked python -m messaging.cancel_delivery` |
+| [cancel_delivery_by_key](cancel_delivery_by_key.py) | Cancel one of two tasks running in the same room, by a key of your own | `uv run --locked python -m messaging.cancel_delivery_by_key` |
+| [composite_messages](composite_messages.py) | Composite (multi-part) messages | `uv run --locked python -m messaging.composite_messages` |
+| [delivery_status_webhook](delivery_status_webhook.py) | Delivery status tracking with webhooks | `uv run --locked python -m messaging.delivery_status_webhook` |
+| [discord_bot](discord_bot.py) | Discord bot example — bidirectional messaging via the gateway | `uv run --locked --extra discord python -m messaging.discord_bot` |
+| [edit_delete_by_platform_id](edit_delete_by_platform_id.py) | Edit and delete a platform's message by the id the platform gave it | `uv run --locked python -m messaging.edit_delete_by_platform_id` |
+| [edit_delete_messages](edit_delete_messages.py) | Message editing and deletion | `uv run --locked python -m messaging.edit_delete_messages` |
+| [elasticemail](elasticemail.py) | Elastic Email example — send an email through Elastic Email | `uv run --locked python -m messaging.elasticemail` |
+| [facebook_messenger](facebook_messenger.py) | Facebook Messenger example — receive and send messages via Messenger | `uv run --locked python -m messaging.facebook_messenger` |
+| [http_webhook](http_webhook.py) | HTTP webhook example — receive and send messages via generic HTTP | `uv run --locked python -m messaging.http_webhook` |
+| [location_sharing](location_sharing.py) | Location sharing between channels | `uv run --locked python -m messaging.location_sharing` |
+| [message_threading](message_threading.py) | Message threading (flat two-level, Slack/Teams style) | `uv run --locked python -m messaging.message_threading` |
+| [multichannel_bridge](multichannel_bridge.py) | Multi-channel bridge — the unified conversation demo | `uv run --locked python -m messaging.multichannel_bridge` |
+| [reactions](reactions.py) | Emoji reactions on messages | `uv run --locked python -m messaging.reactions` |
+| [read_receipts](read_receipts.py) | Read receipts and delivery tracking | `uv run --locked python -m messaging.read_receipts` |
+| [rich_content_buttons](rich_content_buttons.py) | Rich content with buttons, cards, and quick replies | `uv run --locked python -m messaging.rich_content_buttons` |
+| [shared_sms_number](shared_sms_number.py) | One SMS number, many customers: each conversation stays its own | `uv run --locked python -m messaging.shared_sms_number` |
+| [sms_and_agents](sms_and_agents.py) | A colleague on SMS in the same Room as your coding agent | `uv run --locked --extra console python -m messaging.sms_and_agents` |
+| [teams_bot](teams_bot.py) | Microsoft Teams bot example — receive and echo messages via Bot Framework | `uv run --locked --extra teams python -m messaging.teams_bot` |
+| [teams_echo](teams_echo.py) | Microsoft Teams echo bot — minimal example using MockTeamsProvider | `uv run --locked python -m messaging.teams_echo` |
+| [telegram_bot](telegram_bot.py) | Telegram Bot example — parse Telegram updates and read the Bot API | `uv run --locked --extra telegram python -m messaging.telegram_bot` |
+| [twilio_whatsapp](twilio_whatsapp.py) | Twilio WhatsApp example — one Twilio number on SMS and on WhatsApp | `uv run --locked python -m messaging.twilio_whatsapp` |
+| [typing_indicators](typing_indicators.py) | Typing indicators with the realtime backend | `uv run --locked python -m messaging.typing_indicators` |
+| [voicemeup_sms](voicemeup_sms.py) | VoiceMeUp SMS example — parse an inbound VoiceMeUp webhook into a room | `uv run --locked python -m messaging.voicemeup_sms` |
+| [webhook_signature_verification](webhook_signature_verification.py) | Verifying a webhook signature before trusting its payload | `uv run --locked python -m messaging.webhook_signature_verification` |
+| [websocket_streaming](websocket_streaming.py) | WebSocket streaming text delivery | `uv run --locked python -m messaging.websocket_streaming` |
+| [whatsapp_personal_neonize](whatsapp_personal_neonize.py) | WhatsApp Personal example — bidirectional messaging via neonize | `uv run --locked --extra whatsapp-personal python -m messaging.whatsapp_personal_neonize` |

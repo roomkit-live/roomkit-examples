@@ -14,15 +14,13 @@ any media (the consent point). Shows:
   delivered so the room's next event never waits on it
 
 Run with:
-    uv run python examples/room_recording_on_demand.py
+    uv run --locked python -m media.recording.room_recording_on_demand
 """
 
 from __future__ import annotations
 
 import asyncio
 from typing import Any
-
-from shared import setup_logging
 
 from roomkit import (
     ChannelType,
@@ -42,6 +40,8 @@ from roomkit.recorder import (
     RecordingTrack,
     RoomRecorderBinding,
 )
+
+from shared import setup_logging
 
 logger = setup_logging("room_recording_on_demand")
 

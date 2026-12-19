@@ -19,17 +19,12 @@ mock reads the task id it cancels from the delegation, as a real model reads it
 from ``delegate_task``'s answer.
 
 Run with:
-    uv run python examples/cancel_background_task.py
+    uv run --locked python -m orchestration.cancel_background_task
 """
 
 from __future__ import annotations
 
 import asyncio
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import setup_logging
 
 from roomkit import (
     Agent,
@@ -52,6 +47,8 @@ from roomkit.tasks import (
     build_delegate_tool,
     setup_delegation,
 )
+
+from shared import setup_logging
 
 logger = setup_logging("example.cancel_background_task")
 

@@ -10,21 +10,16 @@ Environment variables:
     XAI_API_KEY — xAI API key
 
 Run with:
-    uv run python examples/grok_tts.py
+    uv run --locked --extra websocket python -m voice.tts.grok_tts
 """
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
 import asyncio
 
-from shared import require_env
-
 from roomkit.voice.tts import GrokTTSConfig, GrokTTSProvider
+
+from shared import require_env
 
 
 async def main() -> None:

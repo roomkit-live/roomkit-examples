@@ -21,8 +21,8 @@ Modes:
     SIP_MODE=1    accept real SIP INVITEs (requires ``pip install roomkit[sip]``)
 
 Run with:
-    uv run python examples/voice_sip_play_prompt.py
-    SIP_MODE=1 uv run python examples/voice_sip_play_prompt.py
+    uv run --locked --extra sip python -m telephony.voice_sip_play_prompt
+    SIP_MODE=1 uv run --locked --extra sip python -m telephony.voice_sip_play_prompt
 
 Environment variables (all optional):
     PROMPT_WAV      16-bit mono WAV to play (default: a generated 440 Hz tone)
@@ -46,7 +46,6 @@ import wave
 from collections.abc import AsyncIterator
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 from shared import env_bool, run_until_stopped, setup_console, setup_logging
 
 logger = setup_logging("voice_sip_play_prompt")

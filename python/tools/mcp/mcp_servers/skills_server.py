@@ -1,5 +1,5 @@
 """A tiny MCP server serving one skill it does not list, over stdio, for
-examples/mcp_skill_by_uri.py.
+tools/mcp/mcp_skill_by_uri.py.
 
 It declares the MCP Skills extension (``io.modelcontextprotocol/skills``):
 ``skills/list`` answers no skill, ``skills/get`` answers for
@@ -7,7 +7,7 @@ It declares the MCP Skills extension (``io.modelcontextprotocol/skills``):
 instructions point to that URI. A listing may be partial or empty: a host
 reaches such a skill by the URI it is given.
 
-    python examples/mcp_servers/skills_server.py   # speaks MCP on stdin/stdout
+    python tools/mcp/mcp_servers/skills_server.py   # speaks MCP on stdin/stdout
 """
 
 from __future__ import annotations

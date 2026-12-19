@@ -12,7 +12,7 @@ Synthesizes speech three ways and writes each result to a playable WAV file:
 
 This is the provider-level view — the API surface and its real latencies. For
 the framework view, where a room speaks what is typed into it, see
-``examples/gemini_tts_room.py``.
+``voice/tts/gemini_tts_room.py``.
 
 Gemini TTS trades latency for expressiveness: expect around a second, not
 milliseconds, before the first audio byte (~0.7 s on the Lite model). That makes it a good fit for
@@ -27,24 +27,20 @@ Environment variables:
     GEMINI_API_KEY — Google Gemini API key
 
 Run with:
-    uv run python examples/gemini_tts.py
+    uv run --locked --extra gemini python -m voice.tts.gemini_tts
 """
 
 from __future__ import annotations
-
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import asyncio
 import base64
 import tempfile
 import time
-
-from shared import require_env, wav_bytes
+from pathlib import Path
 
 from roomkit.voice.tts import GeminiTTSConfig, GeminiTTSProvider
+
+from shared import require_env, wav_bytes
 
 OUT_DIR = Path(tempfile.mkdtemp(prefix="roomkit_gemini_tts_"))
 TEXT = "Hello, you have reached RoomKit. How can I help you today?"
@@ -101,8 +97,7 @@ async def main() -> None:
     print(f"  first audio: {ttfa:.1f}s" if ttfa else "  no audio received")
     print(f"  complete   : {(time.monotonic() - t0):.1f}s")
     print(
-        f"  chunks     : {len(frames)}  "
-        f"audio: {len(pcm) / 2 / sample_rate:.2f}s @ {sample_rate} Hz"
+        f"  chunks     : {len(frames)}  audio: {len(pcm) / 2 / sample_rate:.2f}s @ {sample_rate} Hz"
     )
     print(f"  wrote      : {_write_wav('streamed.wav', wav_bytes(pcm, sample_rate))}")
 

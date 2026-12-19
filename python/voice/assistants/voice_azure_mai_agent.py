@@ -46,7 +46,7 @@ Run with:
     ANTHROPIC_API_KEY=... AZURE_SPEECH_KEY=... AZURE_SPEECH_REGION=swedencentral \\
     AZURE_MAI_ENDPOINT=https://<resource>.services.ai.azure.com \\
         uv run --extra azure-speech --extra anthropic --extra local-audio \\
-        --extra webrtc-aec python examples/voice_azure_mai_agent.py
+        --extra webrtc-aec python -m voice.assistants.voice_azure_mai_agent
 
 Use headphones, or keep AEC on: without echo cancellation the agent hears
 itself. Press Ctrl+C to stop.
@@ -57,9 +57,14 @@ from __future__ import annotations
 import asyncio
 import os
 import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+from roomkit import AIChannel, ChannelCategory, HookResult, HookTrigger, RoomKit, VoiceChannel
+from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
+from roomkit.voice.backends import LocalAudioBackend
+from roomkit.voice.pipeline import VADConfig
+from roomkit.voice.stt import AzureMAISTTConfig, AzureMAISTTProvider
+from roomkit.voice.tts import AzureSpeechTTSConfig, AzureSpeechTTSProvider
+
 from shared import (
     build_aec,
     build_interruption,
@@ -71,13 +76,6 @@ from shared import (
     setup_logging,
     voice_language,
 )
-
-from roomkit import AIChannel, ChannelCategory, HookResult, HookTrigger, RoomKit, VoiceChannel
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
-from roomkit.voice.backends import LocalAudioBackend
-from roomkit.voice.pipeline import VADConfig
-from roomkit.voice.stt import AzureMAISTTConfig, AzureMAISTTProvider
-from roomkit.voice.tts import AzureSpeechTTSConfig, AzureSpeechTTSProvider
 
 logger = setup_logging("voice_azure_mai_agent")
 

@@ -11,7 +11,7 @@ session replay what was said before it existed.  See RFC Section 12.12.
 
 **This example is deliberately not a wake word.** The trigger here is "the
 first speech segment opens a session", which is enough to show the primitive
-without a model.  ``examples/wake_word.py`` waits for a phrase.
+without a model.  ``voice/audio/wake_word.py`` waits for a phrase.
 
 What to look for: say a whole sentence in one breath, without pausing after the
 first few words.  The assistant answers the *question*, instead of asking you
@@ -22,7 +22,7 @@ Requirements:
     pip install roomkit[realtime-gemini,local-audio]
 
 Run with:
-    GEMINI_API_KEY=... uv run python examples/shared_mic_capture.py
+    GEMINI_API_KEY=... uv run --locked --extra realtime-gemini --extra local-audio python -m voice.audio.shared_mic_capture
 
 Environment variables:
     GEMINI_API_KEY      (required) Gemini API key
@@ -39,12 +39,6 @@ from __future__ import annotations
 
 import asyncio
 import os
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from shared import require_env, run_until_stopped, setup_logging
 
 from roomkit import RealtimeVoiceChannel, RoomKit
 from roomkit.providers.gemini import GeminiLiveProvider
@@ -52,6 +46,8 @@ from roomkit.voice import AudioFrame
 from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.capture import CaptureMark, CaptureSubscription, LocalMicSource
 from roomkit.voice.pipeline.vad import EnergyVADProvider, VADEventType
+
+from shared import require_env, run_until_stopped, setup_logging
 
 logger = setup_logging("shared_mic_capture")
 

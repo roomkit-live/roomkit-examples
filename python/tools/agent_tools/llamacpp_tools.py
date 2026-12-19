@@ -10,7 +10,7 @@ Requirements:
     ~3 GB of disk for the default model; a GPU helps, the CPU works (slower)
 
 Run:
-    uv run python examples/llamacpp_tools.py
+    uv run --locked --extra llamacpp python -m tools.agent_tools.llamacpp_tools
 
 Environment variables:
     LLAMACPP_MODEL   GGUF to run, "repo:quant" or a .gguf path
@@ -26,11 +26,7 @@ import os
 import random
 import sys
 from datetime import datetime
-from pathlib import Path
 from typing import Any
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import setup_logging
 
 from roomkit import (
     AIChannel,
@@ -43,6 +39,8 @@ from roomkit import (
 )
 from roomkit.providers.ai import AITool
 from roomkit.providers.llamacpp import LlamaCppAIProvider, LlamaCppConfig
+
+from shared import setup_logging
 
 logger = setup_logging("llamacpp_tools")
 

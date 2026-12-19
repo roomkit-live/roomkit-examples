@@ -24,7 +24,7 @@ Run with:
     export OPENAI_API_KEY="sk-..."
     export ANAM_API_KEY="your-api-key"
     export ANAM_AVATAR_ID="your-avatar-id"
-    uv run python examples/sip_openai_anam_avatar.py
+    uv run --locked --extra anam --extra sip --extra video --extra local-video --extra realtime-openai python -m telephony.sip_openai_anam_avatar
 
 Environment variables:
     OPENAI_API_KEY       OpenAI API key (required)
@@ -48,16 +48,10 @@ Press Ctrl+C to stop.
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 import asyncio
 import logging
 import os
 import signal
-
-from shared import require_env, setup_logging
 
 from roomkit.providers.anam import AnamAvatarProvider, AnamConfig
 from roomkit.providers.openai import OpenAIRealtimeProvider
@@ -66,6 +60,8 @@ from roomkit.video.backends import SIPVideoBackend
 from roomkit.video.pipeline import VideoPipelineConfig, WatermarkFilter
 from roomkit.video.pipeline.encoder import PyAVVideoEncoder
 from roomkit.voice.realtime import RealtimeAVBridge
+
+from shared import require_env, setup_logging
 
 logger = setup_logging("sip_openai_anam")
 

@@ -13,7 +13,7 @@ Requirements:
 
 Run with:
     PERSONAPLEX_URL=wss://gpu-host:8998/api/chat \
-        uv run python examples/realtime_voice_local_personaplex.py
+        uv run --locked --extra local-audio python -m realtime.realtime_voice_local_personaplex
 
 Environment variables:
     PERSONAPLEX_URL     Server WebSocket URL (default: wss://localhost:8998/api/chat)
@@ -33,10 +33,10 @@ from __future__ import annotations
 
 import asyncio
 import os
-import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+from roomkit import RealtimeVoiceChannel, RoomKit
+from roomkit.providers.personaplex import PersonaPlexRealtimeProvider
+from roomkit.voice.backends import LocalAudioBackend
 
 from shared import (
     build_aec,
@@ -46,10 +46,6 @@ from shared import (
     setup_console,
     setup_logging,
 )
-
-from roomkit import RealtimeVoiceChannel, RoomKit
-from roomkit.providers.personaplex import PersonaPlexRealtimeProvider
-from roomkit.voice.backends import LocalAudioBackend
 
 logger = setup_logging("realtime_voice_local_personaplex")
 

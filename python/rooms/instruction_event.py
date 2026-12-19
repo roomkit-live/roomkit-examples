@@ -20,7 +20,7 @@ instruction before the greeting, the standalone one reads nothing, and only
 the instructions that were not standalone are kept.
 
 Run with:
-    uv run python examples/instruction_event.py
+    uv run --locked python -m rooms.instruction_event
 """
 
 from __future__ import annotations

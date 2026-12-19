@@ -8,7 +8,7 @@ the model, nor run by the provider's tool handlers; the host reads it in
 ``tool_meta()`` and relays the frame's calls to it with ``call_tool_result``,
 after checking the app may call it.
 
-    MCPToolProvider(client_extensions=MCP Apps) ── stdio ── examples/mcp_servers/board_app_server.py
+    MCPToolProvider(client_extensions=MCP Apps) ── stdio ── tools/mcp/mcp_servers/board_app_server.py
         ├── get_tools()          the model's tools: show_board
         ├── tool_meta()          show_board's view, move_card's visibility
         ├── read_resource(view)  the HTML the frame renders
@@ -18,7 +18,7 @@ Requirements:
     pip install roomkit[mcp]
 
 Run:
-    uv run python examples/mcp_apps_host.py
+    uv run --locked --extra mcp python -m tools.mcp.mcp_apps_host
 """
 
 from __future__ import annotations
@@ -27,10 +27,9 @@ import asyncio
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import setup_logging
-
 from roomkit.tools import MCPToolProvider
+
+from shared import setup_logging
 
 logger = setup_logging("mcp_apps_host")
 

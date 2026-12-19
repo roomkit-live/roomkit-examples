@@ -1,10 +1,10 @@
-"""A tiny MCP server over stdio, for examples/mcp_server_labels.py.
+"""A tiny MCP server over stdio, for tools/mcp/mcp_server_labels.py.
 
 Serves ``search_records`` and ``delete_records`` for the store named by its
 first argument, and says in each answer which store ran the call: started
 twice, as ``crm`` and ``archive``, it shows which server an MCP alias reached.
 
-    python examples/mcp_servers/records_server.py crm   # speaks MCP on stdin/stdout
+    python tools/mcp/mcp_servers/records_server.py crm   # speaks MCP on stdin/stdout
 """
 
 from __future__ import annotations

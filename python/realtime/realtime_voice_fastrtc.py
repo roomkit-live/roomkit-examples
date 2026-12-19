@@ -17,7 +17,7 @@ Requirements:
     pip install roomkit[realtime-gemini,fastrtc]
 
 Run with:
-    GEMINI_API_KEY=... uv run uvicorn examples.realtime_voice_fastrtc:app
+    GEMINI_API_KEY=... uv run --locked --extra realtime-gemini --extra fastrtc uvicorn realtime.realtime_voice_fastrtc:app
 
 Environment variables:
     GEMINI_API_KEY        (required) Google AI API key
@@ -28,23 +28,19 @@ Environment variables:
 from __future__ import annotations
 
 import os
-import sys
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
 import httpx2
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
-from shared import require_env, setup_console, setup_logging
-
 from roomkit import RealtimeVoiceChannel, RoomKit
 from roomkit.providers.gemini import GeminiLiveProvider
 from roomkit.voice.realtime import FastRTCRealtimeTransport, mount_fastrtc_realtime
+
+from shared import require_env, setup_console, setup_logging
 
 logger = setup_logging("realtime_voice_fastrtc")
 env = require_env("GEMINI_API_KEY")
@@ -142,7 +138,7 @@ app.add_middleware(
 @app.get("/")
 async def index():
     """Serve the FastRTC browser client."""
-    html_path = Path(__file__).parent / "voice_agent_ui.html"
+    html_path = Path(__file__).resolve().parents[1] / "shared" / "voice_agent_ui.html"
     if html_path.exists():
         return HTMLResponse(html_path.read_text())
     return {

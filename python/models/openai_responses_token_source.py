@@ -14,7 +14,7 @@ are renewed, not a key fixed at startup. Shows:
 Runs without a key: a MockTransport stands in for the endpoint.
 
 Run with:
-    uv run python examples/openai_responses_token_source.py
+    uv run --locked python -m models.openai_responses_token_source
 """
 
 from __future__ import annotations
@@ -24,12 +24,12 @@ import json
 from typing import Any
 
 import httpx2
-from shared import setup_logging
-
 from roomkit import AIChannel, ChannelCategory, InboundMessage, RoomKit, TextContent
 from roomkit.channels import WebSocketChannel
 from roomkit.providers.ai import AIContext, AIMessage, AITool, ProviderError
 from roomkit.providers.openai import OpenAIAIProvider, OpenAIConfig
+
+from shared import setup_logging
 
 logger = setup_logging("openai_responses_token_source")
 
@@ -93,14 +93,10 @@ def endpoint(request: httpx2.Request) -> httpx2.Response:
         len(body["input"]),
     )
     if body["input"][-1].get("type") == "function_call_output":
-        return stream(
-            {"type": "response.output_text.delta", "delta": "Order 42 "}, completed(SAID)
-        )
+        return stream({"type": "response.output_text.delta", "delta": "Order 42 "}, completed(SAID))
     if "expired" in body["input"][-1].get("content", ""):
         error = {"code": "invalid_token", "message": f"token {token} has expired"}
-        return stream(
-            {"type": "response.failed", "response": {"status": "failed", "error": error}}
-        )
+        return stream({"type": "response.failed", "response": {"status": "failed", "error": error}})
     return stream(completed(REASONING, CALL))
 
 
@@ -131,9 +127,7 @@ async def main() -> None:
         )
         # Two requests, each with a token of its own: the call, then the answer.
         await kit.process_inbound(
-            InboundMessage(
-                channel_id="ws", sender_id="user", content=TextContent(body="Order 42?")
-            )
+            InboundMessage(channel_id="ws", sender_id="user", content=TextContent(body="Order 42?"))
         )
         for event in await kit.store.list_events("support"):
             if isinstance(event.content, TextContent) and event.source.channel_id == "ai":

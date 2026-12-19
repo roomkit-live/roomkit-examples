@@ -26,7 +26,7 @@ Requirements:
     pip install roomkit[sip,realtime-gemini]
 
 Usage:
-    GEMINI_API_KEY=... python examples/orchestration_realtime_triage.py
+    GEMINI_API_KEY=... uv run --locked --extra sip --extra realtime-gemini python -m orchestration.orchestration_realtime_triage
 
     # From a SIP client or PBX, send an INVITE to port 5060
 
@@ -48,10 +48,6 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from shared import require_env, run_until_stopped, setup_console, setup_logging
 

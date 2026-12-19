@@ -17,14 +17,12 @@ verifies ``X-Twilio-Signature`` with ``provider.verify_signature`` and picks
 the channel by the ``From`` prefix, as below.
 
 Run with:
-    uv run python examples/twilio_whatsapp.py
+    uv run --locked python -m messaging.twilio_whatsapp
 """
 
 from __future__ import annotations
 
 import asyncio
-
-from shared import setup_logging
 
 from roomkit import RoomKit
 from roomkit.channels import SMSChannel, WhatsAppChannel
@@ -34,6 +32,8 @@ from roomkit.providers.twilio import (
     TwilioWhatsAppProvider,
     parse_twilio_webhook,
 )
+
+from shared import setup_logging
 
 logger = setup_logging("twilio_whatsapp")
 

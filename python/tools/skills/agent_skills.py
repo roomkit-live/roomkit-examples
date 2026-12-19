@@ -15,18 +15,13 @@ skill's full instructions and any later one returns a short ack — the body has
 moved into the system prompt, where each turn's rebuild carries it for free.
 
 Run with:
-    ANTHROPIC_API_KEY=sk-... uv run python examples/agent_skills.py
+    ANTHROPIC_API_KEY=sk-... uv run --locked python -m tools.skills.agent_skills
 """
 
 from __future__ import annotations
 
 import asyncio
-import sys
 from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from shared import log_tool_call, require_env
 
 from roomkit import (
     AIChannel,
@@ -38,13 +33,15 @@ from roomkit import (
 from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
 from roomkit.skills import SkillRegistry
 
-SKILLS_DIR = Path(__file__).parent / "skills"
+from shared import log_tool_call, require_env
+
+SKILLS_DIR = Path(__file__).resolve().parent / "resources"
 
 
 async def main() -> None:
     env = require_env("ANTHROPIC_API_KEY")
 
-    # --- Discover skills from examples/skills/ ---
+    # --- Discover skills from tools/skills/resources/ ---
     registry = SkillRegistry()
     count = registry.discover(SKILLS_DIR)
     print(f"Discovered {count} skills:")

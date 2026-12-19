@@ -16,20 +16,14 @@ Environment:
     MINIMAX_MODEL     model id (default: MiniMax-M3.1-Flash); MiniMaxAI/MiniMax-M3 on vLLM for one
 
 Run with:
-    MINIMAX_API_KEY=... uv run python examples/minimax_ai.py
+    MINIMAX_API_KEY=... uv run --locked --extra minimax python -m models.minimax_ai
 """
 
 from __future__ import annotations
 
 import asyncio
 import os
-import sys
-from pathlib import Path
 from typing import Any
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from shared import require_env, setup_logging
 
 from roomkit import (
     AIChannel,
@@ -42,6 +36,8 @@ from roomkit import (
 )
 from roomkit.providers.ai import AITool
 from roomkit.providers.minimax import MiniMaxAIProvider, MiniMaxConfig
+
+from shared import require_env, setup_logging
 
 WEATHER = AITool(
     name="get_weather",

@@ -1,6 +1,6 @@
 """Exercise fixed-declaration Tool Search with Gemini Live and fictional data.
 
-    GEMINI_API_KEY=... uv run --extra realtime-gemini python examples/realtime_tool_search.py
+    GEMINI_API_KEY=... uv run --extra realtime-gemini python -m realtime.realtime_tool_search
 
 Uses the voice testing backend and trace; writes the observed calls and captured
 speech into a temporary directory. No business integration is contacted. Input
@@ -9,23 +9,19 @@ is injected text, so this verifies the Live tool protocol, not speech recognitio
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
 import asyncio
 import json
 import logging
 import os
 import tempfile
+from pathlib import Path
 from typing import Any
-
-from shared import IncomingScenarioBackend
 
 from roomkit import HookTrigger, RealtimeVoiceChannel, RoomKit, VoiceTrace
 from roomkit.providers.gemini import GeminiLiveProvider
 from roomkit.voice import VoiceSession
+
+from shared import IncomingScenarioBackend
 
 logger = logging.getLogger("roomkit.examples.realtime_tool_search")
 

@@ -7,23 +7,23 @@ provider end-to-end before wiring it into a larger application.
 
 Examples:
     # Streaming chat with whatever the model's default for thinking is
-    uv run python examples/ollama_cli.py --model qwen3:8b
+    uv run --locked python -m models.ollama_cli --model qwen3:8b
 
     # Force thinking off (fast non-reasoning behavior)
-    uv run python examples/ollama_cli.py --model qwen3:8b --no-think
+    uv run --locked python -m models.ollama_cli --model qwen3:8b --no-think
 
     # Disable streaming (one big response at the end)
-    uv run python examples/ollama_cli.py --model qwen3:8b --no-stream
+    uv run --locked python -m models.ollama_cli --model qwen3:8b --no-stream
 
     # Wire in MCP tools from a running server
-    uv run python examples/ollama_cli.py --model qwen3:8b \\
+    uv run --locked python -m models.ollama_cli --model qwen3:8b \\
         --mcp http://localhost:8080/mcp
 
 Type a message at the prompt. ``/help`` lists commands. ``/quit`` (or ``quit``,
 ``exit``, Ctrl+D) exits.
 
 Run with:
-    uv run python examples/ollama_cli.py [flags]
+    uv run --locked python -m models.ollama_cli [flags]
 """
 
 from __future__ import annotations
@@ -32,16 +32,10 @@ import argparse
 import asyncio
 import json
 import os
-import sys
 import time
 from collections.abc import AsyncIterator
 from contextlib import AsyncExitStack
-from pathlib import Path
 from typing import Any
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from shared import setup_logging  # noqa: E402
 
 from roomkit.providers.ai import (  # noqa: E402
     AIContext,
@@ -58,6 +52,8 @@ from roomkit.providers.ai import (  # noqa: E402
     StreamToolCall,
 )
 from roomkit.providers.ollama import OllamaAIProvider, OllamaConfig  # noqa: E402
+
+from shared import setup_logging  # noqa: E402
 
 try:
     from rich.console import Console

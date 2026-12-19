@@ -7,7 +7,7 @@ input → room → AIChannel → OpenRouter → streamed answer → terminal.
 
 OpenRouter speaks the OpenAI Chat Completions API, so reasoning models that
 emit a thinking trace render inline (💭) above the answer when ``show_thinking``
-is on. List every available slug with ``examples/list_models.py``.
+is on. List every available slug with ``models/list_models.py``.
 
 Requires:
     pip install roomkit[openrouter]   (and roomkit[console] for colored output)
@@ -19,9 +19,9 @@ Environment:
     OPENROUTER_APP_NAME — optional; sent as X-Title for app attribution
 
 Run with:
-    OPENROUTER_API_KEY=sk-or-... uv run python examples/openrouter_ai.py
-    OPENROUTER_API_KEY=sk-or-... uv run python examples/openrouter_ai.py --model openai/gpt-5.6-sol
-    OPENROUTER_API_KEY=sk-or-... uv run python examples/openrouter_ai.py --no-think
+    OPENROUTER_API_KEY=sk-or-... uv run --locked --extra openrouter python -m models.openrouter_ai
+    OPENROUTER_API_KEY=sk-or-... uv run --locked --extra openrouter python -m models.openrouter_ai --model openai/gpt-5.6-sol
+    OPENROUTER_API_KEY=sk-or-... uv run --locked --extra openrouter python -m models.openrouter_ai --no-think
 
 Type a message at the prompt. Type ``quit`` (or Ctrl+D) to exit.
 """
@@ -31,15 +31,11 @@ from __future__ import annotations
 import argparse
 import asyncio
 import os
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from shared import require_env, setup_logging
 
 from roomkit import AIChannel, ChannelCategory, CLIChannel, RoomKit
 from roomkit.providers.openrouter import OpenRouterAIProvider, OpenRouterConfig
+
+from shared import require_env, setup_logging
 
 
 async def main(args: argparse.Namespace) -> None:

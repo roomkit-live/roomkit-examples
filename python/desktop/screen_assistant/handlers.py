@@ -163,9 +163,7 @@ class ScreenToolDispatcher:
             f"SCREEN: {verify[:200]}\nVERDICT: {verdict}"
         )
         if not is_focused:
-            out += (
-                f"\nSUGGESTION: {app_name} may not have opened. Try again or check the app name."
-            )
+            out += f"\nSUGGESTION: {app_name} may not have opened. Try again or check the app name."
         return out
 
     # -- describe_screen ----------------------------------------------------
@@ -401,9 +399,7 @@ class ScreenToolDispatcher:
             if tool_name in ACTION_TOOLS:
                 out += "\nDo NOT proceed with the next step — fix this first."
         if tool_name in ACTION_TOOLS:
-            logger.info(
-                "Auto-verify %s: %s → %s", tool_name, verdict["status"], verdict["verdict"]
-            )
+            logger.info("Auto-verify %s: %s → %s", tool_name, verdict["status"], verdict["verdict"])
         return out
 
 

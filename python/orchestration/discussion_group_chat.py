@@ -26,18 +26,13 @@ speaks, who is next and whether the room waits for a person. The models are
 scripted mocks, so the example runs without keys.
 
 Run with:
-    uv run python examples/discussion_group_chat.py
+    uv run --locked python -m orchestration.discussion_group_chat
 """
 
 from __future__ import annotations
 
 import asyncio
-import sys
 from collections.abc import Sequence
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import setup_logging
 
 from roomkit import (
     Agent,
@@ -54,6 +49,8 @@ from roomkit import (
     WebSocketChannel,
 )
 from roomkit.providers.ai import AIResponse, MockAIProvider
+
+from shared import setup_logging
 
 logger = setup_logging("example.discussion_group_chat")
 

@@ -4,13 +4,13 @@ Requires:
     pip install roomkit[teams] aiohttp
 
 Password auth:
-    TEAMS_APP_ID=... TEAMS_APP_PASSWORD=... python examples/teams_bot.py
+    TEAMS_APP_ID=... TEAMS_APP_PASSWORD=... uv run --locked --extra teams python -m messaging.teams_bot
 
 Certificate auth:
     TEAMS_APP_ID=... \\
     TEAMS_CERT_THUMBPRINT=AABB... \\
     TEAMS_CERT_PRIVATE_KEY="$(cat key.pem)" \\
-    python examples/teams_bot.py
+    uv run --locked --extra teams python -m messaging.teams_bot
 
     Optionally set TEAMS_CERT_PUBLIC for the x5c JWT header (cert rotation).
 
@@ -33,13 +33,8 @@ import asyncio
 import json
 import os
 import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from aiohttp import web
-from shared import require_env, run_until_stopped
-
 from roomkit import (
     ChannelType,
     EventSource,
@@ -59,6 +54,8 @@ from roomkit.providers.teams import (
     parse_teams_reactions,
     parse_teams_webhook,
 )
+
+from shared import require_env, run_until_stopped
 
 
 async def main() -> None:

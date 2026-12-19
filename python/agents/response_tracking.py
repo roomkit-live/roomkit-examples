@@ -7,18 +7,13 @@ Two requests reach the assistant: a question, then an application instruction
 ``EventFilter(responds_to=...)``.
 
 Run with:
-    uv run python examples/response_tracking.py
+    uv run --locked python -m agents.response_tracking
 """
 
 from __future__ import annotations
 
 import asyncio
-import sys
-from pathlib import Path
 from typing import Any
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import setup_logging
 
 from roomkit import (
     AIChannel,
@@ -33,6 +28,8 @@ from roomkit import (
     WebSocketChannel,
 )
 from roomkit.providers.ai import MockAIProvider
+
+from shared import setup_logging
 
 ROOM = "tracking-room"
 logger = setup_logging("example.response_tracking")

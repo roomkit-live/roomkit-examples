@@ -12,20 +12,13 @@ done, and never task 3, which waits its own turn.
 Before task 3's turn starts, the lead cancels it by its id: it never starts,
 and its message still reaches the room.
 
-Run with: uv run python examples/agent_turns_in_order.py
+Run with: uv run --locked python -m agents.agent_turns_in_order
 """
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
 import asyncio
 from typing import Any
-
-from shared import setup_logging
 
 from roomkit import (
     Agent,
@@ -37,6 +30,8 @@ from roomkit import (
     WebSocketChannel,
 )
 from roomkit.providers.ai import AIContext, AIResponse, MockAIProvider
+
+from shared import setup_logging
 
 logger = setup_logging("agent_turns_in_order")
 

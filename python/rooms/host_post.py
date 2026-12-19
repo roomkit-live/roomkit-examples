@@ -20,17 +20,12 @@ No credentials: the SMS provider is RoomKit's mock, which prints what would
 have been sent, and the agent is a mock AI.
 
 Run with:
-    uv run python examples/host_post.py
+    uv run --locked python -m rooms.host_post
 """
 
 from __future__ import annotations
 
 import asyncio
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import setup_logging
 
 from roomkit import (
     Agent,
@@ -44,6 +39,8 @@ from roomkit import (
 )
 from roomkit.providers.ai import MockAIProvider
 from roomkit.providers.sms import MockSMSProvider
+
+from shared import setup_logging
 
 CUSTOMER = "+15550100001"
 

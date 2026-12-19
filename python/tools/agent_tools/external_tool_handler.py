@@ -1,7 +1,7 @@
 """RoomKit — tool policy and hooks in front of tools an external agent runs.
 
 Some agents run their own tools: an ACP coding agent such as Claude Code
-(``examples/acp_claude_code.py``), or a provider with its own sandbox. RoomKit
+(``orchestration/acp_claude_code.py``), or a provider with its own sandbox. RoomKit
 does not execute those tools, but an ``ExternalToolHandler`` still decides
 whether each call may run and reports how it went:
 
@@ -29,22 +29,16 @@ ACP v1 cannot hand new arguments to the agent; this simulated agent runs the
 rewritten call.
 
 Run with:
-    uv run python examples/external_tool_handler.py
+    uv run --locked python -m tools.agent_tools.external_tool_handler
 """
 
 from __future__ import annotations
 
 import asyncio
 import json
-import sys
 from collections.abc import Awaitable, Callable
 from fnmatch import fnmatch
-from pathlib import Path
 from typing import Any
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from shared import setup_logging
 
 from roomkit import (
     AIChannel,
@@ -57,6 +51,8 @@ from roomkit import (
 )
 from roomkit.providers.ai import MockAIProvider
 from roomkit.tools import ExternalToolHandler, PolicyExternalToolHandler, ToolDecision, ToolPolicy
+
+from shared import setup_logging
 
 ROOM_ID = "external-tools"
 

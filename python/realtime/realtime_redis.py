@@ -7,8 +7,8 @@ crossing process boundaries via Redis pub/sub) and ``RedisStatusBackend``
 Requires a running Redis instance and ``pip install roomkit[redis]``.
 
 Run in two terminals:
-    uv run python examples/realtime_redis.py listen
-    uv run python examples/realtime_redis.py send
+    uv run --locked --extra redis python -m realtime.realtime_redis listen
+    uv run --locked --extra redis python -m realtime.realtime_redis send
 
 The listener prints every ephemeral event and status entry published by
 the sender — from a different process, which ``InMemoryRealtime`` and
@@ -20,14 +20,12 @@ from __future__ import annotations
 import asyncio
 import os
 import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import setup_logging
 
 from roomkit import RoomKit
 from roomkit.orchestration import RedisStatusBackend, StatusBus, StatusEntry, StatusLevel
 from roomkit.realtime import EphemeralEvent, RedisRealtimeBackend
+
+from shared import setup_logging
 
 logger = setup_logging("realtime_redis")
 

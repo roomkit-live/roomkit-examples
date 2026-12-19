@@ -12,19 +12,13 @@ The agent here is asked to look up thirty orders one by one on a budget
 of 2 cents, which it cannot finish.
 
 Run with:
-    ANTHROPIC_API_KEY=sk-... uv run python examples/ai_turn_budget.py
+    ANTHROPIC_API_KEY=sk-... uv run --locked python -m agents.ai_turn_budget
 """
 
 from __future__ import annotations
 
 import asyncio
-import sys
-from pathlib import Path
 from typing import Any
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from shared import require_env, setup_logging
 
 from roomkit import (
     AIChannel,
@@ -40,6 +34,8 @@ from roomkit import (
 )
 from roomkit.providers.ai import AITool
 from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
+
+from shared import require_env, setup_logging
 
 logger = setup_logging("ai_turn_budget")
 

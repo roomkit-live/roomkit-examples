@@ -19,7 +19,7 @@ Prerequisites:
     pip install roomkit[sip,video]
 
 Run with:
-    uv run python examples/sip_send_video.py
+    uv run --locked --extra sip --extra video python -m telephony.sip_send_video
 
 Then call ``sip:video@<this-host>:5060`` over UDP from a softphone with
 H.264 video enabled (e.g. Linphone with the H.264 codec on) and start
@@ -39,22 +39,18 @@ Press Ctrl+C to stop: active calls are hung up.
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 import asyncio
 import os
 import signal
 from collections.abc import AsyncIterator
 
 import numpy as np
-from shared import setup_logging
-
 from roomkit.video import VideoChunk, VideoFrame, VideoSession, VideoSessionState
 from roomkit.video.backends import SIPVideoBackend
 from roomkit.video.pipeline.encoder import PyAVVideoEncoder
 from roomkit.voice import VoiceSession
+
+from shared import setup_logging
 
 logger = setup_logging("sip_send_video")
 

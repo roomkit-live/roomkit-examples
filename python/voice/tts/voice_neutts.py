@@ -32,7 +32,7 @@ Run (from the repository root):
     REF_TEXT="Bonjour, je suis un assistant vocal." \\
     LLM_MODEL=qwen3:8b \\
     LLM_BASE_URL=http://localhost:11434/v1 \\
-    uv run python examples/voice_neutts.py
+    uv run --locked --extra local-audio --extra vllm --extra sherpa-onnx --extra neutts python -m voice.tts.voice_neutts
 
 Environment variables:
     --- NeuTTS ---
@@ -63,17 +63,6 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import (
-    require_env,
-    require_local_models,
-    run_until_stopped,
-    setup_console,
-    setup_logging,
-)
 
 from roomkit import (
     AIChannel,
@@ -89,6 +78,14 @@ from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import AudioPipelineConfig, SherpaOnnxVADConfig, SherpaOnnxVADProvider
 from roomkit.voice.stt import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
 from roomkit.voice.tts import NeuTTSConfig, NeuTTSProvider, NeuTTSVoiceConfig
+
+from shared import (
+    require_env,
+    require_local_models,
+    run_until_stopped,
+    setup_console,
+    setup_logging,
+)
 
 logger = setup_logging("voice_neutts")
 # Suppress espeak-ng language-switch warnings (harmless, fires on mixed-language text)

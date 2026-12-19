@@ -6,7 +6,7 @@ connection sees each token arrive in real time, while a legacy connection
 receives only the stored message row the stream hands, once.
 
 Run with:
-    uv run python examples/websocket_streaming.py
+    uv run --locked python -m messaging.websocket_streaming
 """
 
 from __future__ import annotations

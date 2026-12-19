@@ -29,7 +29,7 @@ Requirements:
     pip install roomkit[mcp]
 
 Run:
-    uv run python examples/mcp_server_labels.py
+    uv run --locked --extra mcp python -m tools.mcp.mcp_server_labels
 """
 
 from __future__ import annotations
@@ -39,12 +39,11 @@ import sys
 from pathlib import Path
 from typing import Any
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import setup_logging
-
 from roomkit import RealtimeVoiceChannel, RoomKit, ToolPolicy
 from roomkit.tools import MCPToolProvider, compose_tool_handlers
 from roomkit.voice.realtime import MockRealtimeProvider, MockRealtimeTransport
+
+from shared import setup_logging
 
 logger = setup_logging("mcp_server_labels")
 

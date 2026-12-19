@@ -7,7 +7,7 @@ Requirements:
     pip install roomkit[realtime-openai,local-audio,webrtc-aec]
 
 Run with:
-    OPENAI_API_KEY=... uv run python examples/realtime_voice_local_openai.py
+    OPENAI_API_KEY=... uv run --locked --extra realtime-openai --extra local-audio --extra webrtc-aec python -m realtime.realtime_voice_local_openai
 
 Environment variables:
     OPENAI_API_KEY      (required) OpenAI API key
@@ -34,10 +34,11 @@ from __future__ import annotations
 
 import asyncio
 import os
-import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+from roomkit import RealtimeVoiceChannel, RoomKit
+from roomkit.providers.openai import OpenAIRealtimeProvider
+from roomkit.voice import InterruptionConfig
+from roomkit.voice.backends import LocalAudioBackend
 
 from shared import (
     build_aec,
@@ -49,11 +50,6 @@ from shared import (
     setup_logging,
 )
 
-from roomkit import RealtimeVoiceChannel, RoomKit
-from roomkit.providers.openai import OpenAIRealtimeProvider
-from roomkit.voice import InterruptionConfig
-from roomkit.voice.backends import LocalAudioBackend
-
 logger = setup_logging("realtime_voice_local_openai")
 
 
@@ -61,7 +57,9 @@ async def main() -> None:
     api_key = os.environ.get("OPENAI_API_KEY")
     if not api_key:
         print("Set OPENAI_API_KEY to run this example.")
-        print("  OPENAI_API_KEY=... uv run python examples/realtime_voice_local_openai.py")
+        print(
+            "  OPENAI_API_KEY=... uv run --locked --extra realtime-openai --extra local-audio --extra webrtc-aec python -m realtime.realtime_voice_local_openai"
+        )
         return
 
     kit = RoomKit()

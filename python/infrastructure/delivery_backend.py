@@ -14,7 +14,7 @@ key). For production, swap with ``RedisDeliveryBackend`` (see
 ``delivery_redis.py``).
 
 Run with:
-    uv run python examples/delivery_backend.py
+    uv run --locked python -m infrastructure.delivery_backend
 """
 
 from __future__ import annotations
@@ -22,10 +22,6 @@ from __future__ import annotations
 import asyncio
 import logging
 import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import setup_logging
 
 from roomkit import (
     Agent,
@@ -41,6 +37,8 @@ from roomkit import (
     WebSocketChannel,
 )
 from roomkit.providers.ai import MockAIProvider
+
+from shared import setup_logging
 
 logger = setup_logging("delivery_backend")
 logging.getLogger("roomkit.delivery").setLevel(logging.DEBUG)

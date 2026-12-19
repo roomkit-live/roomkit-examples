@@ -13,7 +13,7 @@ to cancel the task.
 Here ``write_report`` takes a second for each month. The report of two months
 is written; the one of a year is past the bound, and the server drops it.
 
-    MCPToolProvider ── stdio ── examples/mcp_servers/reports_server.py
+    MCPToolProvider ── stdio ── tools/mcp/mcp_servers/reports_server.py
         └── AIChannel(tools=[mcp], tool_timeouts={"write_report": 4})
 
 A scripted model stands in for a real one, so the example runs offline.
@@ -22,7 +22,7 @@ Requirements:
     pip install roomkit[mcp]
 
 Run:
-    uv run python examples/mcp_tasks.py
+    uv run --locked --extra mcp python -m tools.mcp.mcp_tasks
 """
 
 from __future__ import annotations
@@ -30,9 +30,6 @@ from __future__ import annotations
 import asyncio
 import sys
 from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import log_tool_call, setup_logging
 
 from roomkit import (
     AIChannel,
@@ -45,6 +42,8 @@ from roomkit import (
 )
 from roomkit.providers.ai import AIResponse, AIToolCall, MockAIProvider
 from roomkit.tools import MCPToolProvider
+
+from shared import log_tool_call, setup_logging
 
 logger = setup_logging("mcp_tasks")
 

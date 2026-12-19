@@ -1,7 +1,7 @@
 """RoomKit - live speech-to-text on Gemini 3.5 Transcribe.
 
     GEMINI_API_KEY=... uv run --extra realtime-gemini \
-        python examples/stt_gemini_transcribe_live.py [recording.wav]
+        uv run --locked --extra realtime-gemini python -m voice.stt.stt_gemini_transcribe_live [recording.wav]
 
 ``gemini-3.5-transcribe-live`` is a dedicated recogniser reached over the Live
 API: it takes a PCM stream and answers with interim transcripts while the
@@ -21,21 +21,18 @@ arrived faster than real time, which is normal for a file.
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
 import asyncio
+import sys
 import wave
 from collections.abc import AsyncIterator
-
-from shared import pcm_from_wav_url, require_env, setup_logging
+from pathlib import Path
 
 from roomkit.voice import AudioChunk, AudioFrame
 from roomkit.voice.pipeline import LinearResamplerProvider
 from roomkit.voice.stt import GeminiTranscribeConfig, GeminiTranscribeProvider
 from roomkit.voice.tts import GeminiTTSConfig, GeminiTTSProvider
+
+from shared import pcm_from_wav_url, require_env, setup_logging
 
 REQUIRED_SAMPLE_RATE = 16000  # the rate Gemini Transcribe takes
 

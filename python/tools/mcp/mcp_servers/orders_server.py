@@ -1,11 +1,11 @@
 """A tiny MCP server over stdio that asks before it acts, for
-examples/mcp_question_handler.py.
+tools/mcp/mcp_question_handler.py.
 
 ``cancel_order`` needs a reason the model has no business making up: the server
 asks for it, with a form, before the tool runs (an MCP elicitation). A person
 who declines keeps the order.
 
-    python examples/mcp_servers/orders_server.py   # speaks MCP on stdin/stdout
+    python tools/mcp/mcp_servers/orders_server.py   # speaks MCP on stdin/stdout
 """
 
 from __future__ import annotations

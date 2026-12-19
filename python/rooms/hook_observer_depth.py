@@ -19,21 +19,14 @@ and a hook on what it said (``AFTER_TTS``) asks it whether that answered the
 question. The hooks on what an agent says run at the depth of the answer they
 speak, so this loop ends at the limit too.
 
-Run with: uv run python examples/hook_observer_depth.py
+Run with: uv run --locked python -m rooms.hook_observer_depth
 Uses a mock agent; no credentials or external calls required.
 """
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
 import asyncio
 from typing import Any
-
-from shared import setup_logging
 
 from roomkit import (
     Agent,
@@ -49,6 +42,8 @@ from roomkit.providers.ai import MockAIProvider
 from roomkit.voice.backends import MockVoiceBackend
 from roomkit.voice.stt import MockSTTProvider
 from roomkit.voice.tts import MockTTSProvider
+
+from shared import setup_logging
 
 logger = setup_logging("hook_observer_depth")
 

@@ -15,7 +15,7 @@ still runs on each, but what it says is stored BLOCKED, never delivered
 from an ON_HANDOFF hook, not from the supervisor.
 
 Run with:
-    uv run python examples/orchestration_routing.py
+    uv run --locked python -m orchestration.orchestration_routing
 """
 
 from __future__ import annotations

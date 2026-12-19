@@ -19,7 +19,7 @@ Prerequisites:
     (video brings numpy, which the voice channel's audio-level path needs)
 
 Run with:
-    uv run python examples/rtp_video_call.py
+    uv run --locked --extra rtp --extra video python -m telephony.rtp_video_call
 
 Then send RTP media to the configured ports:
 
@@ -43,11 +43,6 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import run_until_stopped, setup_console, setup_logging
 
 from roomkit import (
     AudioVideoChannel,
@@ -59,6 +54,8 @@ from roomkit.video.backends import RTPVideoBackend
 from roomkit.voice.pipeline import AudioPipelineConfig, EnergyVADProvider
 from roomkit.voice.stt import MockSTTProvider
 from roomkit.voice.tts import MockTTSProvider
+
+from shared import run_until_stopped, setup_console, setup_logging
 
 logger = setup_logging("rtp_video_call")
 

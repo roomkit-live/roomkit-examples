@@ -8,7 +8,7 @@ xAI serves the OpenAI Chat Completions API, and every current Grok text model is
 multimodal and tool-capable. Reasoning depth rides ``reasoning_effort``
 (``low`` / ``medium`` / ``high``) — Grok reasons unconditionally, so this tunes
 how long it thinks rather than whether it does. The reasoning trace itself is not
-returned by Chat Completions. List the catalog with ``examples/list_models.py``.
+returned by Chat Completions. List the catalog with ``models/list_models.py``.
 
 For Grok *voice* (speech-to-speech), see ``XAIRealtimeProvider`` instead.
 
@@ -20,9 +20,9 @@ Environment:
     XAI_MODEL    — model id (default: grok-4.7)
 
 Run with:
-    XAI_API_KEY=xai-... uv run python examples/xai_ai.py
-    XAI_API_KEY=xai-... uv run python examples/xai_ai.py --model grok-4.3
-    XAI_API_KEY=xai-... uv run python examples/xai_ai.py --effort low
+    XAI_API_KEY=xai-... uv run --locked --extra xai python -m models.xai_ai
+    XAI_API_KEY=xai-... uv run --locked --extra xai python -m models.xai_ai --model grok-4.3
+    XAI_API_KEY=xai-... uv run --locked --extra xai python -m models.xai_ai --effort low
 
 Type a message at the prompt. Type ``quit`` (or Ctrl+D) to exit.
 """
@@ -32,15 +32,11 @@ from __future__ import annotations
 import argparse
 import asyncio
 import os
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from shared import require_env, setup_logging
 
 from roomkit import AIChannel, ChannelCategory, CLIChannel, RoomKit
 from roomkit.providers.xai import XAIAIProvider, XAIConfig
+
+from shared import require_env, setup_logging
 
 
 async def main(args: argparse.Namespace) -> None:

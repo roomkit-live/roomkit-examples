@@ -11,7 +11,7 @@ binding metadata. Shows:
   real model would decide on)
 
 Run with:
-    uv run python examples/ai_tools_function_calling.py
+    uv run --locked python -m tools.agent_tools.ai_tools_function_calling
 """
 
 from __future__ import annotations

@@ -13,12 +13,12 @@ through RoomKit's channel pipeline.
 
 Run with:
     OLLAMA_HOST=http://localhost:11434 OLLAMA_MODEL=qwen3:8b \\
-        uv run python examples/ollama_ai.py
+        uv run --locked python -m models.ollama_ai
 
 Set ``CONSOLE=1`` for the branded console mode (startup banner with the
 RoomKit version and model, progressive Markdown, styled tool activity)::
 
-    CONSOLE=1 uv run python examples/ollama_ai.py
+    CONSOLE=1 uv run --locked python -m models.ollama_ai
 
 Set ``OLLAMA_API_KEY`` to authenticate against a protected endpoint
 (Ollama Cloud/Turbo, or a self-hosted server behind a Bearer-checking
@@ -35,12 +35,6 @@ from __future__ import annotations
 
 import asyncio
 import os
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from shared import console_enabled, env_bool, setup_logging  # noqa: E402
 
 from roomkit import (
     AIChannel,
@@ -49,6 +43,8 @@ from roomkit import (
     RoomKit,
 )
 from roomkit.providers.ollama import OllamaAIProvider, OllamaConfig, ThinkEffort
+
+from shared import console_enabled, env_bool, setup_logging  # noqa: E402
 
 setup_logging("ollama_ai")
 
@@ -65,9 +61,7 @@ async def main() -> None:
     host = os.environ.get("OLLAMA_HOST", "http://localhost:11434")
     model = os.environ.get("OLLAMA_MODEL", "qwen3:8b")
     think_on = env_bool("OLLAMA_THINK", default=True)
-    effort: ThinkEffort | None = _EFFORT_MAP.get(
-        os.environ.get("OLLAMA_THINK", "").strip().lower()
-    )
+    effort: ThinkEffort | None = _EFFORT_MAP.get(os.environ.get("OLLAMA_THINK", "").strip().lower())
     thinking_budget = 4096 if think_on else 0
 
     # api_key=None when unset → the SDK still honors OLLAMA_API_KEY itself.
@@ -75,9 +69,7 @@ async def main() -> None:
     # flow into the provider config. `or None` collapses an exported-but-empty
     # var to the clean no-auth path instead of an empty Bearer header.
     api_key = os.environ.get("OLLAMA_API_KEY") or None
-    provider = OllamaAIProvider(
-        OllamaConfig(host=host, model=model, think=effort, api_key=api_key)
-    )
+    provider = OllamaAIProvider(OllamaConfig(host=host, model=model, think=effort, api_key=api_key))
 
     kit = RoomKit()
 

@@ -7,7 +7,7 @@ system. Shows:
 - Presence events are ephemeral (not persisted)
 
 Run with:
-    uv run python examples/presence_tracking.py
+    uv run --locked python -m rooms.presence_tracking
 """
 
 from __future__ import annotations

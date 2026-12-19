@@ -17,13 +17,13 @@ Models (download once, while online):
     python -m roomkit.local_models download silero-vad   # for VAD_MODEL=silero-vad
 
 Run with VAD only:
-    uv run python examples/voice_sherpa_onnx_vad.py
+    uv run --locked --extra local-audio --extra sherpa-onnx python -m voice.audio.voice_sherpa_onnx_vad
 
 Run with VAD + Denoiser:
-    DENOISE=1 uv run python examples/voice_sherpa_onnx_vad.py
+    DENOISE=1 uv run --locked --extra local-audio --extra sherpa-onnx python -m voice.audio.voice_sherpa_onnx_vad
 
 Or with Silero:
-    VAD_MODEL=silero-vad uv run python examples/voice_sherpa_onnx_vad.py
+    VAD_MODEL=silero-vad uv run --locked --extra local-audio --extra sherpa-onnx python -m voice.audio.voice_sherpa_onnx_vad
 
 Environment variables:
     VAD_MODEL       VAD local model: ten-vad | silero-vad (default: ten-vad)
@@ -39,17 +39,6 @@ from __future__ import annotations
 
 import asyncio
 import os
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import (
-    env_bool,
-    require_local_models,
-    run_until_stopped,
-    setup_console,
-    setup_logging,
-)
 
 from roomkit import AIChannel, ChannelCategory, HookExecution, HookTrigger, RoomKit, VoiceChannel
 from roomkit.providers.ai import MockAIProvider
@@ -57,6 +46,14 @@ from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import AudioPipelineConfig, SherpaOnnxVADConfig, SherpaOnnxVADProvider
 from roomkit.voice.stt import MockSTTProvider
 from roomkit.voice.tts import MockTTSProvider
+
+from shared import (
+    env_bool,
+    require_local_models,
+    run_until_stopped,
+    setup_console,
+    setup_logging,
+)
 
 logger = setup_logging("voice_sherpa_onnx_vad")
 

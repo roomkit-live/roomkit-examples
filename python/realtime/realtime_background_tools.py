@@ -1,7 +1,7 @@
 """Watch Gemini 3.8 Live Extended Thinking keep talking while a tool runs.
 
     GEMINI_API_KEY=... uv run --extra realtime-gemini \
-        python examples/realtime_background_tools.py
+        uv run --locked --extra realtime-gemini python -m realtime.realtime_background_tools
 
 Through Gemini 3.1 a tool call froze the conversation: the model asked, waited
 for the result, then spoke. From 3.8 the call runs in the background and the
@@ -26,23 +26,19 @@ Environment variables:
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
 import asyncio
 import json
 import os
 import tempfile
 import time
+from pathlib import Path
 from typing import Any
-
-from shared import IncomingScenarioBackend, require_env, setup_logging
 
 from roomkit import RealtimeVoiceChannel, RoomKit
 from roomkit.providers.gemini import GeminiLiveProvider
 from roomkit.voice import VoiceSession
+
+from shared import IncomingScenarioBackend, require_env, setup_logging
 
 logger = setup_logging("roomkit.examples.realtime_background_tools")
 

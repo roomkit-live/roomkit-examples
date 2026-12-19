@@ -24,7 +24,7 @@ Environment variables:
 
 Run with:
     DEEPGRAM_API_KEY=... ANTHROPIC_API_KEY=... \\
-        uv run python examples/video_live_subtitles.py
+        uv run --locked --extra local-video --extra local-audio --extra deepgram --extra sherpa-onnx --extra anthropic python -m media.video.video_live_subtitles
 """
 
 from __future__ import annotations
@@ -37,9 +37,6 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import cv2
 import numpy as np
-from shared import require_local_models, run_until_stopped, setup_logging
-from shared.env import require_env
-
 from roomkit import HookExecution, HookTrigger, RoomKit, VideoChannel, VoiceChannel
 from roomkit.providers.ai import AIContext, AIMessage
 from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
@@ -49,6 +46,9 @@ from roomkit.video.pipeline.overlay import Overlay, OverlayPosition, SubtitleMan
 from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import AudioPipelineConfig, SherpaOnnxVADConfig, SherpaOnnxVADProvider
 from roomkit.voice.stt import DeepgramConfig, DeepgramSTTProvider
+
+from shared import require_local_models, run_until_stopped, setup_logging
+from shared.env import require_env
 
 logger = setup_logging("subtitles")
 

@@ -13,7 +13,7 @@ they speak. Shows:
   members for a "seen by" receipt
 
 Run with:
-    uv run python examples/room_membership.py
+    uv run --locked python -m rooms.room_membership
 """
 
 from __future__ import annotations
@@ -73,9 +73,7 @@ async def main() -> None:
     msg_ids: list[str] = []
     for text in ["Standup in 5?", "Agenda: releases", "Notes in the doc"]:
         result = await kit.process_inbound(
-            InboundMessage(
-                channel_id="ws-alice", sender_id="alice", content=TextContent(body=text)
-            )
+            InboundMessage(channel_id="ws-alice", sender_id="alice", content=TextContent(body=text))
         )
         if result.event:
             msg_ids.append(result.event.id)

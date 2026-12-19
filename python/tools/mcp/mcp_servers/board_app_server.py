@@ -1,11 +1,11 @@
-"""A tiny MCP server with an MCP App, over stdio, for examples/mcp_apps_host.py.
+"""A tiny MCP server with an MCP App, over stdio, for tools/mcp/mcp_apps_host.py.
 
 ``show_board`` carries a view (``_meta.ui.resourceUri``) a host renders in a
 frame; ``move_card`` is the view's own tool (``visibility=["app"]``), which no
 model is offered. ``show_board`` answers a client that does not declare MCP
 Apps with its text alone, as the extension asks of a server.
 
-    python examples/mcp_servers/board_app_server.py   # speaks MCP on stdin/stdout
+    python tools/mcp/mcp_servers/board_app_server.py   # speaks MCP on stdin/stdout
 """
 
 from __future__ import annotations

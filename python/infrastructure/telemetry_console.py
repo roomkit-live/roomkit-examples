@@ -4,7 +4,7 @@ Demonstrates how to enable telemetry in RoomKit to see span timing
 for hooks, inbound pipeline, and LLM generation.
 
 Run with:
-    uv run python examples/telemetry_console.py
+    uv run --locked python -m infrastructure.telemetry_console
 """
 
 from __future__ import annotations

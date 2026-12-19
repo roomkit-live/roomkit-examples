@@ -25,7 +25,7 @@ services, one per process; a service of your own (NATS, a database) gives
 ``DistributedTurnBackend(broker, registry)`` its own broker and registry.
 
 Run with:
-    uv run python examples/turns_distributed_in_memory.py
+    uv run --locked python -m infrastructure.turns_distributed_in_memory
 """
 
 from __future__ import annotations
@@ -95,9 +95,7 @@ async def main() -> None:
     print(f"2. The room's node ({rooms_node.node_id}) lists it:")
     for info in await kit.executors():
         beat = info.last_beat.isoformat(timespec="seconds") if info.last_beat else "-"
-        print(
-            f"    {info.executor_id} on node {info.node}, online {info.online}, last beat {beat}"
-        )
+        print(f"    {info.executor_id} on node {info.node}, online {info.online}, last beat {beat}")
 
     print("3. A message; its turn runs on the worker's node:")
     message = InboundMessage(channel_id="chat", sender_id="ana", content=TextContent(body="Hi?"))

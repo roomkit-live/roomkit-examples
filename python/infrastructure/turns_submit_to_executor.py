@@ -31,7 +31,7 @@ takes the same call across processes, where an executor is named by its
 too, as ``kit.executors()`` lists both.
 
 Run with:
-    uv run python examples/turns_submit_to_executor.py
+    uv run --locked python -m infrastructure.turns_submit_to_executor
 """
 
 from __future__ import annotations

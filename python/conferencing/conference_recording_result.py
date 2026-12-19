@@ -17,7 +17,7 @@ no codec: swap in a real backend and PyAVMediaRecorder and the same handlers
 report real paths on disk.
 
 Run with:
-    uv run python examples/conference_recording_result.py
+    uv run --locked python -m conferencing.conference_recording_result
 """
 
 from __future__ import annotations

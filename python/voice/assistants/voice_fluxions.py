@@ -16,25 +16,21 @@ Environment variables:
     FLUXIONS_API_KEY  Fluxions API key
 
 Run with:
-    uv run --extra fluxions python examples/voice_fluxions.py
+    uv run --extra fluxions python -m voice.assistants.voice_fluxions
 """
 
 from __future__ import annotations
-
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import asyncio
 import base64
 import tempfile
 import time
 import wave
-
-from shared import require_env, setup_logging
+from pathlib import Path
 
 from roomkit.voice.tts import FluxionsTTSConfig, FluxionsTTSProvider
+
+from shared import require_env, setup_logging
 
 SAMPLE_RATE = 24000  # Fluxions speaks 24 kHz
 

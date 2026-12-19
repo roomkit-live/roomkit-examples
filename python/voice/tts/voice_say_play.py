@@ -17,19 +17,14 @@ integrate with the audio pipeline (AEC reference, outbound processing).
 This example uses mock providers so it runs without external deps.
 
 Run with:
-    uv run python examples/voice_say_play.py
+    uv run --locked python -m voice.tts.voice_say_play
 """
 
 from __future__ import annotations
 
 import asyncio
 import io
-import sys
 import wave
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import setup_console, setup_logging
 
 from roomkit import (
     HookExecution,
@@ -40,6 +35,8 @@ from roomkit import (
 from roomkit.voice.backends import MockVoiceBackend
 from roomkit.voice.stt import MockSTTProvider
 from roomkit.voice.tts import MockTTSProvider
+
+from shared import setup_console, setup_logging
 
 logger = setup_logging("voice_say_play")
 

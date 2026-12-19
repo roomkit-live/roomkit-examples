@@ -24,7 +24,7 @@ Prerequisites:
     (video brings numpy, which the voice channel's audio-level path needs)
 
 Run with:
-    uv run python examples/sip_video_bridge.py
+    uv run --locked --extra sip --extra video python -m telephony.sip_video_bridge
 
 Then send two SIP INVITEs (with m=audio + m=video) to port 5060.
 The two callers will be bridged together.
@@ -41,15 +41,9 @@ Press Ctrl+C to stop.
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 import asyncio
 import logging
 import os
-
-from shared import run_until_stopped, setup_logging
 
 from roomkit import AudioVideoChannel, HookExecution, HookResult, HookTrigger, RoomKit
 from roomkit.video import VideoBridgeConfig
@@ -58,6 +52,8 @@ from roomkit.voice import VoiceSession
 from roomkit.voice.pipeline import AudioPipelineConfig, EnergyVADProvider
 from roomkit.voice.stt import MockSTTProvider
 from roomkit.voice.tts import MockTTSProvider
+
+from shared import run_until_stopped, setup_logging
 
 logger = setup_logging("sip_video_bridge")
 

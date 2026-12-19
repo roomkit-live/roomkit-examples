@@ -3,9 +3,9 @@
 Set DASHSCOPE_API_KEY for Singapore (or set QWEN_REGION=cn-beijing).
 Run with roomkit[websocket] and an ffmpeg build with the flite filter:
 
-    python examples/realtime_qwen_live_probe.py duplex --wav /tmp/qwen.wav
-    python examples/realtime_qwen_live_probe.py frontend
-    python examples/realtime_qwen_live_probe.py hosted
+    uv run --locked python -m realtime.realtime_qwen_live_probe duplex --wav /tmp/qwen.wav
+    uv run --locked python -m realtime.realtime_qwen_live_probe frontend
+    uv run --locked python -m realtime.realtime_qwen_live_probe hosted
 
 Only the participant is simulated. The microphone streams synthetic speech
 and silence in 20 ms frames. A WAV contains exactly what reached the participant.

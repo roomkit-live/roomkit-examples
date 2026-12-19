@@ -8,7 +8,7 @@ on_delivery_status decorator. Shows:
 - Room-aware dispatch via channel_id resolution
 
 Run with:
-    uv run python examples/delivery_status_webhook.py
+    uv run --locked python -m messaging.delivery_status_webhook
 """
 
 from __future__ import annotations

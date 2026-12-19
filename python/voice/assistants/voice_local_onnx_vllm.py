@@ -65,12 +65,12 @@ Run with Ollama (recommended):
 
     LLM_MODEL=qwen3:8b \\
     LLM_BASE_URL=http://localhost:11434/v1 \\
-    uv run python examples/voice_local_onnx_vllm.py
+    uv run --locked --extra local-audio --extra vllm --extra sherpa-onnx python -m voice.assistants.voice_local_onnx_vllm
 
 Run with vLLM:
     LLM_MODEL=Qwen/Qwen3-8B \\
     LLM_BASE_URL=http://localhost:8000/v1 \\
-    uv run python examples/voice_local_onnx_vllm.py
+    uv run --locked --extra local-audio --extra vllm --extra sherpa-onnx python -m voice.assistants.voice_local_onnx_vllm
 
 Environment variables:
     --- LLM (any OpenAI-compatible server) ---
@@ -139,17 +139,6 @@ import asyncio
 import os
 import sys
 from dataclasses import replace
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import (
-    env_bool,
-    require_env,
-    require_local_models,
-    run_until_stopped,
-    setup_console,
-    setup_logging,
-)
 
 from roomkit import (
     AIChannel,
@@ -173,6 +162,15 @@ from roomkit.voice.pipeline import (
 )
 from roomkit.voice.stt import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
 from roomkit.voice.tts import SherpaOnnxTTSConfig, SherpaOnnxTTSProvider
+
+from shared import (
+    env_bool,
+    require_env,
+    require_local_models,
+    run_until_stopped,
+    setup_console,
+    setup_logging,
+)
 
 logger = setup_logging("voice_local_onnx_vllm")
 

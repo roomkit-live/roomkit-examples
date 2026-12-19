@@ -20,13 +20,13 @@ Requirements:
 
 Usage:
     # Inbound auth only (no PBX registration):
-    python examples/voice_sip_auth.py
+    uv run --locked --extra sip python -m telephony.voice_sip_auth
 
     # With PBX registration:
     SIP_REGISTRAR_HOST=10.0.0.1 \
     SIP_USERNAME=6001 \
     SIP_PASSWORD=secret123 \
-    python examples/voice_sip_auth.py
+    uv run --locked --extra sip python -m telephony.voice_sip_auth
 
     # Environment variables (all optional):
     #   SIP_REGISTRAR_HOST  — PBX/registrar IP (enables registration)
@@ -44,11 +44,8 @@ from __future__ import annotations
 
 import asyncio
 import os
-import sys
 from datetime import UTC, datetime
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 from shared import run_until_stopped, setup_console, setup_logging
 
 logger = setup_logging("voice_sip_auth")

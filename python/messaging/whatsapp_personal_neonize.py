@@ -8,7 +8,7 @@ Requires:
     pip install roomkit[whatsapp-personal]
 
 Run with:
-    uv run python examples/whatsapp_personal.py
+    uv run --locked --extra whatsapp-personal python -m messaging.whatsapp_personal_neonize
 
 Environment variables:
     WA_SESSION_DB  path of the neonize session database (optional). It holds
@@ -25,15 +25,11 @@ Warning:
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
 import asyncio
 import logging
 import os
 import tempfile
+from pathlib import Path
 
 from shared import run_until_stopped
 

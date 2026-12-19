@@ -20,7 +20,7 @@ Models (download once, while online):
 
 Run with:
     GEMINI_API_KEY=... DEEPGRAM_API_KEY=... ELEVENLABS_API_KEY=... \\
-    python examples/orchestration_voice_triage.py
+    uv run --locked --extra sip --extra gemini --extra deepgram --extra elevenlabs --extra sherpa-onnx python -m orchestration.orchestration_voice_triage
 
 The agents speak French, so the STT listens in French by default.
 
@@ -38,18 +38,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
-import sys
 import time
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import (
-    require_env,
-    require_local_models,
-    run_until_stopped,
-    setup_console,
-    setup_logging,
-)
 
 from roomkit import (
     Agent,
@@ -75,6 +64,14 @@ from roomkit.voice.backends import SIPVoiceBackend
 from roomkit.voice.pipeline import AudioPipelineConfig, SherpaOnnxVADConfig, SherpaOnnxVADProvider
 from roomkit.voice.stt import DeepgramConfig, DeepgramSTTProvider
 from roomkit.voice.tts import ElevenLabsConfig, ElevenLabsTTSProvider, StripInternalTags
+
+from shared import (
+    require_env,
+    require_local_models,
+    run_until_stopped,
+    setup_console,
+    setup_logging,
+)
 
 logger = setup_logging("voice_triage")
 logging.getLogger("roomkit.event_router").setLevel(logging.ERROR)

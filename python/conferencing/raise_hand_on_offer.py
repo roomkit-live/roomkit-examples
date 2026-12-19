@@ -21,18 +21,13 @@ hand on it too. Nova's answers come from a scripted model, the judgments from
 a scripted classifier: no key needed.
 
 Run with:
-    uv run python examples/raise_hand_on_offer.py
+    uv run --locked python -m conferencing.raise_hand_on_offer
 """
 
 from __future__ import annotations
 
 import asyncio
 import dataclasses
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import setup_logging
 
 from roomkit import (
     AIChannel,
@@ -52,6 +47,8 @@ from roomkit import (
 )
 from roomkit.providers.ai import MockAIProvider
 from roomkit.providers.sms import MockSMSProvider
+
+from shared import setup_logging
 
 logger = setup_logging("example.raise_hand_on_offer")
 

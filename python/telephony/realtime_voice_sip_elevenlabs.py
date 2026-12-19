@@ -16,7 +16,7 @@ Requirements:
 
 Usage:
     ELEVENLABS_API_KEY=... ELEVENLABS_AGENT_ID=... \
-        python examples/realtime_voice_sip_elevenlabs.py
+        uv run --locked --extra sip --extra realtime-elevenlabs python -m telephony.realtime_voice_sip_elevenlabs
 
 Environment variables:
     ELEVENLABS_API_KEY      (required) ElevenLabs API key
@@ -33,10 +33,6 @@ from __future__ import annotations
 
 import asyncio
 import os
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from shared import require_env, run_until_stopped, setup_console, setup_logging
 

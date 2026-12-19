@@ -25,7 +25,7 @@ deployment's or your server's, so only ``list_models()`` against your own
 endpoint can answer for them.
 
 Run with:
-    uv run python examples/list_models.py
+    uv run --locked python -m models.list_models
 
 Set OPENAI_API_KEY to also see a live ``list_models()`` call against OpenAI, or
 OPENROUTER_API_KEY to list every model OpenRouter exposes (300+).

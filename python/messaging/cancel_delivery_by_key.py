@@ -6,19 +6,12 @@ later without holding anything but that id: ``kit.cancel_delivery(key)``. The
 cancelled task's turn stops; the other task runs to its end; the cancelled
 task's message still reaches the room (its AFTER_BROADCAST hook fires).
 
-Run with: uv run python examples/cancel_delivery_by_key.py
+Run with: uv run --locked python -m messaging.cancel_delivery_by_key
 """
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
 import asyncio
-
-from shared import setup_logging
 
 from roomkit import (
     Agent,
@@ -32,6 +25,8 @@ from roomkit import (
     WebSocketChannel,
 )
 from roomkit.providers.ai import AIContext, AIResponse, MockAIProvider
+
+from shared import setup_logging
 
 logger = setup_logging("cancel_delivery_by_key")
 

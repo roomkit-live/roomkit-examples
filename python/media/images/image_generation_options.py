@@ -3,9 +3,9 @@
 The mock draws without progress events, so only the paid providers log each
 attempt as it lands (``on_progress``).
 
-Run: uv run python examples/image_generation_options.py
-Paid: uv run --extra openai python examples/image_generation_options.py --provider openai
-Paid: uv run --extra gemini python examples/image_generation_options.py --provider gemini
+Run: uv run --locked --extra openai python -m media.images.image_generation_options
+Paid: uv run --extra openai python -m media.images.image_generation_options --provider openai
+Paid: uv run --extra gemini python -m media.images.image_generation_options --provider gemini
 
 Environment variables:
     OPENAI_API_KEY — for --provider openai
@@ -17,16 +17,12 @@ from __future__ import annotations
 import argparse
 import asyncio
 import logging
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from shared import require_env
 
 from roomkit import ImageAttempt, ImageGenerationError, ImageOptions, MockImageProvider
 from roomkit.providers.gemini import GeminiImageConfig, GeminiImageProvider
 from roomkit.providers.openai import OpenAIImageConfig, OpenAIImageProvider
+
+from shared import require_env
 
 logger = logging.getLogger("roomkit.examples.images")
 

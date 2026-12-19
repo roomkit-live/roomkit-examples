@@ -5,26 +5,19 @@ using compose_tool_handlers, and wire them into an AIChannel.
 
 No MCP server is needed: the MCP side is a plain handler with the same
 contract as ``MCPToolProvider.as_tool_handler()``, and its tool definition
-stands in for ``MCPToolProvider.get_tools()``. ``examples/mcp_stdio_tools.py``
+stands in for ``MCPToolProvider.get_tools()``. ``tools/mcp/mcp_stdio_tools.py``
 plugs a real MCP server. The AI is a MockAIProvider scripted to call one tool
 of each kind, so both go through the composed handler.
 
 Run with:
-    uv run python examples/mcp_tool_provider.py
+    uv run --locked python -m tools.mcp.mcp_tool_provider
 """
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
 import asyncio
 import json
 from typing import Any
-
-from shared import setup_logging
 
 from roomkit import (
     AIChannel,
@@ -37,6 +30,8 @@ from roomkit import (
 )
 from roomkit.providers.ai import AIResponse, AITool, AIToolCall, MockAIProvider
 from roomkit.tools import compose_tool_handlers
+
+from shared import setup_logging
 
 setup_logging("mcp_tool_provider")
 

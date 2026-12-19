@@ -12,7 +12,7 @@ would be past ``max_chain_depth`` enters the model's session silently: it
 hears it and answers nothing, so the loop ends at the limit, as one between
 two agents does.
 
-Run with: uv run python examples/realtime_tool_observer_depth.py
+Run with: uv run --locked python -m realtime.realtime_tool_observer_depth
 Uses a mock model; no credentials, external calls or audio hardware required.
 """
 
@@ -22,10 +22,10 @@ import asyncio
 import contextvars
 from typing import Any
 
-from shared import setup_logging
-
 from roomkit import HookExecution, HookTrigger, RealtimeVoiceChannel, RoomKit
 from roomkit.voice.realtime import MockRealtimeProvider, MockRealtimeTransport
+
+from shared import setup_logging
 
 logger = setup_logging("realtime_tool_observer_depth")
 

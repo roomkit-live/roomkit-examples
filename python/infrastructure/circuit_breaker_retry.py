@@ -13,17 +13,12 @@ breaker per transport channel. Shows:
   closes it and publishes ``circuit_breaker_closed``.
 
 Run with:
-    uv run python examples/circuit_breaker_retry.py
+    uv run --locked python -m infrastructure.circuit_breaker_retry
 """
 
 from __future__ import annotations
 
 import asyncio
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import setup_logging
 
 from roomkit import (
     FrameworkEvent,
@@ -38,6 +33,8 @@ from roomkit import (
 from roomkit.models import RetryPolicy
 from roomkit.providers.ai import ProviderError
 from roomkit.providers.sms import MockSMSProvider
+
+from shared import setup_logging
 
 logger = setup_logging("example.circuit_breaker_retry")
 

@@ -18,15 +18,13 @@ Shows:
 - an advisor ending a verification, and the ON_VERIFICATION_ENDED hook
 
 Runs with mock providers, no key needed:
-    uv run python examples/identity_verification.py
+    uv run --locked python -m rooms.identity_verification
 """
 
 from __future__ import annotations
 
 import asyncio
 from typing import Any
-
-from shared import setup_logging
 
 from roomkit import (
     AIChannel,
@@ -43,6 +41,8 @@ from roomkit.identity import MockIdentityResolver
 from roomkit.models import Identity
 from roomkit.providers.ai import MockAIProvider
 from roomkit.providers.sms import MockSMSProvider
+
+from shared import setup_logging
 
 logger = setup_logging("identity_verification")
 

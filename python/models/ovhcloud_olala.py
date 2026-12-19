@@ -9,7 +9,7 @@ llama.cpp do not load the model yet.)
 Create a key in the OVHcloud control panel (Public Cloud > AI Endpoints > API
 keys), then run:
 
-    OVH_AI_ENDPOINTS_ACCESS_TOKEN=... uv run python examples/ovhcloud_olala.py
+    OVH_AI_ENDPOINTS_ACCESS_TOKEN=... uv run --locked python -m models.ovhcloud_olala
 
 Try:
     - "Quelle heure est-il ?"
@@ -29,14 +29,8 @@ import asyncio
 import json
 import os
 import random
-import sys
 from datetime import datetime
-from pathlib import Path
 from typing import Any
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from shared import console_enabled, log_tool_call, require_env, setup_logging  # noqa: E402
 
 from roomkit import (  # noqa: E402
     AIChannel,
@@ -48,6 +42,8 @@ from roomkit import (  # noqa: E402
 )
 from roomkit.providers.ai import AITool  # noqa: E402
 from roomkit.providers.openai import OpenAIAIProvider, OpenAIConfig  # noqa: E402
+
+from shared import console_enabled, log_tool_call, require_env, setup_logging  # noqa: E402
 
 setup_logging("ovhcloud_olala")
 

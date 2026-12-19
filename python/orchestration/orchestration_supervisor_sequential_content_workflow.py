@@ -9,18 +9,13 @@ delegates work; the framework controls the execution flow.
 Requires ``ANTHROPIC_API_KEY`` environment variable.
 
 Run with:
-    ANTHROPIC_API_KEY=sk-... uv run python examples/orchestration_supervisor_sequential_content_workflow.py
+    ANTHROPIC_API_KEY=sk-... uv run --locked python -m orchestration.orchestration_supervisor_sequential_content_workflow
 """
 
 from __future__ import annotations
 
 import asyncio
 import logging
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import require_env, setup_logging
 
 from roomkit import (
     Agent,
@@ -35,6 +30,8 @@ from roomkit import (
 )
 from roomkit.memory import SlidingWindowMemory
 from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
+
+from shared import require_env, setup_logging
 
 # Show task runner errors — important for debugging delegation
 setup_logging("content_workflow")

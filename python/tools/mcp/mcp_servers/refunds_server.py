@@ -1,5 +1,5 @@
 """A tiny MCP server over stdio whose tools change while it runs, for
-examples/mcp_tool_source.py.
+tools/mcp/mcp_tool_source.py.
 
 It lists ``verify_customer`` at first. Once a customer is verified it adds
 ``issue_refund`` and announces the change (``notifications/tools/list_changed``
@@ -7,7 +7,7 @@ on the ``subscriptions/listen`` stream of a client that asked for it, MCP
 2026-07-28). Its listing carries ``ttlMs`` 0, the SDK's default: a client that
 listens for its changes lists it again on an announcement alone.
 
-    python examples/mcp_servers/refunds_server.py   # speaks MCP on stdin/stdout
+    python tools/mcp/mcp_servers/refunds_server.py   # speaks MCP on stdin/stdout
 """
 
 from __future__ import annotations

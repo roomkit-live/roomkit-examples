@@ -22,18 +22,13 @@ refuses: the example stores it as a record outside the pipeline
 judges on Jev; the default mock answers as Jev did.
 
 Run with:
-    uv run python examples/resume_after_cut.py
+    uv run --locked python -m voice.assistants.resume_after_cut
 """
 
 from __future__ import annotations
 
 import asyncio
 import os
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import require_env, setup_logging
 
 from roomkit import (
     AIChannel,
@@ -61,6 +56,8 @@ from roomkit import (
 from roomkit.providers.ai import MockAIProvider
 from roomkit.providers.sms import MockSMSProvider
 from roomkit.voice.backends import MockVoiceBackend
+
+from shared import require_env, setup_logging
 
 logger = setup_logging("example.resume_after_cut")
 

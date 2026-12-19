@@ -15,7 +15,7 @@ dialled, so it judges every request, redirects included. Shows:
 Runs without a key: a MockTransport stands in for the endpoint.
 
 Run with:
-    uv run python examples/openai_outbound_policy.py
+    uv run --locked python -m models.openai_outbound_policy
 """
 
 from __future__ import annotations
@@ -23,8 +23,6 @@ from __future__ import annotations
 import asyncio
 
 import httpx2
-from shared import setup_logging
-
 from roomkit.providers import validate_public_url
 from roomkit.providers.ai import AIContext, AIMessage, ProviderError
 from roomkit.providers.image import ImageGenerationError
@@ -34,6 +32,8 @@ from roomkit.providers.openai import (
     OpenAIImageConfig,
     OpenAIImageProvider,
 )
+
+from shared import setup_logging
 
 logger = setup_logging("openai_outbound_policy")
 

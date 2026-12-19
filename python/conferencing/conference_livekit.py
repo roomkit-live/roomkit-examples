@@ -23,7 +23,7 @@ Start a LiveKit dev server (dev credentials: ``devkey`` / ``secret``):
 
 Then run this script (``pip install roomkit[livekit]``):
 
-    uv run python examples/conference_livekit.py
+    uv run --locked --extra livekit python -m conferencing.conference_livekit
 
 Environment, per mode (every variable is optional; extras add to ``livekit``):
 
@@ -42,7 +42,7 @@ Environment, per mode (every variable is optional; extras add to ``livekit``):
                 (Gemini wins when both keys are set); ROOMKIT_VOICE picks
                 the voice, ROOMKIT_ATTRIBUTION=1 keeps
                 the per-track STT beside the provider; replaces TTS and AI
-    VAD         VAD_MODEL (examples/models/ten-vad.onnx)         roomkit[sherpa-onnx]
+    VAD         VAD_MODEL (conferencing/models/ten-vad.onnx)         roomkit[sherpa-onnx]
                 — without the file, the energy VAD
     Resume      ROOMKIT_RESUME=1, see below
 
@@ -65,19 +65,19 @@ the bot says. Two knobs: ``ANTHROPIC_MODEL`` picks the model (default
 ``DEEPGRAM_LANGUAGE`` the STT language (default ``en`` — set ``fr`` to speak
 French; the assistant answers in the language it is addressed in):
 
-    DEEPGRAM_LANGUAGE=fr uv run python examples/conference_livekit.py
+    DEEPGRAM_LANGUAGE=fr uv run --locked --extra livekit python -m conferencing.conference_livekit
 
 The default energy-threshold VAD loses softly-spoken words and never closes an
 utterance over background noise. For real utterance boundaries, drop a neural
 VAD model next to this script (sherpa-onnx extra required):
 
     curl -sL https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/ten-vad.onnx \\
-        -o examples/models/ten-vad.onnx
+        -o conferencing/models/ten-vad.onnx
 
 Resume mode (a restart over a live meeting): run once, keep a browser tab
 open, Ctrl-C here — the bot leaves, YOU stay — then:
 
-    ROOMKIT_RESUME=1 uv run python examples/conference_livekit.py
+    ROOMKIT_RESUME=1 uv run --locked --extra livekit python -m conferencing.conference_livekit
 
 Screen sharing: both links may share a screen, but only alice's may share it
 WITH ITS SOUND. The sound of a share is a publish right of its own
@@ -280,7 +280,7 @@ def build_realtime(notes: list[str]) -> Any | None:
     track. The per-track STT stays beside it — attribution ends at the
     provider's boundary, so the lanes are what keep the transcript naming
     who spoke. ``tts=`` is mutually exclusive with this: one bot track, one
-    voice. The deterministic version is examples/conference_realtime_ai.py.
+    voice. The deterministic version is conferencing/conference_realtime_ai.py.
     """
     if os.getenv("ROOMKIT_REALTIME") != "1":
         return None
@@ -333,7 +333,7 @@ def build_ai(notes: list[str]) -> Any | None:
     This is the whole STT -> LLM -> TTS wiring: registering the AIChannel *is*
     the loop. Transcriptions are RoomEvents (RFC §12.10.1 principle 2), the
     model answers them like any other room traffic, and the conference speaks
-    AI events on the bot's track. See examples/conference_ai_meeting.py for
+    AI events on the bot's track. See conferencing/conference_ai_meeting.py for
     the same loop deterministic on the mock backend.
     """
     if not os.getenv("ANTHROPIC_API_KEY"):
@@ -390,7 +390,7 @@ def build_vad(notes: list[str]) -> Any:
     notes.append(
         "VAD: energy (RMS) — fallback. For real utterance boundaries:\n"
         "        curl -sL https://github.com/k2-fsa/sherpa-onnx/releases/download/"
-        "asr-models/ten-vad.onnx -o examples/models/ten-vad.onnx"
+        "asr-models/ten-vad.onnx -o conferencing/models/ten-vad.onnx"
     )
     return EnergyVADProvider(silence_threshold_ms=700)
 
@@ -582,9 +582,7 @@ async def main() -> None:
     async def track_muted(event: Any, ctx: Any) -> None:
         data = event.content.data
         what = kinds.get(data.get("kind", ""), "track")
-        print(
-            f"\n  [media] {data.get('participant_id', '?')} mutes {what}\n> ", end="", flush=True
-        )
+        print(f"\n  [media] {data.get('participant_id', '?')} mutes {what}\n> ", end="", flush=True)
 
     @kit.hook(HookTrigger.ON_CONFERENCE_TRACK_UNMUTED)
     async def track_unmuted(event: Any, ctx: Any) -> None:

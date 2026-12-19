@@ -1,6 +1,6 @@
 """Cancel a suspended tool, drain it, and continue using the same RoomKit.
 
-Run with: uv run python examples/cancel_delivery.py
+Run with: uv run --locked python -m messaging.cancel_delivery
 """
 
 from __future__ import annotations
@@ -28,9 +28,7 @@ async def main() -> None:
 
     provider = MockAIProvider(
         ai_responses=[
-            AIResponse(
-                content="", tool_calls=[AIToolCall(id="call", name="lookup", arguments={})]
-            ),
+            AIResponse(content="", tool_calls=[AIToolCall(id="call", name="lookup", arguments={})]),
             AIResponse(content="Ready for the next turn"),
         ]
     )

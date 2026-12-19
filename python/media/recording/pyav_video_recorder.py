@@ -8,11 +8,11 @@ Prerequisites:
     pip install roomkit[local-video,video]
 
 Run with:
-    uv run python examples/pyav_video_recorder.py
-    uv run python examples/pyav_video_recorder.py --duration 30
-    uv run python examples/pyav_video_recorder.py --codec h264_nvenc
-    uv run python examples/pyav_video_recorder.py --output ./my_recordings --fps 30
-    uv run python examples/pyav_video_recorder.py --duration 5 --encrypt
+    uv run --locked --extra local-video --extra video python -m media.recording.pyav_video_recorder
+    uv run --locked --extra local-video --extra video python -m media.recording.pyav_video_recorder --duration 30
+    uv run --locked --extra local-video --extra video python -m media.recording.pyav_video_recorder --codec h264_nvenc
+    uv run --locked --extra local-video --extra video python -m media.recording.pyav_video_recorder --output ./my_recordings --fps 30
+    uv run --locked --extra local-video --extra video python -m media.recording.pyav_video_recorder --duration 5 --encrypt
 
 The MP4 goes to ``<temp dir>/roomkit-recordings`` unless ``--output`` names
 another directory; the path of the file is printed at the end.
@@ -30,18 +30,13 @@ Press Ctrl+C to stop early.
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 import argparse
 import asyncio
 import contextlib
 import logging
 import signal
 import tempfile
-
-from shared import setup_logging
+from pathlib import Path
 
 from roomkit import HookExecution, HookTrigger, RoomKit, SessionStartedEvent, VideoChannel
 from roomkit.video import VideoFrame
@@ -49,6 +44,8 @@ from roomkit.video.backends import LocalVideoBackend
 from roomkit.video.pipeline import VideoPipelineConfig
 from roomkit.video.recorder import PyAVVideoRecorder, VideoRecordingConfig
 from roomkit.voice.pipeline import RecordingEncryption
+
+from shared import setup_logging
 
 setup_logging("pyav_video_recorder", level=logging.WARNING)
 

@@ -21,7 +21,7 @@ This example closes a kit that holds, all at once:
   its in-memory store still open.
 
 It takes about five seconds: the grace. Run with:
-    uv run python examples/close_with_work_in_flight.py
+    uv run --locked python -m infrastructure.close_with_work_in_flight
 """
 
 from __future__ import annotations
@@ -122,9 +122,7 @@ async def main() -> None:
     # An agent streaming, a hook running, a call waiting for its room's lock.
     answer = asyncio.ensure_future(kit.process_inbound(message("Tell me"), room_id="agent-room"))
     await started.wait()
-    hooked = asyncio.ensure_future(
-        kit.process_inbound(message("checked slowly"), room_id="hooked")
-    )
+    hooked = asyncio.ensure_future(kit.process_inbound(message("checked slowly"), room_id="hooked"))
     await in_hook.wait()
     waiting = asyncio.ensure_future(kit.process_inbound(message("waiting"), room_id="hooked"))
     await asyncio.sleep(0.01)

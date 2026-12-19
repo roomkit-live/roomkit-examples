@@ -15,21 +15,18 @@ Logs go to ``discussion_console.log`` while the screen is up.
 
 Requires the console extra and an Anthropic key:
     pip install roomkit[console,anthropic]
-    ANTHROPIC_API_KEY=... uv run python examples/discussion_console.py
+    ANTHROPIC_API_KEY=... uv run --locked --extra console --extra anthropic python -m orchestration.discussion_console
 """
 
 from __future__ import annotations
 
 import asyncio
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import require_env
 
 from roomkit import Agent, Discussion, RoomKit, WebSocketChannel
 from roomkit.console import DiscussionConsole
 from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
+
+from shared import require_env
 
 ROOM = "team-room"
 

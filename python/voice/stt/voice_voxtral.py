@@ -37,7 +37,7 @@ Environment variables:
 
 Run with:
     MISTRAL_API_KEY=... uv run --extra mistral-voice --extra mistral \\
-        --extra local-audio --extra webrtc-aec python examples/voice_voxtral.py
+        --extra local-audio --extra webrtc-aec python -m voice.stt.voice_voxtral
 
 Use headphones, or keep AEC on: without echo cancellation the agent hears
 itself. Press Ctrl+C to stop.
@@ -48,9 +48,14 @@ from __future__ import annotations
 import asyncio
 import os
 import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+from roomkit import AIChannel, ChannelCategory, HookResult, HookTrigger, RoomKit, VoiceChannel
+from roomkit.providers.mistral import MistralAIProvider, MistralConfig
+from roomkit.voice.backends import LocalAudioBackend
+from roomkit.voice.pipeline import AudioPipelineConfig
+from roomkit.voice.stt import VoxtralSTTConfig, VoxtralSTTProvider, VoxtralTurnDetection
+from roomkit.voice.tts import StripEmoji, VoxtralTTSConfig, VoxtralTTSProvider
+
 from shared import (
     build_aec,
     build_interruption,
@@ -60,13 +65,6 @@ from shared import (
     setup_logging,
     voice_language,
 )
-
-from roomkit import AIChannel, ChannelCategory, HookResult, HookTrigger, RoomKit, VoiceChannel
-from roomkit.providers.mistral import MistralAIProvider, MistralConfig
-from roomkit.voice.backends import LocalAudioBackend
-from roomkit.voice.pipeline import AudioPipelineConfig
-from roomkit.voice.stt import VoxtralSTTConfig, VoxtralSTTProvider, VoxtralTurnDetection
-from roomkit.voice.tts import StripEmoji, VoxtralTTSConfig, VoxtralTTSProvider
 
 logger = setup_logging("voice_voxtral")
 

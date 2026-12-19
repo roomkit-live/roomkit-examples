@@ -11,21 +11,16 @@ not run, not merely have its result hidden. It is also gated behind a skill, so
 the last two rounds show the same call refused and then allowed.
 
 Run with:
-    uv run python examples/realtime_tool_gate.py
+    uv run --locked python -m realtime.realtime_tool_gate
 """
 
 from __future__ import annotations
 
 import asyncio
 import json
-import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from shared import setup_logging
 
 from roomkit import (
     HookExecution,
@@ -36,6 +31,8 @@ from roomkit import (
     SkillRegistry,
 )
 from roomkit.voice.realtime import MockRealtimeProvider, MockRealtimeTransport
+
+from shared import setup_logging
 
 logger = setup_logging("realtime_tool_gate")
 

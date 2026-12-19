@@ -21,7 +21,7 @@ Models (download once, while online; Parakeet is about 490 MB):
 Run:
     LLM_MODEL=qwen3:8b \\
     LLM_BASE_URL=http://localhost:11434/v1 \\
-    uv run python examples/voice_parakeet_tdt.py
+    uv run --locked --extra local-audio --extra vllm --extra sherpa-onnx python -m voice.stt.voice_parakeet_tdt
 
 Environment variables:
     LLM_MODEL       (required) Model name (e.g. qwen3:8b for Ollama)
@@ -42,17 +42,6 @@ from __future__ import annotations
 
 import asyncio
 import os
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import (
-    require_env,
-    require_local_models,
-    run_until_stopped,
-    setup_console,
-    setup_logging,
-)
 
 from roomkit import (
     AIChannel,
@@ -74,6 +63,14 @@ from roomkit.voice.pipeline import (
 )
 from roomkit.voice.stt import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
 from roomkit.voice.tts import SherpaOnnxTTSConfig, SherpaOnnxTTSProvider
+
+from shared import (
+    require_env,
+    require_local_models,
+    run_until_stopped,
+    setup_console,
+    setup_logging,
+)
 
 logger = setup_logging("voice_parakeet_tdt")
 

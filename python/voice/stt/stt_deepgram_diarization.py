@@ -1,7 +1,7 @@
 """RoomKit - who said what in a recording, with Deepgram's diarizer.
 
     DEEPGRAM_API_KEY=... uv run --extra deepgram --extra local-audio \\
-        python examples/stt_deepgram_diarization.py [--seconds 20]
+        uv run --locked --extra deepgram --extra local-audio python -m voice.stt.stt_deepgram_diarization [--seconds 20]
 
 Records the microphone for a few seconds - take turns speaking with someone -
 then sends the recording to Deepgram with ``diarize_model="latest"`` and prints
@@ -25,21 +25,17 @@ Environment variables:
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
 import argparse
 import asyncio
 import os
 import wave
-
-from shared import require_env, setup_logging
+from pathlib import Path
 
 from roomkit.voice import AudioChunk, AudioFrame, VoiceSession
 from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.stt import DeepgramConfig, DeepgramSTTProvider
+
+from shared import require_env, setup_logging
 
 logger = setup_logging("roomkit.examples.stt_deepgram_diarization")
 

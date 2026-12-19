@@ -38,7 +38,7 @@ Environment variables:
 
 Run with:
     ANTHROPIC_API_KEY=... DEEPGRAM_API_KEY=... ELEVENLABS_API_KEY=... \\
-        uv run python examples/voice_deepgram_language_lock.py
+        uv run --locked --extra local-audio --extra anthropic --extra deepgram --extra elevenlabs python -m voice.stt.voice_deepgram_language_lock
 
 Speak French, then English: the log shows the language Deepgram reported,
 the language the next stream opens with, and when the lock lets go.
@@ -50,19 +50,6 @@ from __future__ import annotations
 
 import asyncio
 import os
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import (
-    build_aec,
-    build_pipeline,
-    build_vad,
-    require_env,
-    run_until_stopped,
-    setup_console,
-    setup_logging,
-)
 
 from roomkit import (
     AIChannel,
@@ -78,6 +65,16 @@ from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import AudioPipelineConfig
 from roomkit.voice.stt import DeepgramConfig, DeepgramSTTProvider
 from roomkit.voice.tts import ElevenLabsConfig, ElevenLabsTTSProvider
+
+from shared import (
+    build_aec,
+    build_pipeline,
+    build_vad,
+    require_env,
+    run_until_stopped,
+    setup_console,
+    setup_logging,
+)
 
 logger = setup_logging("voice_deepgram_language_lock")
 

@@ -10,18 +10,13 @@ hands it (approved, feedback): its words never approve, so a review that
 says "Not APPROVED yet" sends the work back.
 
 Run with:
-    uv run python examples/orchestration_approval_loop.py
+    uv run --locked python -m orchestration.orchestration_approval_loop
 """
 
 from __future__ import annotations
 
 import asyncio
 import logging
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import setup_logging
 
 from roomkit import (
     Agent,
@@ -35,6 +30,8 @@ from roomkit import (
 )
 from roomkit.memory import SlidingWindowMemory
 from roomkit.providers.ai import AIResponse, AIToolCall, MockAIProvider
+
+from shared import setup_logging
 
 # Warnings from everything, plus the loop strategy's per-iteration progress.
 setup_logging("example.approval_loop", level=logging.WARNING)

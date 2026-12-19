@@ -1,7 +1,7 @@
 """RoomKit - a voice room that knows who is speaking (Mistral Voxtral diarization).
 
     MISTRAL_API_KEY=... uv run --extra mistral-voice --extra local-audio \\
-        python examples/voice_voxtral_diarization.py
+        uv run --locked --extra mistral-voice --extra local-audio python -m voice.stt.voice_voxtral_diarization
 
 Two or more people talk in turn near one microphone. The VoiceChannel runs
 Voxtral Mini Transcribe Realtime 3 with ``diarize=True``, in continuous mode
@@ -34,22 +34,18 @@ Press Ctrl+C to stop.
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
 import asyncio
 import dataclasses
 import os
+from pathlib import Path
 from typing import Any
-
-from shared import require_env, run_until_stopped, setup_logging, voice_language
 
 from roomkit import HookExecution, HookResult, HookTrigger, RoomKit, VoiceChannel
 from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import AudioPipelineConfig
 from roomkit.voice.stt import VoxtralSTTConfig, VoxtralSTTProvider
+
+from shared import require_env, run_until_stopped, setup_logging, voice_language
 
 logger = setup_logging("roomkit.examples.voice_voxtral_diarization")
 

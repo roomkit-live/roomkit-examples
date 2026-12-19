@@ -8,13 +8,13 @@ in the model's system prompt, set apart as the server's.
 The model runs locally through llama.cpp, so nothing else needs to be running.
 
     AIChannel ── LlamaCppAIProvider (local model)
-        └── tool_handler ── MCPToolProvider ── stdio ── examples/mcp_servers/notes_server.py
+        └── tool_handler ── MCPToolProvider ── stdio ── tools/mcp/mcp_servers/notes_server.py
 
 Requirements:
     pip install roomkit[llamacpp,mcp]
 
 Run:
-    uv run python examples/mcp_stdio_tools.py
+    uv run --locked --extra llamacpp --extra mcp python -m tools.mcp.mcp_stdio_tools
 
 Environment variables:
     MCP_COMMAND      Another MCP server to use, as a command line
@@ -30,9 +30,6 @@ import shlex
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import setup_logging
-
 from roomkit import (
     AIChannel,
     ChannelCategory,
@@ -44,6 +41,8 @@ from roomkit import (
 )
 from roomkit.providers.llamacpp import LlamaCppAIProvider, LlamaCppConfig
 from roomkit.tools import MCPToolProvider
+
+from shared import setup_logging
 
 logger = setup_logging("mcp_stdio_tools")
 

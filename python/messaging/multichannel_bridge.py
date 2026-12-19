@@ -10,7 +10,7 @@ automatically broadcast to all others. Shows:
 - Using mock providers for local testing without credentials
 
 Run with:
-    uv run python examples/multichannel_bridge.py
+    uv run --locked python -m messaging.multichannel_bridge
 """
 
 from __future__ import annotations

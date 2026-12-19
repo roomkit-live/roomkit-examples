@@ -29,7 +29,7 @@ Models (download once, while online):
 Run:
     LLM_MODEL=qwen3:8b \\
     LLM_BASE_URL=http://localhost:11434/v1 \\
-    uv run python examples/voice_smart_turn.py
+    uv run --locked --extra local-audio --extra vllm --extra sherpa-onnx --extra smart-turn python -m voice.audio.voice_smart_turn
 
 Environment variables:
     --- Smart turn detection ---
@@ -64,17 +64,6 @@ from __future__ import annotations
 
 import asyncio
 import os
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import (
-    require_env,
-    require_local_models,
-    run_until_stopped,
-    setup_console,
-    setup_logging,
-)
 
 from roomkit import (
     AIChannel,
@@ -91,6 +80,14 @@ from roomkit.voice.pipeline import AudioPipelineConfig, SherpaOnnxVADConfig, She
 from roomkit.voice.pipeline.turn import SmartTurnConfig, SmartTurnDetector
 from roomkit.voice.stt import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
 from roomkit.voice.tts import SherpaOnnxTTSConfig, SherpaOnnxTTSProvider
+
+from shared import (
+    require_env,
+    require_local_models,
+    run_until_stopped,
+    setup_console,
+    setup_logging,
+)
 
 logger = setup_logging("voice_smart_turn")
 

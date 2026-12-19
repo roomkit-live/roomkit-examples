@@ -9,7 +9,7 @@ everything on exit (desktop apps, edge boxes, small bots). Shows:
 - Full-text recall over stored messages via search_events() (FTS5)
 
 Run with:
-    uv run python examples/sqlite_store.py
+    uv run --locked python -m infrastructure.sqlite_store
 
 Set ROOMKIT_DB to choose the file. By default the example uses
 roomkit-examples/sqlite-example.db under the system temp directory; that

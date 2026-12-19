@@ -2,7 +2,7 @@
 
 Set DASHSCOPE_API_KEY and run from the repository root:
     uv run --extra websocket --extra local-audio --extra webrtc-aec \\
-        python examples/realtime_voice_local_qwen.py
+        uv run --locked --extra websocket --extra local-audio --extra webrtc-aec python -m realtime.realtime_voice_local_qwen
 
 Ask how many black umbrellas are in stock to hear the example tool's answer.
 QWEN_REGION defaults to ap-southeast-1. QWEN_VOICE selects a Qwen voice and
@@ -17,12 +17,12 @@ import os
 from contextlib import AsyncExitStack
 from typing import Any
 
-from shared import build_aec, require_env, run_until_stopped, setup_logging
-
 from roomkit import RealtimeVoiceChannel, RoomKit
 from roomkit.providers.ai import ProviderError
 from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.realtime import QwenLiveConfig, QwenLiveProvider
+
+from shared import build_aec, require_env, run_until_stopped, setup_logging
 
 logger = setup_logging("realtime_voice_local_qwen")
 
@@ -43,9 +43,7 @@ async def lookup(name: str, arguments: dict[str, Any]) -> str:
 def build_transport() -> LocalAudioBackend:
     aec = build_aec(16000, 20)
     if aec is None and os.getenv("AEC", "webrtc") != "0":
-        raise SystemExit(
-            "Install the webrtc-aec extra for speakers, or use headphones with AEC=0."
-        )
+        raise SystemExit("Install the webrtc-aec extra for speakers, or use headphones with AEC=0.")
     # The transport resamples the 24 kHz speaker reference for the 16 kHz microphone.
     return LocalAudioBackend(
         input_sample_rate=16000,

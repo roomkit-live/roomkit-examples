@@ -10,7 +10,7 @@ so no token is needed and nothing is sent. For a real page, swap the provider::
     provider = FacebookMessengerProvider(MessengerConfig(page_access_token=...))
 
 Run with:
-    uv run python examples/facebook_messenger.py
+    uv run --locked python -m messaging.facebook_messenger
 """
 
 from __future__ import annotations

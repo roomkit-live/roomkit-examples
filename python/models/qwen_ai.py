@@ -27,9 +27,9 @@ Environment:
     QWEN_BASE_URL      — endpoint override for your region/workspace
 
 Run with:
-    DASHSCOPE_API_KEY=sk-... uv run python examples/qwen_ai.py
-    DASHSCOPE_API_KEY=sk-... uv run python examples/qwen_ai.py --model qwen3.7-plus
-    DASHSCOPE_API_KEY=sk-... uv run python examples/qwen_ai.py --thinking-budget 2048
+    DASHSCOPE_API_KEY=sk-... uv run --locked --extra qwen-ai python -m models.qwen_ai
+    DASHSCOPE_API_KEY=sk-... uv run --locked --extra qwen-ai python -m models.qwen_ai --model qwen3.7-plus
+    DASHSCOPE_API_KEY=sk-... uv run --locked --extra qwen-ai python -m models.qwen_ai --thinking-budget 2048
 
 Type a message at the prompt. Type ``quit`` (or Ctrl+D) to exit.
 """
@@ -39,15 +39,11 @@ from __future__ import annotations
 import argparse
 import asyncio
 import os
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from shared import require_env, setup_logging
 
 from roomkit import AIChannel, ChannelCategory, CLIChannel, RoomKit
 from roomkit.providers.qwen import QwenAIProvider, QwenConfig
+
+from shared import require_env, setup_logging
 
 _DEFAULT_BASE_URL = "https://dashscope-intl.aliyuncs.com/compatible-mode/v1"
 

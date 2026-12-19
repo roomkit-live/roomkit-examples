@@ -15,16 +15,13 @@ the difference is a printed block rather than a paragraph. It runs against a
 mock provider — no API key, no network.
 
 Run with:
-    uv run python examples/skill_active_manifest.py
+    uv run --locked python -m tools.skills.skill_active_manifest
 """
 
 from __future__ import annotations
 
 import asyncio
-import sys
 from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from roomkit import (
     AIChannel,
@@ -37,7 +34,7 @@ from roomkit import (
 from roomkit.providers.ai import AIContext, AIResponse, AIToolCall, MockAIProvider
 from roomkit.skills import SkillRegistry
 
-SKILLS_DIR = Path(__file__).parent / "skills"
+SKILLS_DIR = Path(__file__).resolve().parent / "resources"
 ROOM_ID = "manifest-room"
 SKILL = "code-review"
 
@@ -116,9 +113,7 @@ async def main() -> None:
         InboundMessage(
             channel_id="ws-user",
             sender_id="user",
-            content=TextContent(
-                body="Review this: db.query(f'SELECT * FROM users WHERE id={id}')"
-            ),
+            content=TextContent(body="Review this: db.query(f'SELECT * FROM users WHERE id={id}')"),
         )
     )
 

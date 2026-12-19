@@ -17,17 +17,12 @@ is not an access control.
 The model is a scripted mock, so the example runs without keys.
 
 Run with:
-    uv run python examples/answering_some_people.py
+    uv run --locked python -m agents.answering_some_people
 """
 
 from __future__ import annotations
 
 import asyncio
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import setup_logging
 
 from roomkit import (
     AIChannel,
@@ -44,6 +39,8 @@ from roomkit import (
 )
 from roomkit.providers.ai import MockAIProvider
 from roomkit.providers.sms import MockSMSProvider
+
+from shared import setup_logging
 
 logger = setup_logging("example.answering_some_people")
 

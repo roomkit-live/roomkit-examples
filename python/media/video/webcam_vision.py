@@ -29,27 +29,21 @@ Prerequisites:
     ollama pull qwen3.5       # or qwen3-vl:8b, llava, etc.
 
 Run with:
-    uv run python examples/webcam_vision.py                  # mock mode
-    uv run python examples/webcam_vision.py --gemini         # gemini-3.8-flash
-    uv run python examples/webcam_vision.py --ollama         # ollama (qwen3.5)
-    uv run python examples/webcam_vision.py --gemini --lang fr
-    uv run python examples/webcam_vision.py --ask-every 0    # never ask the AI
+    uv run --locked --extra local-video python -m media.video.webcam_vision                  # mock mode
+    uv run --locked --extra local-video python -m media.video.webcam_vision --gemini         # gemini-3.8-flash
+    uv run --locked --extra local-video python -m media.video.webcam_vision --ollama         # ollama (qwen3.5)
+    uv run --locked --extra local-video python -m media.video.webcam_vision --gemini --lang fr
+    uv run --locked --extra local-video python -m media.video.webcam_vision --ask-every 0    # never ask the AI
 
 Press Ctrl+C to stop.
 """
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 import argparse
 import asyncio
 import contextlib
 import logging
-
-from shared import require_env, run_until_stopped, setup_logging
 
 from roomkit import (
     AIChannel,
@@ -76,6 +70,8 @@ from roomkit.video.vision import (
     OpenAIVisionProvider,
     VisionProvider,
 )
+
+from shared import require_env, run_until_stopped, setup_logging
 
 setup_logging("webcam_vision", level=logging.WARNING)
 

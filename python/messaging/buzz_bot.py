@@ -26,7 +26,7 @@ Run with:
     BUZZ_RELAY_URL=wss://your-community.communities.buzz.xyz \
     BUZZ_PRIVATE_KEY=nsec1... \
     BUZZ_CHANNEL_ID=<relay-channel-uuid> \
-    uv run python examples/buzz_bot.py
+    uv run --locked --extra buzz python -m messaging.buzz_bot
 
 Environment variables:
     BUZZ_RELAY_URL    (required) Buzz relay WebSocket URL
@@ -37,15 +37,8 @@ Environment variables:
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
 import asyncio
 import time
-
-from shared import require_env, run_until_stopped, setup_logging
 
 from roomkit import (
     BuzzChannel,
@@ -62,6 +55,8 @@ from roomkit import (
 from roomkit.models import ChannelData
 from roomkit.providers.buzz import BuzzConfig, BuzzProvider
 from roomkit.sources import BuzzRelaySource
+
+from shared import require_env, run_until_stopped, setup_logging
 
 logger = setup_logging("buzz_bot")
 

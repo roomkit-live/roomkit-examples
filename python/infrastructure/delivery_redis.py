@@ -18,7 +18,7 @@ Start a throwaway Redis with:
     docker run --rm -d --name roomkit-redis -p 6379:6379 redis:7
 
 Run with:
-    ANTHROPIC_API_KEY=sk-... uv run python examples/delivery_redis.py
+    ANTHROPIC_API_KEY=sk-... uv run --locked --extra redis --extra anthropic python -m infrastructure.delivery_redis
 
 Environment variables:
     ANTHROPIC_API_KEY  Anthropic API key (required)
@@ -31,11 +31,7 @@ import asyncio
 import logging
 import os
 import sys
-from pathlib import Path
 from urllib.parse import urlsplit
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import require_env, setup_logging
 
 from roomkit import (
     Agent,
@@ -51,6 +47,8 @@ from roomkit import (
 )
 from roomkit.delivery import RedisDeliveryBackend
 from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
+
+from shared import require_env, setup_logging
 
 try:
     import redis.asyncio as aioredis

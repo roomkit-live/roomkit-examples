@@ -1,7 +1,7 @@
 """RoomKit - speak into your microphone and watch the text appear.
 
     GEMINI_API_KEY=... uv run --extra realtime-gemini --extra local-audio \
-        python examples/stt_gemini_transcribe_mic.py
+        uv run --locked --extra realtime-gemini --extra local-audio python -m voice.stt.stt_gemini_transcribe_mic
 
 Live speech-to-text on ``gemini-3.5-transcribe-live``, fed by your own voice
 rather than a file. The line at the bottom of the terminal rewrites itself
@@ -31,21 +31,16 @@ Press Ctrl+C to stop.
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
 import asyncio
 import contextlib
 import os
 from collections.abc import AsyncIterator
 
-from shared import require_env, setup_logging
-
 from roomkit.voice import AudioChunk, AudioFrame, VoiceSession
 from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.stt import GeminiTranscribeConfig, GeminiTranscribeProvider
+
+from shared import require_env, setup_logging
 
 REQUIRED_SAMPLE_RATE = 16000  # the rate Gemini Transcribe takes
 

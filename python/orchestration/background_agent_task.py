@@ -24,17 +24,12 @@ Key concept:
     result routing, and hook firing — all in one call.
 
 Run with:
-    uv run python examples/background_agent_task.py
+    uv run --locked python -m orchestration.background_agent_task
 """
 
 from __future__ import annotations
 
 import asyncio
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import setup_logging
 
 from roomkit import (
     Agent,
@@ -63,6 +58,8 @@ from roomkit.voice.pipeline import (
 )
 from roomkit.voice.stt import MockSTTProvider
 from roomkit.voice.tts import MockTTSProvider
+
+from shared import setup_logging
 
 logger = setup_logging("example.background_task")
 

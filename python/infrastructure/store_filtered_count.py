@@ -11,15 +11,13 @@ apply. Shows:
 - The count agreeing with the page under the same filter
 
 Run with:
-    uv run python examples/store_filtered_count.py
+    uv run --locked python -m infrastructure.store_filtered_count
 """
 
 from __future__ import annotations
 
 import asyncio
 from typing import Any
-
-from shared import setup_logging
 
 from roomkit import (
     EventFilter,
@@ -31,6 +29,8 @@ from roomkit import (
     TextContent,
     WebSocketChannel,
 )
+
+from shared import setup_logging
 
 ROOM_ID = "support-1"
 CHANNEL_ID = "ws-user"

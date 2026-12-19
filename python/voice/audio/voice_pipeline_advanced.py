@@ -8,17 +8,12 @@ Demonstrates features beyond the basic pipeline example:
 All mock providers — runs without external dependencies.
 
 Run with:
-    uv run python examples/voice_pipeline_advanced.py
+    uv run --locked python -m voice.audio.voice_pipeline_advanced
 """
 
 from __future__ import annotations
 
 import asyncio
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import setup_logging
 
 from roomkit import (
     AIChannel,
@@ -49,6 +44,8 @@ from roomkit.voice.pipeline import (
 )
 from roomkit.voice.stt import MockSTTProvider
 from roomkit.voice.tts import MockTTSProvider
+
+from shared import setup_logging
 
 setup_logging("voice_pipeline_advanced")
 
@@ -144,9 +141,7 @@ async def main() -> None:
 
     # --- Hooks ----------------------------------------------------------------
 
-    @kit.hook(
-        HookTrigger.ON_RECORDING_STARTED, execution=HookExecution.ASYNC, name="log_rec_start"
-    )
+    @kit.hook(HookTrigger.ON_RECORDING_STARTED, execution=HookExecution.ASYNC, name="log_rec_start")
     async def on_recording_started(event, ctx):
         print(f"[hook] Recording started: {event.id}")
 
@@ -154,9 +149,7 @@ async def main() -> None:
     async def on_recording_stopped(event, ctx):
         print(f"[hook] Recording stopped: {event.id} ({event.duration_seconds}s)")
 
-    @kit.hook(
-        HookTrigger.ON_TURN_COMPLETE, execution=HookExecution.ASYNC, name="log_turn_complete"
-    )
+    @kit.hook(HookTrigger.ON_TURN_COMPLETE, execution=HookExecution.ASYNC, name="log_turn_complete")
     async def on_turn_complete(event, ctx):
         print(f"[hook] Turn complete: '{event.text}' (confidence={event.confidence})")
 

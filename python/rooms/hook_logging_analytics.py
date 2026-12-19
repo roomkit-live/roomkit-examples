@@ -8,7 +8,7 @@ side effects like logging, analytics, and notifications. Shows:
 - Multiple hooks with priority ordering
 
 Run with:
-    uv run python examples/hook_logging_analytics.py
+    uv run --locked python -m rooms.hook_logging_analytics
 """
 
 from __future__ import annotations

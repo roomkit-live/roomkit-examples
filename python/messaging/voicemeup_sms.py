@@ -8,7 +8,7 @@ whatever the room then broadcasts to that channel goes out through
 ``provider.send``.
 
 Run with:
-    uv run python examples/voicemeup_sms.py
+    uv run --locked python -m messaging.voicemeup_sms
 """
 
 from __future__ import annotations

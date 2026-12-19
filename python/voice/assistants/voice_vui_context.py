@@ -12,7 +12,7 @@ the next reply generated in that thread. This example plays that scene:
 It writes ``vui_conversation.wav`` (what the user heard) into a fresh
 temporary directory, and logs where, and how the cache follows the dialogue.
 
-Run: uv run --extra vui python examples/voice_vui_context.py
+Run: uv run --extra vui python -m voice.assistants.voice_vui_context
 Requires Python 3.12, a CUDA GPU and ``pip install roomkit[vui]``; weights
 download from Hugging Face on first run. If the codec fails with
 ``CUDNN_STATUS_SUBLIBRARY_VERSION_MISMATCH`` (a system cuDNN shadowing
@@ -31,13 +31,13 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from shared import setup_logging
-
 from roomkit import RoomKit, TTSContextConfig, VoiceChannel
 from roomkit.voice import AudioFrame, VoiceCapability
 from roomkit.voice.backends import MockVoiceBackend
 from roomkit.voice.stt import MockSTTProvider
 from roomkit.voice.tts import VuiTTSConfig, VuiTTSProvider, VuiVoice
+
+from shared import setup_logging
 
 SAMPLE_RATE = 24000  # Vui speaks 24 kHz
 

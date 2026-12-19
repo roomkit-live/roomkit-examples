@@ -28,17 +28,12 @@ until the greeting is stored in conversation history, preventing races.
 This example uses mock providers so it runs without external dependencies.
 
 Run with:
-    uv run python examples/voice_greeting.py
+    uv run --locked python -m voice.assistants.voice_greeting
 """
 
 from __future__ import annotations
 
 import asyncio
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import setup_console, setup_logging
 
 from roomkit import (
     Agent,
@@ -55,6 +50,8 @@ from roomkit.voice import AudioPipelineConfig
 from roomkit.voice.backends import MockVoiceBackend
 from roomkit.voice.stt import MockSTTProvider
 from roomkit.voice.tts import MockTTSProvider
+
+from shared import setup_console, setup_logging
 
 logger = setup_logging("voice_greeting")
 
@@ -83,9 +80,7 @@ async def pattern_agent_auto_greet() -> None:
     kit = RoomKit(stt=stt, tts=tts, voice=backend)
     console_cleanup = setup_console(kit)
 
-    voice = VoiceChannel(
-        "voice", stt=stt, tts=tts, backend=backend, pipeline=AudioPipelineConfig()
-    )
+    voice = VoiceChannel("voice", stt=stt, tts=tts, backend=backend, pipeline=AudioPipelineConfig())
     agent = Agent(
         "agent",
         provider=MockAIProvider(responses=["Hi! How can I help you today?"]),
@@ -120,9 +115,7 @@ async def pattern_explicit_hook() -> None:
     kit = RoomKit(stt=stt, tts=tts, voice=backend)
     console_cleanup = setup_console(kit)
 
-    voice = VoiceChannel(
-        "voice", stt=stt, tts=tts, backend=backend, pipeline=AudioPipelineConfig()
-    )
+    voice = VoiceChannel("voice", stt=stt, tts=tts, backend=backend, pipeline=AudioPipelineConfig())
     agent = Agent(
         "agent",
         provider=MockAIProvider(responses=["Hi! How can I help you today?"]),
@@ -167,9 +160,7 @@ async def pattern_manual_say() -> None:
     kit = RoomKit(stt=stt, tts=tts, voice=backend)
     console_cleanup = setup_console(kit)
 
-    voice = VoiceChannel(
-        "voice", stt=stt, tts=tts, backend=backend, pipeline=AudioPipelineConfig()
-    )
+    voice = VoiceChannel("voice", stt=stt, tts=tts, backend=backend, pipeline=AudioPipelineConfig())
     kit.register_channel(voice)
 
     room = await kit.create_room()
@@ -205,14 +196,10 @@ async def pattern_llm_greeting() -> None:
     kit = RoomKit(stt=stt, tts=tts, voice=backend)
     console_cleanup = setup_console(kit)
 
-    voice = VoiceChannel(
-        "voice", stt=stt, tts=tts, backend=backend, pipeline=AudioPipelineConfig()
-    )
+    voice = VoiceChannel("voice", stt=stt, tts=tts, backend=backend, pipeline=AudioPipelineConfig())
     agent = Agent(
         "agent",
-        provider=MockAIProvider(
-            responses=["Welcome! I'm your virtual assistant. How can I help?"]
-        ),
+        provider=MockAIProvider(responses=["Welcome! I'm your virtual assistant. How can I help?"]),
         auto_greet=False,  # No static greeting — let the LLM generate one
     )
     kit.register_channel(voice)

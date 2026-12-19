@@ -12,20 +12,14 @@ Environment variables:
     AZURE_DEPLOYMENT    — Model deployment name (e.g. "DeepSeek-R1", "gpt-4o")
 
 Run with:
-    AZURE_API_KEY=... AZURE_ENDPOINT=... uv run python examples/azure_ai.py
+    AZURE_API_KEY=... AZURE_ENDPOINT=... uv run --locked --extra azure python -m models.azure_ai
 """
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
 import asyncio
 import os
-
-from shared import require_env
+import sys
 
 from roomkit import (
     AIChannel,
@@ -37,6 +31,8 @@ from roomkit import (
     WebSocketChannel,
 )
 from roomkit.providers.azure import AzureAIConfig, AzureAIProvider
+
+from shared import require_env
 
 
 async def main() -> None:

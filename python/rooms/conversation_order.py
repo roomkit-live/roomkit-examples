@@ -11,21 +11,14 @@ is handed with the stream names before the first word. A screen
 that places each text after the row it follows shows the wait, the answer,
 the value, while the turn runs and when the conversation is opened again.
 
-Run with: uv run python examples/conversation_order.py
+Run with: uv run --locked python -m rooms.conversation_order
 """
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
 import asyncio
 import math
 from typing import Any
-
-from shared import setup_logging
 
 from roomkit import (
     Agent,
@@ -46,6 +39,8 @@ from roomkit import (
 )
 from roomkit.models import InjectMessage
 from roomkit.providers.ai import AIContext, AIResponse, MockAIProvider
+
+from shared import setup_logging
 
 logger = setup_logging("conversation_order")
 

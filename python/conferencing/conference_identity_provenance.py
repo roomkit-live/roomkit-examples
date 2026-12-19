@@ -28,7 +28,7 @@ with an identity, so that an integrator's own clients can tell who a tile
 belongs to without the identity becoming a format to parse.
 
 Run with:
-    uv run python examples/conference_identity_provenance.py
+    uv run --locked python -m conferencing.conference_identity_provenance
 """
 
 from __future__ import annotations

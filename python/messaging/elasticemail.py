@@ -5,7 +5,7 @@ your Elastic Email account.
 
 Run with:
     ELASTIC_EMAIL_API_KEY=... EMAIL_FROM=you@yourdomain.com EMAIL_TO=friend@example.com \
-        uv run python examples/elasticemail.py
+        uv run --locked python -m messaging.elasticemail
 
 Environment variables:
     ELASTIC_EMAIL_API_KEY  Elastic Email API key (required)
@@ -17,17 +17,13 @@ Exits non-zero when Elastic Email refuses the send.
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
 import asyncio
-
-from shared import require_env
+import sys
 
 from roomkit import EmailChannel, InboundMessage, RoomKit, TextContent, WebSocketChannel
 from roomkit.providers.elasticemail import ElasticEmailConfig, ElasticEmailProvider
+
+from shared import require_env
 
 
 async def main() -> None:

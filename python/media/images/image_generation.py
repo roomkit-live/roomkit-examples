@@ -44,7 +44,7 @@ Environment variables (first configured provider wins):
                        system temp directory); the paths are printed at the end
 
 Run with:
-    uv run python examples/image_generation.py
+    uv run --locked --extra openai python -m media.images.image_generation
 """
 
 from __future__ import annotations
@@ -57,10 +57,6 @@ import sys
 import tempfile
 from pathlib import Path
 from typing import Any
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from shared import setup_logging
 
 from roomkit import (
     AIChannel,
@@ -75,6 +71,8 @@ from roomkit import (
 )
 from roomkit.models import MediaContent
 from roomkit.providers.ai import AIResponse, AIToolCall, MockAIProvider
+
+from shared import setup_logging
 
 ROOM_ID = "studio"
 OUTPUT_DIR = Path(
@@ -167,9 +165,7 @@ def build_image_provider() -> ImageProvider:
     if api_key := os.environ.get("OPENAI_API_KEY"):
         from roomkit.providers.openai import OpenAIImageConfig, OpenAIImageProvider
 
-        return OpenAIImageProvider(
-            OpenAIImageConfig(api_key=api_key, model=model or "gpt-image-2")
-        )
+        return OpenAIImageProvider(OpenAIImageConfig(api_key=api_key, model=model or "gpt-image-2"))
     if api_key := os.environ.get("GEMINI_API_KEY"):
         from roomkit.providers.gemini import GeminiImageConfig, GeminiImageProvider
 
@@ -205,9 +201,7 @@ def build_image_provider() -> ImageProvider:
 
         # Azure deployments are user-named; IMAGE_MODEL is the deployment name.
         return AzureImageProvider(
-            AzureImageConfig(
-                api_key=api_key, azure_endpoint=endpoint, model=model or "gpt-image-1"
-            )
+            AzureImageConfig(api_key=api_key, azure_endpoint=endpoint, model=model or "gpt-image-1")
         )
     print("No image-provider key in the environment — drawing with MockImageProvider.\n")
     return MockImageProvider()

@@ -9,7 +9,7 @@ Shows:
 - the turn's record of a turn that finished, and of one cut in its second call
 
 Run with:
-    uv run python examples/usage_each_generation.py
+    uv run --locked python -m infrastructure.usage_each_generation
 """
 
 from __future__ import annotations

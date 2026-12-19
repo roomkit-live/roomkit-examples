@@ -23,19 +23,14 @@ Uses CLIChannel for interactive exploration. Try:
     is unavailable
 
 Run with:
-    ANTHROPIC_API_KEY=sk-... uv run python examples/skill_visibility.py
+    ANTHROPIC_API_KEY=sk-... uv run --locked python -m tools.skills.skill_visibility
 """
 
 from __future__ import annotations
 
 import asyncio
 import re
-import sys
 from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from shared import log_tool_call, require_env
 
 from roomkit import (
     AIChannel,
@@ -50,7 +45,9 @@ from roomkit import (
 from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
 from roomkit.skills import SkillRegistry
 
-SKILLS_DIR = Path(__file__).parent / "skills"
+from shared import log_tool_call, require_env
+
+SKILLS_DIR = Path(__file__).resolve().parent / "resources"
 
 NUDGE_PATTERN = re.compile(r"\b(csv|legacy)\b", re.IGNORECASE)
 NUDGE_NOTE = (

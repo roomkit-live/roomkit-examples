@@ -20,17 +20,12 @@ distributed backend it runs in another process, and the kit's code does not
 change. The model is a scripted mock, so the example runs without keys.
 
 Run with:
-    uv run python examples/declared_agent.py
+    uv run --locked python -m agents.declared_agent
 """
 
 from __future__ import annotations
 
 import asyncio
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import setup_logging
 
 from roomkit import (
     Agent,
@@ -48,6 +43,8 @@ from roomkit import (
 from roomkit.providers.ai import MockAIProvider
 from roomkit.providers.sms import MockSMSProvider
 from roomkit.turns import InMemoryTurnBackend, TurnExecutor
+
+from shared import setup_logging
 
 logger = setup_logging("example.declared_agent")
 

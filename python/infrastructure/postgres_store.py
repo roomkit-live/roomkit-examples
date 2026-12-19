@@ -12,7 +12,7 @@ Requires the ``postgres`` extra (asyncpg)::
     pip install roomkit[postgres]
 
 Run with:
-    DATABASE_URL=postgresql://user:pass@localhost/roomkit uv run python examples/postgres_store.py
+    DATABASE_URL=postgresql://user:pass@localhost/roomkit uv run --locked --extra postgres python -m infrastructure.postgres_store
 
 Environment variables:
     DATABASE_URL  PostgreSQL DSN (optional). The tables are created on first

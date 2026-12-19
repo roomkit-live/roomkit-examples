@@ -26,7 +26,7 @@ Requirements:
     pip install roomkit[gemini,local-audio]
 
 Run with:
-    GEMINI_API_KEY=... uv run python examples/voice_gemini.py
+    GEMINI_API_KEY=... uv run --locked --extra gemini --extra local-audio python -m voice.assistants.voice_gemini
 
 Environment variables:
     GEMINI_API_KEY    (required) Gemini API key
@@ -44,11 +44,6 @@ from __future__ import annotations
 
 import asyncio
 import os
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import require_env, run_until_stopped, setup_logging, voice_language
 
 from roomkit import AIChannel, ChannelCategory, HookResult, HookTrigger, RoomKit, VoiceChannel
 from roomkit.providers.gemini import GeminiAIProvider, GeminiConfig
@@ -56,6 +51,8 @@ from roomkit.voice import VoiceBackend
 from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.stt import GeminiTranscribeConfig, GeminiTranscribeProvider
 from roomkit.voice.tts import GeminiTTSConfig, GeminiTTSProvider
+
+from shared import require_env, run_until_stopped, setup_logging, voice_language
 
 logger = setup_logging("roomkit.examples.voice_gemini")
 

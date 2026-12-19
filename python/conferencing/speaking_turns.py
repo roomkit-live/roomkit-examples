@@ -17,17 +17,12 @@ The policy here reads keywords; the same seam takes one built on judgments.
 The model is a scripted mock, so the example runs without keys.
 
 Run with:
-    uv run python examples/speaking_turns.py
+    uv run --locked python -m conferencing.speaking_turns
 """
 
 from __future__ import annotations
 
 import asyncio
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import setup_logging
 
 from roomkit import (
     AIChannel,
@@ -46,6 +41,8 @@ from roomkit import (
 )
 from roomkit.providers.ai import MockAIProvider
 from roomkit.providers.sms import MockSMSProvider
+
+from shared import setup_logging
 
 logger = setup_logging("example.speaking_turns")
 

@@ -13,18 +13,13 @@ runs without keys: the model streams a twelve-sentence explanation word by word,
 and the TTS prints each sentence it is given.
 
 Run with:
-    uv run python examples/voice_sentence_budget.py
+    uv run --locked python -m voice.tts.voice_sentence_budget
 """
 
 from __future__ import annotations
 
 import asyncio
-import sys
 from collections.abc import AsyncIterator
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import setup_logging
 
 from roomkit import AIChannel, RoomKit, VoiceChannel
 from roomkit.providers.ai import AIContext, AIProvider, AIResponse
@@ -33,6 +28,8 @@ from roomkit.voice.backends import MockVoiceBackend
 from roomkit.voice.pipeline import AudioPipelineConfig, MockVADProvider, VADEvent, VADEventType
 from roomkit.voice.stt import MockSTTProvider
 from roomkit.voice.tts import TTSProvider
+
+from shared import setup_logging
 
 logger = setup_logging("example.voice_sentence_budget")
 

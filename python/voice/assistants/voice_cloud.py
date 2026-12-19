@@ -25,7 +25,7 @@ Run with:
     DEEPGRAM_API_KEY=... \\
     ELEVENLABS_API_KEY=... \\
     VAD_MODEL=path/to/ten-vad.onnx \\
-    uv run python examples/voice_cloud.py
+    uv run --locked --extra local-audio --extra anthropic --extra deepgram --extra elevenlabs --extra sherpa-onnx --extra webrtc-aec python -m voice.assistants.voice_cloud
 
 Environment variables:
     ANTHROPIC_API_KEY   (required) Anthropic API key
@@ -99,19 +99,7 @@ from __future__ import annotations
 import asyncio
 import os
 import sys
-from pathlib import Path
 from typing import cast
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import (
-    build_denoiser,
-    env_bool,
-    require_env,
-    run_until_stopped,
-    setup_console,
-    setup_logging,
-    voice_language,
-)
 
 from roomkit import (
     AIChannel,
@@ -138,6 +126,16 @@ from roomkit.voice.pipeline import (
 )
 from roomkit.voice.stt import DeepgramConfig, DeepgramSTTProvider
 from roomkit.voice.tts import ElevenLabsConfig, ElevenLabsTTSProvider
+
+from shared import (
+    build_denoiser,
+    env_bool,
+    require_env,
+    run_until_stopped,
+    setup_console,
+    setup_logging,
+    voice_language,
+)
 
 logger = setup_logging("voice_cloud")
 

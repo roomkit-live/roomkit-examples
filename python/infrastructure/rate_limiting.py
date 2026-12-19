@@ -8,7 +8,7 @@ protect against message floods. Shows:
 - Inbound rate limiting on RoomKit (drops excess messages before processing)
 
 Run with:
-    uv run python examples/rate_limiting.py
+    uv run --locked python -m infrastructure.rate_limiting
 """
 
 from __future__ import annotations

@@ -9,7 +9,7 @@ Requirements:
     System (optional): librnnoise for noise suppression
 
 Run with:
-    GEMINI_API_KEY=... uv run python examples/realtime_voice_local_gemini.py
+    GEMINI_API_KEY=... uv run --locked --extra realtime-gemini --extra local-audio python -m realtime.realtime_voice_local_gemini
 
 Environment variables:
     GEMINI_API_KEY      (required) Gemini API key
@@ -32,10 +32,12 @@ from __future__ import annotations
 
 import asyncio
 import os
-import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+from roomkit import RealtimeVoiceChannel, RoomKit
+from roomkit.providers.gemini import GeminiLiveProvider
+from roomkit.skills import SkillRegistry
+from roomkit.voice.backends import LocalAudioBackend
 
 from shared import (
     build_aec,
@@ -47,14 +49,9 @@ from shared import (
     setup_logging,
 )
 
-from roomkit import RealtimeVoiceChannel, RoomKit
-from roomkit.providers.gemini import GeminiLiveProvider
-from roomkit.skills import SkillRegistry
-from roomkit.voice.backends import LocalAudioBackend
-
 logger = setup_logging("realtime_voice_local_gemini")
 
-SKILLS_DIR = Path(__file__).parent / "skills"
+SKILLS_DIR = Path(__file__).resolve().parents[1] / "tools" / "skills" / "resources"
 
 
 async def main() -> None:
@@ -65,7 +62,7 @@ async def main() -> None:
     # --- Console dashboard (set CONSOLE=1 to enable) ---
     console_cleanup = setup_console(kit)
 
-    # --- Discover skills from examples/skills/ ---
+    # --- Discover skills from tools/skills/resources/ ---
     registry = SkillRegistry()
     count = registry.discover(SKILLS_DIR)
     if count:

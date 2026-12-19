@@ -10,23 +10,18 @@ a different specialist.
 Requires ``ANTHROPIC_API_KEY`` environment variable.
 
 Run with:
-    ANTHROPIC_API_KEY=sk-... uv run python examples/orchestration_swarm_cli.py
+    ANTHROPIC_API_KEY=sk-... uv run --locked python -m orchestration.orchestration_swarm_cli
 
 Set ``CONSOLE=1`` for the branded console mode (startup banner, progressive
 Markdown, styled tool activity)::
 
-    CONSOLE=1 ANTHROPIC_API_KEY=sk-... uv run python examples/orchestration_swarm_cli.py
+    CONSOLE=1 ANTHROPIC_API_KEY=sk-... uv run --locked python -m orchestration.orchestration_swarm_cli
 """
 
 from __future__ import annotations
 
 import asyncio
 import logging
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import console_enabled, require_env, setup_logging
 
 from roomkit import (
     Agent,
@@ -42,6 +37,8 @@ from roomkit import (
 from roomkit.memory import SlidingWindowMemory
 from roomkit.orchestration import HandoffMemoryProvider
 from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
+
+from shared import console_enabled, require_env, setup_logging
 
 setup_logging("swarm_cli")
 logging.getLogger("roomkit").setLevel(logging.WARNING)

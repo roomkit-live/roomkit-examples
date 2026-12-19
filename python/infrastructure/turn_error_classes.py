@@ -17,18 +17,13 @@ its code and the delay before a retry:
 The model is a scripted mock, so the example runs without keys.
 
 Run with:
-    uv run python examples/turn_error_classes.py
+    uv run --locked python -m infrastructure.turn_error_classes
 """
 
 from __future__ import annotations
 
 import asyncio
-import sys
 from collections.abc import AsyncIterator
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import setup_logging
 
 from roomkit import (
     AIChannel,
@@ -45,6 +40,8 @@ from roomkit import (
 )
 from roomkit.providers.ai import AIContext, MockAIProvider, ProviderError, StreamEvent
 from roomkit.providers.sms import MockSMSProvider
+
+from shared import setup_logging
 
 logger = setup_logging("example.turn_error_classes")
 

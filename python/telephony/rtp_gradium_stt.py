@@ -16,13 +16,9 @@ Prerequisites:
     pip install roomkit[rtp,gradium]
 
 Run with:
-    GRADIUM_API_KEY=... uv run python examples/rtp_gradium_stt.py
+    GRADIUM_API_KEY=... uv run --locked --extra rtp --extra gradium python -m telephony.rtp_gradium_stt
 
-Then send RTP audio to the local port (default 10000).  With aiortp:
-
-    python examples/send_wav.py audio.wav 127.0.0.1 10000
-
-Or with ffmpeg:
+Then send RTP audio to the local port (default 10000). With ffmpeg:
 
     ffmpeg -re -i audio.wav -ar 8000 -ac 1 -acodec pcm_mulaw \\
         -f rtp rtp://127.0.0.1:10000
@@ -54,17 +50,6 @@ import logging
 import os
 import sys
 import wave
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import (
-    env_bool,
-    require_env,
-    run_until_stopped,
-    setup_console,
-    setup_logging,
-    voice_language,
-)
 
 from roomkit import (
     HookExecution,
@@ -84,6 +69,15 @@ from roomkit.voice.pipeline.recorder import (
 from roomkit.voice.pipeline.resampler import SincResamplerProvider
 from roomkit.voice.stt import GradiumSTTConfig, GradiumSTTProvider
 from roomkit.voice.tts import MockTTSProvider
+
+from shared import (
+    env_bool,
+    require_env,
+    run_until_stopped,
+    setup_console,
+    setup_logging,
+    voice_language,
+)
 
 logger = setup_logging("rtp_gradium_stt")
 

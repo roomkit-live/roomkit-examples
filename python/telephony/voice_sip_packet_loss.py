@@ -23,7 +23,7 @@ Requirements:
     pip install roomkit[sip]
 
 Usage:
-    python examples/voice_sip_packet_loss.py
+    uv run --locked --extra sip python -m telephony.voice_sip_packet_loss
 
     # Environment variables (all optional):
     #   SIP_LOCAL_PORT      — local SIP listen port (default: 5060)
@@ -41,10 +41,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
-import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 from shared import run_until_stopped, setup_console, setup_logging
 
 logger = setup_logging("voice_sip_packet_loss")

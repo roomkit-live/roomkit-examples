@@ -7,7 +7,7 @@ conversation to its own room, and echoes every message back through the
 provider (the mock records the send instead of calling Teams).
 
 Run with:
-    uv run python examples/teams_echo.py
+    uv run --locked python -m messaging.teams_echo
 """
 
 from __future__ import annotations

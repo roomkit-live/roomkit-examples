@@ -1,6 +1,6 @@
 """Radio Orbite, a two-host show with a French script or a live local writer.
 
-Set GRADIUM_API_KEY and run `uv run --extra gradium python examples/radio_orbite.py`.
+Set GRADIUM_API_KEY and run `uv run --extra gradium python -m voice.assistants.radio_orbite`.
 Use --tracks to export aligned stems. With --topic, a local Ollama model
 writes the show one line at a time (install roomkit[ollama] too).
 """

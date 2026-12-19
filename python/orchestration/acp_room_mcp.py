@@ -4,7 +4,7 @@ One ``ACPChannel`` serves two rooms, ``support`` and ``billing``. What each
 session is opened with is set up once, on the channel:
 
 - ``mcp_servers`` is a function of the room id: each room's session gets its own
-  notes server (``examples/mcp_servers/notes_server.py``), told its room
+  notes server (``tools/mcp/mcp_servers/notes_server.py``), told its room
   through ``NOTES_ROOM`` in its environment, so a note saved from ``support``
   is filed under ``support``.
 - ``session_config={"mode": "default"}`` is set on every session the channel
@@ -23,7 +23,7 @@ Requires:
     npx -y @agentclientprotocol/claude-agent-acp@0.61.0 --cli auth login --claudeai
 
 Run with:
-    uv run python examples/acp_room_mcp.py
+    uv run --locked --extra acp --extra mcp python -m orchestration.acp_room_mcp
 """
 
 from __future__ import annotations
@@ -36,10 +36,6 @@ import tempfile
 from pathlib import Path
 
 from acp.schema import EnvVariable, McpServerStdio
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import setup_logging
-
 from roomkit import (
     ACPChannel,
     AIResponseEvent,
@@ -56,11 +52,15 @@ from roomkit import (
 )
 from roomkit.tools import PolicyExternalToolHandler, ToolPolicy
 
+from shared import setup_logging
+
 setup_logging("acp_room_mcp")
 logging.getLogger("roomkit").setLevel(logging.WARNING)
 
 CLAUDE_AGENT_ACP = "@agentclientprotocol/claude-agent-acp@0.61.0"
-NOTES_SERVER = Path(__file__).resolve().parent / "mcp_servers" / "notes_server.py"
+NOTES_SERVER = (
+    Path(__file__).resolve().parents[1] / "tools" / "mcp" / "mcp_servers" / "notes_server.py"
+)
 ROOMS = ("support", "billing")
 
 NOTES_ONLY = ToolPolicy(allow=["mcp__notes__*", "add_note", "list_notes"])

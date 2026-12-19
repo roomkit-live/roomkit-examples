@@ -8,7 +8,7 @@ using RoomKit's ephemeral event system. Shows:
 - Typing events are ephemeral — they're NOT stored in conversation history
 
 Run with:
-    uv run python examples/typing_indicators.py
+    uv run --locked python -m messaging.typing_indicators
 """
 
 from __future__ import annotations

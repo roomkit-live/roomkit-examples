@@ -31,8 +31,8 @@ Environment:
     LITELLM_MODEL    — public model name as the proxy configures it
 
 Run with:
-    LITELLM_API_KEY=sk-... uv run python examples/litellm_ai.py --model mock-model
-    LITELLM_API_KEY=sk-... uv run python examples/litellm_ai.py --list-models
+    LITELLM_API_KEY=sk-... uv run --locked --extra litellm python -m models.litellm_ai --model mock-model
+    LITELLM_API_KEY=sk-... uv run --locked --extra litellm python -m models.litellm_ai --list-models
 
 Type a message at the prompt. Type ``quit`` (or Ctrl+D) to exit.
 """
@@ -42,15 +42,11 @@ from __future__ import annotations
 import argparse
 import asyncio
 import os
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from shared import require_env, setup_logging
 
 from roomkit import AIChannel, ChannelCategory, CLIChannel, RoomKit
 from roomkit.providers.litellm import LiteLLMAIProvider, LiteLLMConfig
+
+from shared import require_env, setup_logging
 
 
 async def list_models(provider: LiteLLMAIProvider) -> None:

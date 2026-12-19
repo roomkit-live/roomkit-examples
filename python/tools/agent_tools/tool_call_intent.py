@@ -13,7 +13,7 @@ the call's ``intent``. Shows:
   would write).
 
 Run with:
-    uv run python examples/tool_call_intent.py
+    uv run --locked python -m tools.agent_tools.tool_call_intent
 """
 
 from __future__ import annotations

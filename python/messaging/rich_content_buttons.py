@@ -8,7 +8,7 @@ elements using RichContent. Shows:
 - Quick replies (suggested responses)
 
 Run with:
-    uv run python examples/rich_content_buttons.py
+    uv run --locked python -m messaging.rich_content_buttons
 """
 
 from __future__ import annotations

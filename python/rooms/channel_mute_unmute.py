@@ -11,7 +11,7 @@ agent handles the conversation, then unmuting it. Shows:
   raise tasks and observations.
 
 Run with:
-    uv run python examples/channel_mute_unmute.py
+    uv run --locked python -m rooms.channel_mute_unmute
 """
 
 from __future__ import annotations

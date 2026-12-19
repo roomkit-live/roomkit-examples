@@ -13,7 +13,7 @@ Requirements:
     pip install roomkit[sip,realtime-gemini]
 
 Usage:
-    GEMINI_API_KEY=... python examples/voice_sip_dial.py
+    GEMINI_API_KEY=... uv run --locked --extra sip --extra realtime-gemini python -m telephony.voice_sip_dial
 
     # Environment variables (all optional unless noted):
     #   GEMINI_API_KEY  — Gemini API key (REQUIRED)
@@ -41,11 +41,8 @@ import asyncio
 import json
 import logging
 import os
-import sys
 from datetime import UTC, datetime
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 from shared import require_env, run_until_stopped, setup_console, setup_logging
 
 logger = setup_logging("voice_sip_dial")

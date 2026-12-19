@@ -22,18 +22,13 @@ reads it as an answer.
 The models are scripted mocks, so the example runs without keys.
 
 Run with:
-    uv run python examples/task_end_reason.py
+    uv run --locked python -m orchestration.task_end_reason
 """
 
 from __future__ import annotations
 
 import asyncio
 import json
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import setup_logging
 
 from roomkit import (
     Agent,
@@ -51,6 +46,8 @@ from roomkit import (
 from roomkit.providers.ai import AIResponse, AITool, AIToolCall, MockAIProvider
 from roomkit.providers.sms import MockSMSProvider
 from roomkit.tasks import TASK_STATUS_TOOL, room_tasks
+
+from shared import setup_logging
 
 logger = setup_logging("example.task_end_reason")
 

@@ -1,4 +1,4 @@
-"""A tiny MCP server over stdio whose tool takes long, for examples/mcp_tasks.py.
+"""A tiny MCP server over stdio whose tool takes long, for tools/mcp/mcp_tasks.py.
 
 ``write_report`` runs as a task (the MCP Tasks extension): the server answers
 the call at once with the task's id, the client asks where it stands
@@ -6,7 +6,7 @@ the call at once with the task's id, the client asks where it stands
 SDK has the place for such an extension, not the extension itself: this one
 does what the example needs, in memory.
 
-    python examples/mcp_servers/reports_server.py   # speaks MCP on stdin/stdout
+    python tools/mcp/mcp_servers/reports_server.py   # speaks MCP on stdin/stdout
 """
 
 from __future__ import annotations

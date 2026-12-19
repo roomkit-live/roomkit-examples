@@ -1,19 +1,13 @@
 """Anthropic AI example — AI-powered assistant using Anthropic Claude.
 
 Run with:
-    ANTHROPIC_API_KEY=sk-... uv run python examples/anthropic_ai.py
+    ANTHROPIC_API_KEY=sk-... uv run --locked python -m models.anthropic_ai
 """
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
 import asyncio
-
-from shared import require_env
+import sys
 
 from roomkit import (
     AIChannel,
@@ -25,6 +19,8 @@ from roomkit import (
     WebSocketChannel,
 )
 from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
+
+from shared import require_env
 
 
 async def main() -> None:

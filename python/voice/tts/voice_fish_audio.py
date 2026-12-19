@@ -24,26 +24,22 @@ Environment variables:
     FISH_AUDIO_VOICE_B    (optional) second voice id, default the public voice "Adrian"
 
 Run with:
-    uv run --extra fish-audio python examples/voice_fish_audio.py
+    uv run --extra fish-audio python -m voice.tts.voice_fish_audio
 """
 
 from __future__ import annotations
-
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import asyncio
 import os
 import tempfile
 import time
 from collections.abc import AsyncIterator
-
-from shared import pcm_from_wav_url, require_env, setup_logging, wav_bytes
+from pathlib import Path
 
 from roomkit.voice import AudioChunk, DialogueTurn
 from roomkit.voice.tts import FishAudioTTSConfig, FishAudioTTSProvider
+
+from shared import pcm_from_wav_url, require_env, setup_logging, wav_bytes
 
 logger = setup_logging("voice_fish_audio")
 
@@ -107,9 +103,7 @@ async def main() -> None:
     dialogue = await directed.synthesize_dialogue(
         [
             DialogueTurn(speaker="agent", text="Hello, how can I help you?", style="politely"),
-            DialogueTurn(
-                speaker="caller", text="My order still has not arrived!", style="annoyed"
-            ),
+            DialogueTurn(speaker="caller", text="My order still has not arrived!", style="annoyed"),
             DialogueTurn(speaker="agent", text="Let me check that for you right away."),
         ],
         {"agent": voice_a, "caller": voice_b},

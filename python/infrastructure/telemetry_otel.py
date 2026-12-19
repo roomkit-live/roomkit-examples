@@ -5,7 +5,7 @@ TracerProvider and ConsoleSpanExporter.
 
 Run with:
     pip install roomkit[opentelemetry]
-    uv run python examples/telemetry_otel.py
+    uv run --locked --extra opentelemetry python -m infrastructure.telemetry_otel
 """
 
 from __future__ import annotations

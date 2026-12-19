@@ -23,11 +23,11 @@ Alternatively, set ``ANTHROPIC_API_KEY``; the example forwards it explicitly
 to the ACP subprocess.
 
 Run with:
-    uv run python examples/acp_claude_code.py
-    uv run python examples/acp_claude_code.py --workspace /path/to/project
-    uv run python examples/acp_claude_code.py --thinking-tokens 0  # faster, no reasoning
-    uv run python examples/acp_claude_code.py --model sonnet       # pin at startup
-    CONSOLE=1 uv run python examples/acp_claude_code.py  # branded console mode
+    uv run --locked --extra acp --extra console python -m orchestration.acp_claude_code
+    uv run --locked --extra acp --extra console python -m orchestration.acp_claude_code --workspace /path/to/project
+    uv run --locked --extra acp --extra console python -m orchestration.acp_claude_code --thinking-tokens 0  # faster, no reasoning
+    uv run --locked --extra acp --extra console python -m orchestration.acp_claude_code --model sonnet       # pin at startup
+    CONSOLE=1 uv run --locked --extra acp --extra console python -m orchestration.acp_claude_code  # branded console mode
 
 Type a coding request at the prompt. ``/model`` shows the running model and
 the available ones, ``/model sonnet`` switches. Type ``quit`` (or Ctrl+D) to
@@ -44,13 +44,8 @@ import argparse
 import asyncio
 import json
 import os
-import sys
 from pathlib import Path
 from typing import Any
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from shared import console_enabled, existing_directory, non_negative_int, setup_logging
 
 from roomkit import (
     ACPChannel,
@@ -65,6 +60,8 @@ from roomkit import (
 )
 from roomkit.console import terminal_input
 from roomkit.tools import ExternalToolHandler, ToolDecision
+
+from shared import console_enabled, existing_directory, non_negative_int, setup_logging
 
 CLAUDE_AGENT_ACP_VERSION = "0.61.0"
 CLAUDE_AGENT_ACP_PACKAGE = f"@agentclientprotocol/claude-agent-acp@{CLAUDE_AGENT_ACP_VERSION}"

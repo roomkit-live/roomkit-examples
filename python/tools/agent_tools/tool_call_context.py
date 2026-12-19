@@ -33,7 +33,7 @@ because the actor is not something to trust on sight:
    away when the block exits.
 
 Run with:
-    uv run python examples/tool_call_context.py
+    uv run --locked python -m tools.agent_tools.tool_call_context
 """
 
 from __future__ import annotations
@@ -148,10 +148,7 @@ async def main() -> None:
         # The actor names the turn; it does not authenticate it. Until the room
         # has identified the sender, the id is whatever the channel supplied.
         participant = await kit.store.get_participant(room_id, actor_id)
-        if (
-            participant is None
-            or participant.identification is not IdentificationStatus.IDENTIFIED
-        ):
+        if participant is None or participant.identification is not IdentificationStatus.IDENTIFIED:
             return json.dumps({"error": f"Sender {actor_id} is not identified."})
 
         rows = INVOICES.get(participant.identity_id or "", [])

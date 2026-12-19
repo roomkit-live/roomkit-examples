@@ -19,19 +19,12 @@ Everything is mocked (voice backend, VAD, STT, TTS, AI, SMS): no key, no
 audio device, no SMS sent.
 
 Run with:
-    uv run python examples/async_sms_notification.py
+    uv run --locked python -m messaging.async_sms_notification
 """
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
 import asyncio
-
-from shared import setup_console, setup_logging
 
 from roomkit import (
     Access,
@@ -61,6 +54,8 @@ from roomkit.voice.pipeline import (
 )
 from roomkit.voice.stt import MockSTTProvider
 from roomkit.voice.tts import MockTTSProvider
+
+from shared import setup_console, setup_logging
 
 setup_logging("async_sms_notification")
 

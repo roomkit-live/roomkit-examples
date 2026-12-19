@@ -31,7 +31,7 @@ Gemini Live / OpenAI Realtime). The visibility pattern works identically
 regardless of transport type.
 
 Run with:
-    uv run python examples/orchestration_voice_mediator.py
+    uv run --locked python -m orchestration.orchestration_voice_mediator
 """
 
 from __future__ import annotations

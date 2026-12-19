@@ -17,21 +17,17 @@ Try asking:
   - "Write a hello.py file and run it"
 
 Run with:
-    ANTHROPIC_API_KEY=sk-... uv run python examples/sandbox_docker.py
+    ANTHROPIC_API_KEY=sk-... uv run --locked python -m tools.execution.sandbox_docker
 """
 
 from __future__ import annotations
 
 import asyncio
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from shared import log_tool_call, require_env
 
 from roomkit import AIChannel, ChannelCategory, CLIChannel, HookTrigger, RoomKit
 from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
+
+from shared import log_tool_call, require_env
 
 
 async def main() -> None:

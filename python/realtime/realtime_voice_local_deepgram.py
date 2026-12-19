@@ -19,7 +19,7 @@ Requirements:
     muted while the agent talks, so you cannot interrupt it. With it, barge-in works.
 
 Run with:
-    DEEPGRAM_API_KEY=... uv run python examples/realtime_voice_local_deepgram.py
+    DEEPGRAM_API_KEY=... uv run --locked --extra realtime-deepgram --extra local-audio --extra webrtc-aec python -m realtime.realtime_voice_local_deepgram
 
 In French — the three stages are set independently, and the prompt matters as much
 as the voice: an Aura French voice reading an English answer is still English.
@@ -27,7 +27,7 @@ as the voice: an Aura French voice reading an English answer is still English.
     DEEPGRAM_API_KEY=... DEEPGRAM_LANGUAGE=fr-CA DEEPGRAM_VOICE=aura-2-agathe-fr \
     DEEPGRAM_GREETING="Bonjour ! Comment puis-je vous aider ?" \
     SYSTEM_PROMPT="Tu es un assistant vocal. Réponds toujours en français, brièvement." \
-    uv run python examples/realtime_voice_local_deepgram.py
+    uv run --locked --extra realtime-deepgram --extra local-audio --extra webrtc-aec python -m realtime.realtime_voice_local_deepgram
 
 Environment variables:
     DEEPGRAM_API_KEY      (required) Deepgram API key
@@ -54,11 +54,11 @@ from __future__ import annotations
 
 import asyncio
 import os
-import sys
-from pathlib import Path
 from typing import Any
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+from roomkit import RealtimeVoiceChannel, RoomKit
+from roomkit.providers.deepgram import DeepgramAgentConfig, DeepgramAgentProvider
+from roomkit.voice.backends import LocalAudioBackend
 
 from shared import (
     build_aec,
@@ -69,10 +69,6 @@ from shared import (
     setup_console,
     setup_logging,
 )
-
-from roomkit import RealtimeVoiceChannel, RoomKit
-from roomkit.providers.deepgram import DeepgramAgentConfig, DeepgramAgentProvider
-from roomkit.voice.backends import LocalAudioBackend
 
 logger = setup_logging("realtime_voice_local_deepgram")
 

@@ -22,21 +22,15 @@ deployment whose storage is not encrypted (see voice_sensitive_data.py for the
 encryption hook).
 
 Run with:
-    uv run python examples/wav_recorder.py
+    uv run --locked python -m voice.audio.wav_recorder
 """
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
 import asyncio
 import struct
 import tempfile
-
-from shared import setup_console, setup_logging
+from pathlib import Path
 
 from roomkit import AIChannel, ChannelCategory, HookExecution, HookTrigger, RoomKit, VoiceChannel
 from roomkit.providers.ai import MockAIProvider
@@ -53,6 +47,8 @@ from roomkit.voice.pipeline import (
 )
 from roomkit.voice.stt import MockSTTProvider
 from roomkit.voice.tts import MockTTSProvider
+
+from shared import setup_console, setup_logging
 
 logger = setup_logging("wav_recorder")
 
@@ -88,9 +84,7 @@ async def demo_mixed(kit: RoomKit, output_dir: Path) -> None:
     stt = MockSTTProvider(transcripts=["Hello"])
     tts = MockTTSProvider()
 
-    voice = VoiceChannel(
-        "voice-mixed", stt=stt, tts=tts, backend=backend, pipeline=pipeline_config
-    )
+    voice = VoiceChannel("voice-mixed", stt=stt, tts=tts, backend=backend, pipeline=pipeline_config)
     kit.register_channel(voice)
 
     ai = AIChannel("ai-mixed", provider=MockAIProvider(responses=["Hi there!"]))
@@ -226,9 +220,7 @@ async def main() -> None:
     setup_console(kit)
 
     # Hook to log recording lifecycle events
-    @kit.hook(
-        HookTrigger.ON_RECORDING_STARTED, execution=HookExecution.ASYNC, name="log_rec_start"
-    )
+    @kit.hook(HookTrigger.ON_RECORDING_STARTED, execution=HookExecution.ASYNC, name="log_rec_start")
     async def on_recording_started(event, ctx):
         logger.info("[hook] Recording started: %s", event.id)
 

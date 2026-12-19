@@ -8,7 +8,7 @@ the model reads the tool's result only (RFC §21.2).
 Here ``cancel_order`` asks why, with a form. The customer answers for the first
 order and declines for the second.
 
-    MCPToolProvider(question_handler=ask_customer) ── stdio ── examples/mcp_servers/orders_server.py
+    MCPToolProvider(question_handler=ask_customer) ── stdio ── tools/mcp/mcp_servers/orders_server.py
         └── AIChannel(tools=[mcp])
               cancel_order ── the server asks ── ask_customer ── the customer
 
@@ -20,7 +20,7 @@ Requirements:
     pip install roomkit[mcp]
 
 Run:
-    uv run python examples/mcp_question_handler.py
+    uv run --locked --extra mcp python -m tools.mcp.mcp_question_handler
 """
 
 from __future__ import annotations
@@ -28,9 +28,6 @@ from __future__ import annotations
 import asyncio
 import sys
 from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import log_tool_call, setup_logging
 
 from roomkit import (
     AIChannel,
@@ -43,6 +40,8 @@ from roomkit import (
 )
 from roomkit.providers.ai import AIResponse, AIToolCall, MockAIProvider
 from roomkit.tools import MCPAnswer, MCPQuestion, MCPToolProvider, current_tool_call
+
+from shared import log_tool_call, setup_logging
 
 logger = setup_logging("mcp_question_handler")
 

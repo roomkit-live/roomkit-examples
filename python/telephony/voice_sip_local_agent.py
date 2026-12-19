@@ -30,7 +30,7 @@ Models (download once, while online):
 Usage:
     LLM_MODEL=qwen3:8b \\
     LLM_BASE_URL=http://localhost:11434/v1 \\
-    python examples/voice_sip_local_agent.py
+    uv run --locked --extra sip --extra openai --extra sherpa-onnx python -m telephony.voice_sip_local_agent
 
 Environment variables:
     --- SIP ---
@@ -80,9 +80,7 @@ from __future__ import annotations
 import asyncio
 import os
 import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 from shared import (
     env_bool,
     require_env,

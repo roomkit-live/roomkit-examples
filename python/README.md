@@ -1,20 +1,55 @@
 # Python examples
 
-Run these commands from `roomkit-examples/python/` with Python 3.12+ and
-[uv](https://docs.astral.sh/uv/). The lockfile installs RoomKit 0.125.0.
-All four examples run without credentials or device access.
+Run commands from `roomkit-examples/python/` with Python 3.12+ and
+[uv](https://docs.astral.sh/uv/). The lockfile selects RoomKit 0.125.0.
+Start with one of these local examples. They require no credentials or devices.
 
-| Topic | Source | Command |
-| --- | --- | --- |
-| Rooms | [Room timers](rooms/room_lifecycle.py) | `uv run --locked python -m rooms.room_lifecycle` |
-| Rooms | [Message moderation](rooms/hook_moderation.py) | `uv run --locked python -m rooms.hook_moderation` |
-| Agents | [Correct a running turn](agents/agent_steered_turn.py) | `uv run --locked python -m agents.agent_steered_turn` |
-| Desktop | [Check a simulated click](desktop/desktop_observations.py) | `uv run --locked python -m desktop.desktop_observations` |
+```sh
+uv run --locked python -m rooms.room_lifecycle
+uv run --locked python -m rooms.hook_moderation
+uv run --locked python -m agents.agent_steered_turn
+uv run --locked python -m desktop.desktop_observations
+```
 
-The desktop example compares four ways to schedule reads and handle stale
-results. Look for the audit event, the model's view and the final heading.
+## Find an example
 
-Running a module with `-m` makes [shared](shared/) importable from every
-category. The room, channels, hooks and tools stay visible in the example.
+Open the source for environment variables, required services, assets and
+command-line options. Some examples use paid services, local devices or a
+real desktop. Run only the commands for the features you want to try.
 
-[Compare the results with Rust](../README.md)
+| Topic | Programs | What you can try |
+| --- | ---: | --- |
+| [Rooms and hooks](rooms/README.md) | 20 | Create rooms, moderate messages and manage membership. |
+| [Messaging](messaging/README.md) | 30 | Connect SMS, chat applications and other messaging channels. |
+| [Agents](agents/README.md) | 24 | Build agents, steer turns and manage memory. |
+| [Orchestration](orchestration/README.md) | 32 | Coordinate specialists, handoffs and external agents. |
+| [Models](models/README.md) | 25 | Choose a provider and configure model requests. |
+| [Tools and skills](tools/README.md) | 29 | Run tools, serve MCP requests and expose skills. |
+| [Voice](voice/README.md) | 63 | Transcribe, synthesize and process audio. |
+| [Realtime voice](realtime/README.md) | 31 | Connect a live speech model to a voice channel. |
+| [Telephony](telephony/README.md) | 22 | Handle SIP calls and RTP media. |
+| [Conferencing](conferencing/README.md) | 15 | Manage meetings, participants and conference media. |
+| [Media](media/README.md) | 14 | Work with video, images and recordings. |
+| [Desktop](desktop/README.md) | 4 | Observe an interface or connect a screen assistant. |
+| [Infrastructure](infrastructure/README.md) | 22 | Configure storage, telemetry and turn execution. |
+
+## Install only what you need
+
+The base environment includes the SDK and its core dependencies. The topic
+tables add the relevant extras for each example. Follow the source file for
+any additional setup. For example, run a scripted customer and a local MCP
+server with the following command.
+
+```sh
+uv run --locked --extra mcp python -m tools.mcp.mcp_question_handler
+```
+
+Use separate runs for incompatible speech libraries. Some local voice
+providers require Python 3.12. Use `uv run --python 3.12` for those examples.
+
+Running a module with `-m` makes [shared](shared/) importable from each
+topic. The room, channels, hooks and tools stay in the example.
+The four ASGI applications use Uvicorn. Their topic pages show the exact commands.
+
+Run `uv run --locked --group test python -m pytest -q` for the local tests.
+[Compare the SDKs](../README.md) or [find an old path](../MIGRATION.md).

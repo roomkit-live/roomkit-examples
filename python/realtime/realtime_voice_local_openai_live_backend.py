@@ -24,7 +24,7 @@ Requirements:
 
 Run with:
     OPENAI_API_KEY=... ANTHROPIC_API_KEY=... \\
-        uv run python examples/realtime_voice_local_openai_live_backend.py
+        uv run --locked --extra realtime-openai --extra anthropic --extra local-audio --extra webrtc-aec python -m realtime.realtime_voice_local_openai_live_backend
 
 Environment variables:
     OPENAI_API_KEY      (required) OpenAI API key for GPT-Live
@@ -50,21 +50,6 @@ from __future__ import annotations
 import asyncio
 import json
 import os
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from shared import (
-    build_aec,
-    build_denoiser,
-    build_pipeline,
-    env_bool,
-    require_env,
-    run_until_stopped,
-    setup_console,
-    setup_logging,
-)
 
 from roomkit import (
     Agent,
@@ -77,6 +62,17 @@ from roomkit import (
 from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
 from roomkit.providers.openai import IntegratorReasoning, OpenAILiveProvider
 from roomkit.voice.backends import LocalAudioBackend
+
+from shared import (
+    build_aec,
+    build_denoiser,
+    build_pipeline,
+    env_bool,
+    require_env,
+    run_until_stopped,
+    setup_console,
+    setup_logging,
+)
 
 logger = setup_logging("realtime_voice_local_openai_live_backend")
 

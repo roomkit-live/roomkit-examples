@@ -91,9 +91,7 @@ def setup_screen_vision(
         state.record_description(description)
 
         short = (
-            description[:_MAX_LOG_DESC] + "..."
-            if len(description) > _MAX_LOG_DESC
-            else description
+            description[:_MAX_LOG_DESC] + "..." if len(description) > _MAX_LOG_DESC else description
         )
         elapsed_ms = data.get("elapsed_ms", 0)
         logger.info("[Vision %d] (%dms) %s", state.frame_count, elapsed_ms, short)
@@ -113,8 +111,7 @@ def setup_screen_vision(
         # properly against a real previous value.
         if not state.user_has_spoken:
             logger.info(
-                "[Vision %d] Suppressed — user hasn't spoken yet "
-                "(would risk barge-in on greeting)",
+                "[Vision %d] Suppressed — user hasn't spoken yet (would risk barge-in on greeting)",
                 state.frame_count,
             )
             return

@@ -7,7 +7,7 @@ RoomKit's ephemeral event system. Shows:
 - Tracking reactions per message
 
 Run with:
-    uv run python examples/reactions.py
+    uv run --locked python -m messaging.reactions
 """
 
 from __future__ import annotations

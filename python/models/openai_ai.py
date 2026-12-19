@@ -1,19 +1,13 @@
 """OpenAI AI example — AI-powered assistant using OpenAI GPT.
 
 Run with:
-    OPENAI_API_KEY=sk-... uv run python examples/openai_ai.py
+    OPENAI_API_KEY=sk-... uv run --locked python -m models.openai_ai
 """
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
 import asyncio
-
-from shared import require_env
+import sys
 
 from roomkit import (
     AIChannel,
@@ -25,6 +19,8 @@ from roomkit import (
     WebSocketChannel,
 )
 from roomkit.providers.openai import OpenAIAIProvider, OpenAIConfig
+
+from shared import require_env
 
 
 async def main() -> None:

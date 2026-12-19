@@ -1,7 +1,7 @@
 """Target an agent with an external event, then safely replay its publication.
 
 Run without network access or API keys:
-    uv run python examples/external_event_delivery.py
+    uv run --locked python -m infrastructure.external_event_delivery
 """
 
 from __future__ import annotations

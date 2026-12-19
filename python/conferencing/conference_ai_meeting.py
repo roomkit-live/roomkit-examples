@@ -31,7 +31,7 @@ it holds the bot silent while a "handoff" is pending — the answer is generated
 broadcast, stored — and simply never spoken.
 
 Run with:
-    uv run python examples/conference_ai_meeting.py
+    uv run --locked python -m conferencing.conference_ai_meeting
 """
 
 from __future__ import annotations
@@ -107,7 +107,7 @@ async def main() -> None:
         tts=MockTTSProvider(),
     )
     # A real deployment swaps MockAIProvider for AnthropicAIProvider (or any
-    # other) and changes nothing else — see examples/conference_livekit.py for
+    # other) and changes nothing else — see conferencing/conference_livekit.py for
     # that wiring against a real SFU.
     provider = MockAIProvider(
         responses=[

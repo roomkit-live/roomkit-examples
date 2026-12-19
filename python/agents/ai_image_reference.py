@@ -17,23 +17,16 @@ This example sends a colour swatch with a question, then asks a follow-up
 that needs the image again, and shows what the model received.
 
 Run with:
-    uv run python examples/ai_image_reference.py              # offline, mock
-    ANTHROPIC_API_KEY=... uv run python examples/ai_image_reference.py anthropic
+    uv run --locked python -m agents.ai_image_reference              # offline, mock
+    ANTHROPIC_API_KEY=... uv run --locked python -m agents.ai_image_reference anthropic
 """
 
 from __future__ import annotations
-
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import argparse
 import asyncio
 import struct
 import zlib
-
-from shared import require_env, setup_logging
 
 from roomkit import (
     AIChannel,
@@ -46,6 +39,8 @@ from roomkit import (
 from roomkit.models import CompositeContent, MediaContent
 from roomkit.providers.ai import AIImagePart, AIProvider, MockAIProvider
 from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
+
+from shared import require_env, setup_logging
 
 logger = setup_logging("ai_image_reference")
 
@@ -62,10 +57,7 @@ def red_square_png(size: int = 32) -> bytes:
 
     header = struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0)
     return (
-        b"\x89PNG\r\n\x1a\n"
-        + chunk(b"IHDR", header)
-        + chunk(b"IDAT", pixels)
-        + chunk(b"IEND", b"")
+        b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", pixels) + chunk(b"IEND", b"")
     )
 
 

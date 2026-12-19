@@ -32,28 +32,22 @@ Prerequisites:
     ollama pull qwen3.5       # or qwen3-vl:8b, llava, etc.
 
 Run with:
-    uv run python examples/screen_describe.py                  # mock mode
-    uv run python examples/screen_describe.py --gemini         # gemini-3.8-flash
-    uv run python examples/screen_describe.py --ollama         # ollama
-    uv run python examples/screen_describe.py --monitor 2      # secondary monitor
-    uv run python examples/screen_describe.py --scale 0.5      # half resolution
-    uv run python examples/screen_describe.py --ask-every 0    # never ask the AI
+    uv run --locked --extra screen-capture python -m desktop.screen_describe                  # mock mode
+    uv run --locked --extra screen-capture python -m desktop.screen_describe --gemini         # gemini-3.8-flash
+    uv run --locked --extra screen-capture python -m desktop.screen_describe --ollama         # ollama
+    uv run --locked --extra screen-capture python -m desktop.screen_describe --monitor 2      # secondary monitor
+    uv run --locked --extra screen-capture python -m desktop.screen_describe --scale 0.5      # half resolution
+    uv run --locked --extra screen-capture python -m desktop.screen_describe --ask-every 0    # never ask the AI
 
 Press Ctrl+C to stop.
 """
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 import argparse
 import asyncio
 import contextlib
 import logging
-
-from shared import require_env, run_until_stopped, setup_logging
 
 from roomkit import (
     AIChannel,
@@ -79,6 +73,8 @@ from roomkit.video.vision import (
     OpenAIVisionProvider,
     VisionProvider,
 )
+
+from shared import require_env, run_until_stopped, setup_logging
 
 setup_logging("screen_describe", level=logging.WARNING)
 

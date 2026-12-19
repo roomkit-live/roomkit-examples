@@ -18,9 +18,9 @@ Environment:
     MISTRAL_MODEL     — model id (default: mistral-medium-3-5)
 
 Run with:
-    MISTRAL_API_KEY=... uv run python examples/mistral_ai.py
-    MISTRAL_API_KEY=... uv run python examples/mistral_ai.py --model mistral-small-latest
-    MISTRAL_API_KEY=... uv run python examples/mistral_ai.py --no-think
+    MISTRAL_API_KEY=... uv run --locked --extra mistral python -m models.mistral_ai
+    MISTRAL_API_KEY=... uv run --locked --extra mistral python -m models.mistral_ai --model mistral-small-latest
+    MISTRAL_API_KEY=... uv run --locked --extra mistral python -m models.mistral_ai --no-think
 
 Type a message at the prompt. Type ``quit`` (or Ctrl+D) to exit.
 """
@@ -30,15 +30,11 @@ from __future__ import annotations
 import argparse
 import asyncio
 import os
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from shared import require_env, setup_logging
 
 from roomkit import AIChannel, ChannelCategory, CLIChannel, RoomKit
 from roomkit.providers.mistral import MistralAIProvider, MistralConfig
+
+from shared import require_env, setup_logging
 
 
 async def main(args: argparse.Namespace) -> None:

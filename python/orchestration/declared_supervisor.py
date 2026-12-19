@@ -18,17 +18,12 @@ distributed backend it runs in another process, and the kit's code does not
 change. The models are scripted mocks, so the example runs without keys.
 
 Run with:
-    uv run python examples/declared_supervisor.py
+    uv run --locked python -m orchestration.declared_supervisor
 """
 
 from __future__ import annotations
 
 import asyncio
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import setup_logging
 
 from roomkit import (
     Agent,
@@ -44,6 +39,8 @@ from roomkit import (
 from roomkit.providers.ai import AIResponse, AIToolCall, MockAIProvider
 from roomkit.providers.sms import MockSMSProvider
 from roomkit.turns import InMemoryTurnBackend, TurnExecutor
+
+from shared import setup_logging
 
 logger = setup_logging("example.declared_supervisor")
 

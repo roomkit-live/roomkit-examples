@@ -26,7 +26,7 @@ Models:
     used as-is and nothing is downloaded.
 
 Run with:
-    uv run python examples/face_touch_guard.py
+    uv run --locked --extra local-video --extra mediapipe python -m media.video.face_touch_guard
 """
 
 from __future__ import annotations
@@ -34,8 +34,6 @@ from __future__ import annotations
 import asyncio
 import importlib.util
 import sys
-
-from shared import run_until_stopped, setup_logging
 
 from roomkit import (
     FaceTouchConfig,
@@ -50,6 +48,8 @@ from roomkit import (
 )
 from roomkit.video.backends import LocalVideoBackend
 from roomkit.video.pipeline import VideoPipelineConfig
+
+from shared import run_until_stopped, setup_logging
 
 logger = setup_logging("face_touch_guard")
 

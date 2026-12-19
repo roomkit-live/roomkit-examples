@@ -40,7 +40,7 @@ apart from the project's .venv):
     UV_PROJECT_ENVIRONMENT=.venv-vui uv run --python 3.12 \\
         --extra local-audio --extra webrtc-aec --extra llamacpp \\
         --extra sherpa-onnx --extra smart-turn --extra vui \\
-        python examples/voice_local_vui.py
+        uv run --locked python -m voice.assistants.voice_local_vui
 
 Environment variables:
     --- LLM ---
@@ -88,18 +88,6 @@ from __future__ import annotations
 
 import asyncio
 import os
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import (
-    build_debug_taps,
-    build_interruption,
-    enable_voice_debug,
-    require_local_models,
-    run_until_stopped,
-    setup_logging,
-)
 
 from roomkit import (
     AIChannel,
@@ -133,6 +121,15 @@ from roomkit.voice.tts import (
     VuiTTSConfig,
     VuiTTSProvider,
     VuiVoice,
+)
+
+from shared import (
+    build_debug_taps,
+    build_interruption,
+    enable_voice_debug,
+    require_local_models,
+    run_until_stopped,
+    setup_logging,
 )
 
 logger = setup_logging("voice_local_vui")
@@ -287,9 +284,7 @@ async def main() -> None:
 
     # --- LLM: thinking off, a spoken reply cannot wait ----------------------------
     ai_provider = build_llm()
-    logger.info(
-        "LLM: %s (%s), Vui voice: %s", ai_provider.model_name, ai_provider.name, voice_name
-    )
+    logger.info("LLM: %s (%s), Vui voice: %s", ai_provider.model_name, ai_provider.name, voice_name)
 
     # --- Channels and room -------------------------------------------------------
     turn_detector = build_turn_detector()

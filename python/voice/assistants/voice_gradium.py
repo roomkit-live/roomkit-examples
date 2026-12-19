@@ -27,7 +27,7 @@ Requirements:
 Run with:
     ANTHROPIC_API_KEY=... \\
     GRADIUM_API_KEY=... \\
-    uv run python examples/voice_gradium.py
+    uv run --locked --extra local-audio --extra anthropic --extra gradium --extra webrtc-aec python -m voice.assistants.voice_gradium
 
 Environment variables:
     ANTHROPIC_API_KEY   (required) Anthropic API key
@@ -76,19 +76,7 @@ import asyncio
 import logging
 import os
 import sys
-from pathlib import Path
 from typing import cast
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import (
-    build_denoiser,
-    env_bool,
-    require_env,
-    run_until_stopped,
-    setup_console,
-    setup_logging,
-    voice_language,
-)
 
 from roomkit import (
     AIChannel,
@@ -111,6 +99,16 @@ from roomkit.voice.pipeline import (
 )
 from roomkit.voice.stt import GradiumSTTConfig, GradiumSTTProvider
 from roomkit.voice.tts import GradiumTTSConfig, GradiumTTSProvider
+
+from shared import (
+    build_denoiser,
+    env_bool,
+    require_env,
+    run_until_stopped,
+    setup_console,
+    setup_logging,
+    voice_language,
+)
 
 logger = setup_logging("voice_gradium")
 logging.getLogger("roomkit.voice.stt.gradium").setLevel(logging.DEBUG)

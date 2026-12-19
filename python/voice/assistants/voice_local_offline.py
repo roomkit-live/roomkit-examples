@@ -20,7 +20,7 @@ loop needs no network. For a model you already hold, set LLM_MODEL to the path
 of its .gguf file.
 
 Run with:
-    uv run python examples/voice_local_offline.py
+    uv run --locked --extra sherpa-onnx --extra smart-turn --extra llamacpp --extra rnnoise --extra local-audio python -m voice.assistants.voice_local_offline
 
 Environment variables:
     LLM_MODEL     GGUF model: a Hugging Face "repo:quant" or a local .gguf path
@@ -39,11 +39,6 @@ from __future__ import annotations
 
 import asyncio
 import os
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import require_local_models, run_until_stopped, setup_logging
 
 from roomkit import Agent, ChannelCategory, HookResult, HookTrigger, RoomKit, VoiceChannel
 from roomkit.providers.llamacpp import LlamaCppAIProvider, LlamaCppConfig
@@ -57,6 +52,8 @@ from roomkit.voice.pipeline import (
 from roomkit.voice.pipeline.turn import SmartTurnConfig, SmartTurnDetector
 from roomkit.voice.stt import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
 from roomkit.voice.tts import SherpaOnnxTTSConfig, SherpaOnnxTTSProvider
+
+from shared import require_local_models, run_until_stopped, setup_logging
 
 logger = setup_logging("voice_local_offline")
 

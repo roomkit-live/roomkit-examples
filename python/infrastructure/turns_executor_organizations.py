@@ -14,11 +14,10 @@ in a room of globex, which no executor serves: that turn fails with
 organization declares ``organizations={"*"}``.
 
 Everything runs in this process (``InMemoryTurnBackend``); across processes,
-``RedisTurnBackend`` carries the same declarations (examples/
-turns_executor_pool.py).
+``RedisTurnBackend`` carries the same declarations (infrastructure/turns_executor_pool.py).
 
 Run with:
-    uv run python examples/turns_executor_organizations.py
+    uv run --locked python -m infrastructure.turns_executor_organizations
 """
 
 from __future__ import annotations

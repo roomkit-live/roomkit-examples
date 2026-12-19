@@ -12,7 +12,7 @@ leaves. Shows:
   serving skills another agent holds
 
 Run with:
-    uv run python examples/agent_skills_in_memory.py
+    uv run --locked python -m tools.skills.agent_skills_in_memory
 """
 
 from __future__ import annotations
@@ -21,8 +21,6 @@ import asyncio
 import tempfile
 from pathlib import Path
 from typing import Any
-
-from shared import setup_logging
 
 from roomkit import (
     Agent,
@@ -44,6 +42,8 @@ from roomkit.memory import (
 )
 from roomkit.providers.ai import MockAIProvider
 from roomkit.skills import ScriptExecutor, ScriptResult, Skill, SkillMetadata, SkillRegistry
+
+from shared import setup_logging
 
 logger = setup_logging("agent_skills_in_memory")
 

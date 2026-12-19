@@ -31,11 +31,11 @@ Try asking:
 
 Run with:
     ANTHROPIC_API_KEY=sk-... SMOLBSD_DIR=/path/to/smolBSD \\
-        uv run --with "roomkit-sandbox>=0.5.0" python examples/sandbox_smolbsd.py
+        uv run --with "roomkit-sandbox>=0.5.0" python -m tools.execution.sandbox_smolbsd
 
 Delete the VM and its workspace:
     SMOLBSD_DIR=/path/to/smolBSD \\
-        uv run --with "roomkit-sandbox>=0.5.0" python examples/sandbox_smolbsd.py --cleanup
+        uv run --with "roomkit-sandbox>=0.5.0" python -m tools.execution.sandbox_smolbsd --cleanup
 """
 
 from __future__ import annotations
@@ -44,14 +44,11 @@ import asyncio
 import re
 import sys
 from importlib.metadata import PackageNotFoundError, version
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from shared import log_tool_call, require_env
 
 from roomkit import AIChannel, ChannelCategory, CLIChannel, HookTrigger, RoomKit
 from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
+
+from shared import log_tool_call, require_env
 
 SESSION_ID = "example-smolbsd-sandbox"
 
@@ -71,7 +68,7 @@ def require_sandbox() -> None:
         found = f"found {installed}" if installed else "not installed"
         sys.exit(
             f"Error: this example needs roomkit-sandbox 0.5.0 or later ({found}): "
-            'uv run --with "roomkit-sandbox>=0.5.0" python examples/sandbox_smolbsd.py'
+            'uv run --with "roomkit-sandbox>=0.5.0" python -m tools.execution.sandbox_smolbsd'
         )
 
 

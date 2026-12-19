@@ -12,7 +12,7 @@ Requirements:
 
 Run with:
     ANTHROPIC_API_KEY=sk-... OPENAI_API_KEY=sk-... \
-        uv run python examples/webcam_assistant.py
+        uv run --locked --extra anthropic --extra local-video --extra openai python -m media.video.webcam_assistant
 
 Environment variables:
     ANTHROPIC_API_KEY    (required) Anthropic API key for Claude chat
@@ -22,14 +22,8 @@ Environment variables:
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 import asyncio
 import os
-
-from shared import require_env
 
 from roomkit import (
     AIChannel,
@@ -47,6 +41,8 @@ from roomkit.video.vision import (
     OpenAIVisionConfig,
     OpenAIVisionProvider,
 )
+
+from shared import require_env
 
 SYSTEM_PROMPT = """\
 You are a helpful assistant with access to the user's webcam.

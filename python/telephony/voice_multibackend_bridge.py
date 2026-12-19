@@ -23,7 +23,7 @@ Architecture::
                                         (/ws/analysis)        │
                                         summary when the room empties
 
-Web UI: open http://localhost:8000 (serves examples/voice_agent_ui.html), set:
+Web UI: open http://localhost:8000 (serves shared/voice_agent_ui.html), set:
   - Server URL: http://localhost:8000
   - WS endpoint: /voice
   - Transport: WebSocket or WebRTC
@@ -35,7 +35,7 @@ Requirements:
 
 Run with:
     DEEPGRAM_API_KEY=... ANTHROPIC_API_KEY=... \
-        uv run python examples/voice_multibackend_bridge.py
+        uv run --locked --extra sip --extra fastrtc --extra deepgram --extra anthropic python -m telephony.voice_multibackend_bridge
 
 Environment variables:
     DEEPGRAM_API_KEY   -- Deepgram API key (required)
@@ -54,12 +54,10 @@ from __future__ import annotations
 import asyncio
 import json
 import os
-import sys
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 from shared import require_env, run_until_stopped, setup_console, setup_logging
 
 logger = setup_logging("voice_multibackend_bridge")
@@ -68,7 +66,6 @@ import uvicorn
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
-
 from roomkit import (
     AIChannel,
     ChannelCategory,
@@ -376,7 +373,7 @@ def create_app() -> FastAPI:
 
     @app.get("/")
     async def serve_ui() -> FileResponse:
-        ui_path = Path(__file__).resolve().parent / "voice_agent_ui.html"
+        ui_path = Path(__file__).resolve().parents[1] / "shared" / "voice_agent_ui.html"
         return FileResponse(ui_path, media_type="text/html")
 
     return app

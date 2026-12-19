@@ -16,7 +16,7 @@ Requirements:
 
 Run with:
     XAI_API_KEY=xai-... ANTHROPIC_API_KEY=sk-... \\
-        uv run python examples/orchestration_supervisor_voice_parallel.py
+        uv run --locked --extra local-audio --extra webrtc-aec --extra websocket --extra anthropic python -m orchestration.orchestration_supervisor_voice_parallel
 
 Environment variables:
     XAI_API_KEY         (required) xAI API key
@@ -31,11 +31,6 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import require_env, run_until_stopped, setup_console, setup_logging
 
 from roomkit import (
     Agent,
@@ -55,6 +50,8 @@ from roomkit.providers.xai import XAIRealtimeConfig, XAIRealtimeProvider
 from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import AudioPipelineConfig
 from roomkit.voice.pipeline.aec import WebRTCAECProvider
+
+from shared import require_env, run_until_stopped, setup_console, setup_logging
 
 logger = setup_logging("voice_parallel")
 logging.getLogger("roomkit").setLevel(logging.WARNING)

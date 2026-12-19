@@ -13,7 +13,7 @@ Shows:
 - create_detached() / release() for a runtime that owns its tool loop
 
 Run with:
-    uv run python examples/ai_human_input.py
+    uv run --locked python -m tools.agent_tools.ai_human_input
 """
 
 from __future__ import annotations

@@ -10,17 +10,12 @@ attached, its state), and the timeline stays (RFC §19.7).
 The models are scripted mocks, so the example runs without keys.
 
 Run with:
-    uv run python examples/strategy_on_the_fly.py
+    uv run --locked python -m orchestration.strategy_on_the_fly
 """
 
 from __future__ import annotations
 
 import asyncio
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import setup_logging
 
 from roomkit import (
     Agent,
@@ -34,6 +29,8 @@ from roomkit import (
     WebSocketChannel,
 )
 from roomkit.providers.ai import AIResponse, AIToolCall, MockAIProvider
+
+from shared import setup_logging
 
 logger = setup_logging("example.strategy_on_the_fly")
 

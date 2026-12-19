@@ -35,30 +35,25 @@ Environment variables:
                   (default: ~/.cache/roomkit/models)
 
 Run with:
-    uv run --extra sherpa-onnx --extra local-audio python examples/kokoro_tts_room.py
+    uv run --extra sherpa-onnx --extra local-audio python -m voice.tts.kokoro_tts_room
 
     In French:
     KOKORO_LANG=fr KOKORO_VOICE=ff_siwis uv run --extra sherpa-onnx --extra local-audio \\
-        python examples/kokoro_tts_room.py
+        uv run --locked --extra sherpa-onnx --extra local-audio python -m voice.tts.kokoro_tts_room
 
 Type a line and press Enter. Ctrl+D (or Ctrl+C) to quit.
 """
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
 import asyncio
 import os
-
-from shared import require_local_models, setup_logging
 
 from roomkit import CLIChannel, HookResult, HookTrigger, RoomKit, VoiceChannel
 from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.tts import SherpaOnnxTTSConfig, SherpaOnnxTTSProvider
+
+from shared import require_local_models, setup_logging
 
 logger = setup_logging("kokoro_tts_room")
 

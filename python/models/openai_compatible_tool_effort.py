@@ -20,7 +20,7 @@ that cannot read its own reasoning back fails on the second round.
 Run with:
     OPENAI_COMPAT_BASE_URL=https://api.inceptionlabs.ai/v1 \\
     OPENAI_COMPAT_API_KEY=... OPENAI_COMPAT_MODEL=mercury-2.5 \\
-        uv run python examples/openai_compatible_tool_effort.py
+        uv run --locked python -m models.openai_compatible_tool_effort
 
 ``OPENAI_COMPAT_EFFORT`` picks the effort (default ``low``), ``RUNS`` the runs
 per half (default 3).
@@ -31,14 +31,8 @@ from __future__ import annotations
 import asyncio
 import json
 import os
-import sys
 import time
-from pathlib import Path
 from typing import Any
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from shared import require_env, setup_logging  # noqa: E402
 
 from roomkit.providers.ai import (  # noqa: E402
     AIContext,
@@ -50,6 +44,8 @@ from roomkit.providers.ai import (  # noqa: E402
     thinking_parts_of,
 )
 from roomkit.providers.openai import OpenAIAIProvider, OpenAIConfig  # noqa: E402
+
+from shared import require_env, setup_logging  # noqa: E402
 
 setup_logging("openai_compatible_tool_effort")
 

@@ -1,7 +1,7 @@
 """RoomKit - hear a voice agent keep talking while a tool runs.
 
     GEMINI_API_KEY=... uv run --extra realtime-gemini --extra local-audio \
-        python examples/realtime_background_tools_mic.py
+        uv run --locked --extra realtime-gemini --extra local-audio python -m realtime.realtime_background_tools_mic
 
 Ask out loud: "how many blue widgets do we have in stock?"
 
@@ -18,7 +18,7 @@ running, so the thing you are listening for is also written down:
     [tool running] > Still looking, it is a large warehouse.
                    > We have 42 units in Lyon.
 
-``examples/realtime_background_tools.py`` proves the same behaviour without a
+``realtime/realtime_background_tools.py`` proves the same behaviour without a
 microphone, for CI and for a machine with no audio device.
 
 Requires:
@@ -40,22 +40,17 @@ Press Ctrl+C to stop.
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
 import asyncio
 import os
 import time
 from typing import Any
 
-from shared import build_aec, build_pipeline, require_env, run_until_stopped, setup_logging
-
 from roomkit import RealtimeVoiceChannel, RoomKit
 from roomkit.providers.gemini import GeminiLiveProvider
 from roomkit.voice import VoiceSession
 from roomkit.voice.backends import LocalAudioBackend
+
+from shared import build_aec, build_pipeline, require_env, run_until_stopped, setup_logging
 
 logger = setup_logging("roomkit.examples.realtime_background_tools_mic")
 

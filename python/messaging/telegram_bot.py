@@ -43,7 +43,7 @@ Setup:
     to your webhook URL as a JSON POST.
 
 Run this demo with:
-    TELEGRAM_BOT_TOKEN=... uv run python examples/telegram_bot.py
+    TELEGRAM_BOT_TOKEN=... uv run --locked --extra telegram python -m messaging.telegram_bot
 
     The simulated file_id is made up, so the demo only prints what the parser
     extracted. To exercise the real download path, send a voice note to your
@@ -58,15 +58,8 @@ Requires:
 
 from __future__ import annotations
 
-import os
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
 import asyncio
-
-from shared import require_env
+import os
 
 from roomkit import RoomKit, WebSocketChannel
 from roomkit.channels import TelegramChannel
@@ -78,6 +71,8 @@ from roomkit.providers.telegram import (
     parse_telegram_update,
     parse_telegram_webhook,
 )
+
+from shared import require_env
 
 
 async def main() -> None:

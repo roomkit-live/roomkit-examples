@@ -49,25 +49,20 @@ Environment variables:
     GEMINI_API_KEY — Google Gemini API key
 
 Run with:
-    uv run python examples/gemini_tts_room.py
+    uv run --locked --extra gemini --extra local-audio python -m voice.tts.gemini_tts_room
 
 Type a line and press Enter. Ctrl+D (or Ctrl+C) to quit.
 """
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
 import asyncio
-
-from shared import require_env
 
 from roomkit import CLIChannel, HookResult, HookTrigger, RoomKit, VoiceChannel
 from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.tts import GeminiTTSConfig, GeminiTTSProvider
+
+from shared import require_env
 
 ROOM_ID = "gemini-tts-room"
 

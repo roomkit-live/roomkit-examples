@@ -31,8 +31,8 @@ message in its part and says "(silent)" otherwise, as a real model told it
 may stay silent does.
 
 Run with:
-    uv run python examples/discussion_dispatch.py
-    CLASSIFIER=jev TYPESAFE_API_KEY=... uv run python examples/discussion_dispatch.py
+    uv run --locked --extra typesafe python -m orchestration.discussion_dispatch
+    CLASSIFIER=jev TYPESAFE_API_KEY=... uv run --locked --extra typesafe python -m orchestration.discussion_dispatch
 """
 
 from __future__ import annotations
@@ -40,11 +40,6 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import require_env, setup_logging
 
 from roomkit import (
     Agent,
@@ -71,6 +66,8 @@ from roomkit import (
 )
 from roomkit.providers.ai import AIResponse, MockAIProvider
 from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
+
+from shared import require_env, setup_logging
 
 logger = setup_logging("example.discussion_dispatch")
 # The room's own records of each silent turn, and each classifier request,

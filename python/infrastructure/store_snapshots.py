@@ -7,7 +7,7 @@ and writes alike on both. The example pauses a room and tags it on each store,
 then checks that what the caller kept of the object it wrote never reaches
 the store.
 
-Run with: uv run python examples/store_snapshots.py
+Run with: uv run --locked python -m infrastructure.store_snapshots
 No credentials or external services required.
 """
 
@@ -17,9 +17,9 @@ import asyncio
 import tempfile
 from pathlib import Path
 
-from shared import setup_logging
-
 from roomkit import ConversationStore, InMemoryStore, RoomKit, RoomStatus, SQLiteStore
+
+from shared import setup_logging
 
 logger = setup_logging("store_snapshots")
 

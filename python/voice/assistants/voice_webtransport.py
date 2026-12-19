@@ -42,7 +42,7 @@ Prerequisites:
 
 Run::
 
-    uv run python examples/voice_webtransport.py
+    uv run --locked --extra webtransport python -m voice.assistants.voice_webtransport
 
 Then open a browser (Chrome/Edge) and connect via::
 
@@ -71,9 +71,7 @@ from __future__ import annotations
 import asyncio
 import os
 import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 from shared import run_until_stopped, setup_console, setup_logging
 
 logger = setup_logging("voice_webtransport")

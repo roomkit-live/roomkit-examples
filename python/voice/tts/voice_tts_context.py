@@ -9,7 +9,7 @@ Here a toy provider logs the context it receives. A real one would condition
 its prosody on it (previous text, previous request ids, or the audio itself
 at ``TTSContextLevel.AUDIO`` with ``TTSContextConfig(include_audio=True)``).
 
-Run: uv run python examples/voice_tts_context.py
+Run: uv run --locked python -m voice.tts.voice_tts_context
 No credentials, network service or audio device required.
 """
 
@@ -19,13 +19,13 @@ import asyncio
 from collections.abc import AsyncIterator
 from typing import Any
 
-from shared import setup_logging
-
 from roomkit import RoomKit, TTSContext, TTSContextConfig, TTSContextLevel, VoiceChannel
 from roomkit.voice import AudioChunk, AudioFrame
 from roomkit.voice.backends import MockVoiceBackend
 from roomkit.voice.stt import MockSTTProvider
 from roomkit.voice.tts import TTSProvider
+
+from shared import setup_logging
 
 logger = setup_logging("voice_tts_context")
 

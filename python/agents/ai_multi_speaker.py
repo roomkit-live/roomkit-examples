@@ -13,7 +13,7 @@ Nothing to configure. The speaker is read from ``metadata["sender_name"]``
 host on ``InboundMessage``), falling back to the room's participant record.
 
 Run with (no API key needed — MockAIProvider records what it was asked):
-    uv run python examples/ai_multi_speaker.py
+    uv run --locked python -m agents.ai_multi_speaker
 """
 
 from __future__ import annotations

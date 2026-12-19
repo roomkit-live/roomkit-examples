@@ -7,7 +7,7 @@ CompositeContent. Shows:
 - How multi-part messages flow through the pipeline
 
 Run with:
-    uv run python examples/composite_messages.py
+    uv run --locked python -m messaging.composite_messages
 """
 
 from __future__ import annotations
@@ -117,8 +117,7 @@ async def main() -> None:
                     print(f"    Part {j} [media]: {part.mime_type} - {part.caption}")
                 elif isinstance(part, LocationContent):
                     print(
-                        f"    Part {j} [location]: {part.label}"
-                        f" ({part.latitude}, {part.longitude})"
+                        f"    Part {j} [location]: {part.label} ({part.latitude}, {part.longitude})"
                     )
 
 

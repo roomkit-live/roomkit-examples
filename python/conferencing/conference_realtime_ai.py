@@ -35,7 +35,7 @@ real deployment swaps two lines and changes nothing else::
     )
 
 Run with:
-    uv run python examples/conference_realtime_ai.py
+    uv run --locked python -m conferencing.conference_realtime_ai
 """
 
 from __future__ import annotations
@@ -71,9 +71,7 @@ SILENCE_FRAMES = 30  # 600 ms — past its 500 ms end-of-speech threshold
 
 def speech_frame() -> AudioFrame:
     samples = [8000, -8000] * (SAMPLES_PER_FRAME // 2)
-    return AudioFrame(
-        data=struct.pack(f"<{SAMPLES_PER_FRAME}h", *samples), sample_rate=SAMPLE_RATE
-    )
+    return AudioFrame(data=struct.pack(f"<{SAMPLES_PER_FRAME}h", *samples), sample_rate=SAMPLE_RATE)
 
 
 def silence_frame() -> AudioFrame:

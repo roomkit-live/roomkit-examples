@@ -31,11 +31,11 @@ Requirements:
     pip install aec-audio-processing       # WebRTC echo cancellation
 
 Run with (Gemini only):
-    GEMINI_API_KEY=... uv run python examples/screen_assistant_ai.py
+    GEMINI_API_KEY=... uv run --locked --extra screen-capture --extra local-audio --extra gemini --extra sherpa-onnx python -m desktop.screen_assistant
 
 Run with (OpenAI voice + Gemini vision):
     GEMINI_API_KEY=... OPENAI_API_KEY=... VISION_TOOL=gemini \
-        uv run python examples/screen_assistant_ai.py
+        uv run --locked --extra screen-capture --extra local-audio --extra gemini --extra sherpa-onnx python -m desktop.screen_assistant
 
 Environment variables:
     GEMINI_API_KEY       (required) Gemini API key
@@ -84,14 +84,34 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
-import sys
 import time
 from datetime import datetime
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+from roomkit import (
+    HookExecution,
+    HookResult,
+    HookTrigger,
+    RealtimeVoiceChannel,
+    RoomKit,
+    VideoChannel,
+)
+from roomkit.orchestration import JSONLSessionAuditor, ToolAuditEntry
+from roomkit.video.backends import ScreenCaptureBackend
+from roomkit.voice.backends import LocalAudioBackend
 
-from screen_assistant import (
+from shared import (
+    auto_select_provider,
+    build_aec,
+    build_denoiser,
+    build_pipeline,
+    require_env,
+    run_until_stopped,
+    setup_console,
+    setup_logging,
+)
+
+from . import (
     CLICK_RESULT_TOOL,
     LIST_SCREENS_TOOL,
     OBSERVE_TOOL,
@@ -111,28 +131,6 @@ from screen_assistant import (
     setup_playwright_mcp,
     setup_screen_vision,
 )
-from shared import (
-    auto_select_provider,
-    build_aec,
-    build_denoiser,
-    build_pipeline,
-    require_env,
-    run_until_stopped,
-    setup_console,
-    setup_logging,
-)
-
-from roomkit import (
-    HookExecution,
-    HookResult,
-    HookTrigger,
-    RealtimeVoiceChannel,
-    RoomKit,
-    VideoChannel,
-)
-from roomkit.orchestration import JSONLSessionAuditor, ToolAuditEntry
-from roomkit.video.backends import ScreenCaptureBackend
-from roomkit.voice.backends import LocalAudioBackend
 
 logger = setup_logging("screen_assistant_ai")
 
@@ -314,7 +312,7 @@ async def main() -> None:
     # default; this nudges the model to produce its opening turn from the
     # system prompt's ## Greeting section. (Equivalent to Agent.auto_greet
     # for the orchestrated-Agent pattern; we use a bare RealtimeVoiceChannel
-    # here for simplicity, same as examples/realtime_voice_local_*.py.)
+    # here for simplicity, same as realtime/realtime_voice_local_*.py.)
     await send_opening_greeting(voice_channel, ROOM_ID)
 
     # --- Banner + run -------------------------------------------------------

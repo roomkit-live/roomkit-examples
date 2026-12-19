@@ -12,7 +12,7 @@ and rejecting a request whose URL does not match.
 
 Run::
 
-    uv run python examples/webhook_signature_verification.py
+    uv run --locked python -m messaging.webhook_signature_verification
 """
 
 from __future__ import annotations

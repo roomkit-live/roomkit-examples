@@ -1,6 +1,6 @@
 """Two rooms share a channel; each turn's host tools use its own backend.
 
-Run: uv run python examples/turn_tool_handler.py
+Run: uv run --locked python -m tools.agent_tools.turn_tool_handler
 No credentials or external services are needed.
 """
 

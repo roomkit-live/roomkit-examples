@@ -12,14 +12,12 @@ the host's:
   room only, and says how many it reached; a turn in another room answers
 
 Run with:
-    uv run python examples/ai_shared_agent_rooms.py
+    uv run --locked python -m agents.ai_shared_agent_rooms
 """
 
 from __future__ import annotations
 
 import asyncio
-
-from shared import setup_logging
 
 from roomkit import (
     Agent,
@@ -32,6 +30,8 @@ from roomkit import (
 )
 from roomkit.models import Cancel
 from roomkit.providers.ai import AIContext, AIResponse, MockAIProvider
+
+from shared import setup_logging
 
 logger = setup_logging("ai_shared_agent_rooms")
 

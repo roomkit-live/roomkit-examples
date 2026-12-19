@@ -1,6 +1,6 @@
 """Prepare a realtime provider while waiting for a client connection.
 
-Run with: uv run python examples/realtime_deferred_connection.py
+Run with: uv run --locked python -m realtime.realtime_deferred_connection
 Uses mock peers; no credentials, external calls or audio hardware required.
 """
 

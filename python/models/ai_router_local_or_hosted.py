@@ -24,9 +24,9 @@ application, ``local`` would be, say, a llama.cpp or vLLM server through an
 OpenAI-compatible provider, and ``hosted`` a provider such as Kimi or GLM.
 
 Run with:
-    uv run python examples/ai_router_local_or_hosted.py
-    MAX_LOAD=0 uv run python examples/ai_router_local_or_hosted.py   # every turn hosted
-    CLASSIFIER=llamacpp uv run python examples/ai_router_local_or_hosted.py
+    uv run --locked python -m models.ai_router_local_or_hosted
+    MAX_LOAD=0 uv run --locked python -m models.ai_router_local_or_hosted   # every turn hosted
+    CLASSIFIER=llamacpp uv run --locked python -m models.ai_router_local_or_hosted
 """
 
 from __future__ import annotations
@@ -34,12 +34,7 @@ from __future__ import annotations
 import asyncio
 import os
 import re
-import sys
 from collections.abc import Mapping
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import setup_logging
 
 from roomkit import (
     AIChannel,
@@ -60,6 +55,8 @@ from roomkit.classifiers import Question, State, check_answers
 from roomkit.models import RetryPolicy
 from roomkit.providers.ai import AIContext, AIProvider, AIResponse, MockAIProvider, ProviderError
 from roomkit.providers.llamacpp import LlamaCppConfig
+
+from shared import setup_logging
 
 logger = setup_logging("example.ai_router_local_or_hosted")
 

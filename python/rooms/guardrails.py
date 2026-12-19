@@ -12,18 +12,13 @@ A chain depth limit (against AI-to-AI loops) and a per-channel rate limit are
 configured too, but this demo does not exercise either.
 
 Run with:
-    uv run python examples/guardrails.py
+    uv run --locked python -m rooms.guardrails
 """
 
 from __future__ import annotations
 
 import asyncio
 import re
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import setup_logging
 
 from roomkit import (
     HookExecution,
@@ -38,6 +33,8 @@ from roomkit import (
     WebSocketChannel,
 )
 from roomkit.models import RateLimit
+
+from shared import setup_logging
 
 logger = setup_logging("guardrails")
 
@@ -90,9 +87,7 @@ async def main() -> None:
             blocked_words = {"badword", "spam", "scam"}
             words = set(event.content.body.lower().split())
             if words & blocked_words:
-                return HookResult.block(
-                    reason=f"Blocked: prohibited words {words & blocked_words}"
-                )
+                return HookResult.block(reason=f"Blocked: prohibited words {words & blocked_words}")
         return HookResult.allow()
 
     # =========================================================

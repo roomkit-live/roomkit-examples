@@ -9,7 +9,7 @@ Requirements:
     pip install roomkit[gemini]
 
 Run with:
-    GEMINI_API_KEY=... uv run python examples/gemini_tts_voices.py
+    GEMINI_API_KEY=... uv run --locked --extra gemini python -m voice.tts.gemini_tts_voices
 
 Environment variables:
     GEMINI_API_KEY  (required) Gemini API key
@@ -20,15 +20,13 @@ from __future__ import annotations
 
 import asyncio
 import base64
-import sys
 import tempfile
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import require_env, setup_logging, voice_language
-
 from roomkit.voice import DialogueTurn, filter_voices
 from roomkit.voice.tts import GeminiTTSConfig, GeminiTTSProvider
+
+from shared import require_env, setup_logging, voice_language
 
 logger = setup_logging("roomkit.examples.gemini_tts_voices")
 

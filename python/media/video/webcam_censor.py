@@ -47,27 +47,22 @@ Environment variables:
     YOLO_WEIGHTS     (optional, --yolo) path of the YOLO weights file
 
 Run with:
-    uv run python examples/webcam_censor.py                           # mock vision
-    uv run python examples/webcam_censor.py --gemini                  # real vision
-    uv run python examples/webcam_censor.py --yolo                    # YOLO detection
-    uv run python examples/webcam_censor.py --effect cartoon          # cartoon effect
-    uv run python examples/webcam_censor.py --yolo --effect sepia     # YOLO + sepia
+    uv run --locked --extra local-video --extra video python -m media.video.webcam_censor                           # mock vision
+    uv run --locked --extra local-video --extra video python -m media.video.webcam_censor --gemini                  # real vision
+    uv run --locked --extra local-video --extra video python -m media.video.webcam_censor --yolo                    # YOLO detection
+    uv run --locked --extra local-video --extra video python -m media.video.webcam_censor --effect cartoon          # cartoon effect
+    uv run --locked --extra local-video --extra video python -m media.video.webcam_censor --yolo --effect sepia     # YOLO + sepia
 
 Press Ctrl+C to stop.
 """
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 import argparse
 import asyncio
 import os
 import tempfile
-
-from shared import require_env, run_until_stopped, setup_logging
+from pathlib import Path
 
 from roomkit import (
     FrameworkEvent,
@@ -98,6 +93,8 @@ from roomkit.video.vision import (
     MockVisionProvider,
     VisionProvider,
 )
+
+from shared import require_env, run_until_stopped, setup_logging
 
 setup_logging("webcam_censor")
 

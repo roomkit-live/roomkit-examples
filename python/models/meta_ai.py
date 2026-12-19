@@ -19,9 +19,9 @@ Environment:
     META_MODEL    — model id (default: muse-spark-1.3)
 
 Run with:
-    META_API_KEY=... uv run python examples/meta_ai.py
-    META_API_KEY=... uv run python examples/meta_ai.py --effort minimal
-    META_API_KEY=... uv run python examples/meta_ai.py --model muse-ember-1.0 --effort max
+    META_API_KEY=... uv run --locked --extra meta python -m models.meta_ai
+    META_API_KEY=... uv run --locked --extra meta python -m models.meta_ai --effort minimal
+    META_API_KEY=... uv run --locked --extra meta python -m models.meta_ai --model muse-ember-1.0 --effort max
 
 Type a message at the prompt. Type ``quit`` (or Ctrl+D) to exit.
 """
@@ -31,15 +31,11 @@ from __future__ import annotations
 import argparse
 import asyncio
 import os
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from shared import require_env, setup_logging
 
 from roomkit import AIChannel, ChannelCategory, CLIChannel, RoomKit
 from roomkit.providers.meta import MetaAIProvider, MetaConfig
+
+from shared import require_env, setup_logging
 
 
 async def main(args: argparse.Namespace) -> None:

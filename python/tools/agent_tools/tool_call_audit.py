@@ -10,20 +10,14 @@ its result — and a refused call never reaches it, so a denial prevents the sid
 effect rather than hiding it. The ledger below prints both counts.
 
 Run with:
-    uv run python examples/tool_call_audit.py
+    uv run --locked python -m tools.agent_tools.tool_call_audit
 """
 
 from __future__ import annotations
 
 import asyncio
-import sys
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Any
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from shared import setup_logging
 
 from roomkit import (
     AIChannel,
@@ -40,6 +34,8 @@ from roomkit import (
     WebSocketChannel,
 )
 from roomkit.providers.ai import AIResponse, AIToolCall, MockAIProvider
+
+from shared import setup_logging
 
 logger = setup_logging("examples.tool_call_audit")
 

@@ -28,18 +28,13 @@ with its own agent objects. Four scenes:
 The models are scripted mocks, so the example runs without keys.
 
 Run with:
-    uv run python examples/discussion_two_workers.py
+    uv run --locked python -m orchestration.discussion_two_workers
 """
 
 from __future__ import annotations
 
 import asyncio
-import sys
 import time
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import setup_logging
 
 from roomkit import (
     AIChannel,
@@ -53,6 +48,8 @@ from roomkit import (
     WebSocketChannel,
 )
 from roomkit.providers.ai import AIResponse, MockAIProvider
+
+from shared import setup_logging
 
 logger = setup_logging("example.discussion_two_workers")
 

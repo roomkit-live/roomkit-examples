@@ -19,7 +19,7 @@ Requirements:
 
 Run with:
     ELEVENLABS_API_KEY=... ELEVENLABS_AGENT_ID=... \
-        uv run python examples/realtime_elevenlabs_tools.py
+        uv run --locked --extra realtime-elevenlabs --extra local-audio python -m realtime.realtime_elevenlabs_tools
 
 Environment variables:
     ELEVENLABS_API_KEY   (required) ElevenLabs API key
@@ -36,16 +36,12 @@ from __future__ import annotations
 import asyncio
 import json
 import os
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from shared import require_env, run_until_stopped, setup_console, setup_logging
 
 from roomkit import RealtimeVoiceChannel, RoomKit
 from roomkit.providers.elevenlabs import ElevenLabsRealtimeConfig, ElevenLabsRealtimeProvider
 from roomkit.voice.backends import LocalAudioBackend
+
+from shared import require_env, run_until_stopped, setup_console, setup_logging
 
 logger = setup_logging("realtime_elevenlabs_tools")
 

@@ -20,7 +20,7 @@ Start the vLLM server first:
         --enforce-eager --max-model-len 3072
 
 Then run:
-    uv run python examples/vllm_huggingface.py
+    uv run --locked python -m models.vllm_huggingface
 
 Try:
     - "C'est quoi une chocolatine ?"
@@ -42,10 +42,6 @@ from __future__ import annotations
 
 import asyncio
 import os
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from roomkit import AIChannel, ChannelCategory, CLIChannel, RoomKit
 from roomkit.memory import SlidingWindowMemory

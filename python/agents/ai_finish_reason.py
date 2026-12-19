@@ -11,7 +11,7 @@ next round. Shows:
 - A vendor word left unmapped: AIResponse refuses it
 
 Run with:
-    uv run python examples/ai_finish_reason.py
+    uv run --locked python -m agents.ai_finish_reason
 """
 
 from __future__ import annotations
@@ -19,8 +19,6 @@ from __future__ import annotations
 import asyncio
 
 from pydantic import ValidationError
-from shared import setup_logging
-
 from roomkit import (
     AIChannel,
     ChannelCategory,
@@ -31,6 +29,8 @@ from roomkit import (
     WebSocketChannel,
 )
 from roomkit.providers.ai import AIContext, AIProvider, AIResponse, AITool, FinishReason
+
+from shared import setup_logging
 
 logger = setup_logging("ai_finish_reason")
 

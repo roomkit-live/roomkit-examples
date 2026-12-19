@@ -15,7 +15,7 @@ Requirements:
     (the weights are for noncommercial use)
 
 Run with:
-    GEMINI_API_KEY=... uv run python examples/wake_word.py
+    GEMINI_API_KEY=... uv run --locked --extra realtime-gemini --extra local-audio --extra sherpa-onnx python -m voice.audio.wake_word
 
 Environment variables:
     GEMINI_API_KEY      (required) Gemini API key
@@ -34,12 +34,6 @@ from __future__ import annotations
 
 import asyncio
 import os
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from shared import require_env, run_until_stopped, setup_logging
 
 from roomkit import RealtimeVoiceChannel, RoomKit
 from roomkit.providers.gemini import GeminiLiveProvider
@@ -51,6 +45,8 @@ from roomkit.voice import (
     WakeWordListener,
 )
 from roomkit.voice.backends import LocalAudioBackend
+
+from shared import require_env, run_until_stopped, setup_logging
 
 logger = setup_logging("wake_word")
 

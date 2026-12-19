@@ -32,7 +32,7 @@ Requires:
     pip install "roomkit[console]"
 
 Run with:
-    CONSOLE=1 uv run python examples/sms_and_agents.py
+    CONSOLE=1 uv run --locked --extra console python -m messaging.sms_and_agents
 
 At the prompt:
     what does this project do?     to the agent — Marie sees it too
@@ -46,12 +46,6 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from shared import console_enabled, setup_logging
 
 from roomkit import (
     AIChannel,
@@ -67,6 +61,8 @@ from roomkit import (
 )
 from roomkit.providers.ai import MockAIProvider
 from roomkit.providers.sms import MockSMSProvider
+
+from shared import console_enabled, setup_logging
 
 COLLEAGUE_NUMBER = "+15551234567"
 COLLEAGUE_NAME = "Marie"

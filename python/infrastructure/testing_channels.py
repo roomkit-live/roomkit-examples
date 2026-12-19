@@ -9,17 +9,17 @@ a room work, as roomkit-rs's roomkit::testing does. Shows:
   its reply, the event's text after it when quote is set
 
 Run with:
-    uv run python examples/testing_channels.py
+    uv run --locked python -m infrastructure.testing_channels
 """
 
 from __future__ import annotations
 
 import asyncio
 
-from shared import setup_logging
-
 from roomkit import ChannelCategory, ChannelType, InboundMessage, RoomKit, TextContent
 from roomkit.testing import EchoAgent, RecordingTransport
+
+from shared import setup_logging
 
 
 async def main() -> None:

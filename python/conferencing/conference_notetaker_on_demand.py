@@ -20,7 +20,7 @@ plug is its implementation; ``info`` answers the disclosure question with
 the configuration in force, not the constructor's.
 
 Run with:
-    uv run python examples/conference_notetaker_on_demand.py
+    uv run --locked python -m conferencing.conference_notetaker_on_demand
 """
 
 from __future__ import annotations
@@ -52,9 +52,7 @@ SILENCE_FRAMES = 30  # 600 ms — past its end-of-speech threshold
 
 def speech_frame() -> AudioFrame:
     samples = [8000, -8000] * (SAMPLES_PER_FRAME // 2)
-    return AudioFrame(
-        data=struct.pack(f"<{SAMPLES_PER_FRAME}h", *samples), sample_rate=SAMPLE_RATE
-    )
+    return AudioFrame(data=struct.pack(f"<{SAMPLES_PER_FRAME}h", *samples), sample_rate=SAMPLE_RATE)
 
 
 def silence_frame() -> AudioFrame:

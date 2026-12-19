@@ -16,23 +16,20 @@ logged as a warning.
 The TTS and the transport are mocks, so the example runs without keys.
 
 Run with:
-    uv run python examples/voice_strip_technical_text.py
+    uv run --locked python -m voice.tts.voice_strip_technical_text
 """
 
 from __future__ import annotations
 
 import asyncio
-import sys
 from collections.abc import AsyncIterator
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import setup_logging
 
 from roomkit import VoiceChannel
 from roomkit.voice import StripEmoji, StripTechnicalText, TTSFilterChain
 from roomkit.voice.backends import MockVoiceBackend
 from roomkit.voice.tts import MockTTSProvider, filtered_stream, split_sentences
+
+from shared import setup_logging
 
 logger = setup_logging("example.voice_strip_technical_text")
 

@@ -10,7 +10,7 @@ events rather than a single concatenated text blob. Shows:
 - get_conversation() vs get_timeline() for different use cases
 
 Run with:
-    uv run python examples/ai_activity_persistence.py
+    uv run --locked python -m agents.ai_activity_persistence
 """
 
 from __future__ import annotations

@@ -9,7 +9,7 @@ Compare with:
 - ``orchestration_supervisor_parallel_tasks.py`` — ``strategy="parallel"``
 
 Run with:
-    uv run python examples/orchestration_supervisor.py
+    uv run --locked python -m orchestration.orchestration_supervisor
 """
 
 from __future__ import annotations

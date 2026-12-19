@@ -12,7 +12,7 @@ meeting into one stream writes it with ``kit.add_member``, one member per
 person present, as this example does; ``remove_member`` takes them off.
 
 Run with (no API key needed — MockAIProvider records what it was asked):
-    uv run python examples/ai_people_taking_part.py
+    uv run --locked python -m conferencing.ai_people_taking_part
 """
 
 from __future__ import annotations

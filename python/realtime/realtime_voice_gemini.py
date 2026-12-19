@@ -28,7 +28,7 @@ Requirements:
     pip install roomkit[realtime-gemini,websocket]
 
 Run with:
-    GEMINI_API_KEY=... uv run python examples/realtime_voice_gemini.py
+    GEMINI_API_KEY=... uv run --locked --extra realtime-gemini --extra websocket python -m realtime.realtime_voice_gemini
 
 Environment variables:
     GEMINI_API_KEY  (required) Google AI API key
@@ -42,20 +42,17 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
-import sys
 from http import HTTPStatus
 from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from shared import require_env, run_until_stopped, setup_console, setup_logging
-from websockets.asyncio.server import ServerConnection, serve
-from websockets.http11 import Request, Response
-from websockets.typing import Origin
 
 from roomkit import RealtimeVoiceChannel, RoomKit
 from roomkit.providers.gemini import GeminiLiveProvider
 from roomkit.voice.realtime import WebSocketRealtimeTransport
+from websockets.asyncio.server import ServerConnection, serve
+from websockets.http11 import Request, Response
+from websockets.typing import Origin
+
+from shared import require_env, run_until_stopped, setup_console, setup_logging
 
 logger = setup_logging("realtime_voice_gemini")
 # websockets logs each page load ("connection rejected (200 OK)") and each socket

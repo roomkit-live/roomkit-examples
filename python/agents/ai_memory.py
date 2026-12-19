@@ -12,18 +12,12 @@ just a few exchanges. Ask about a few cities, then which one came first:
 the printed summary is what still knows.
 
 Run with:
-    ANTHROPIC_API_KEY=sk-... uv run python examples/ai_memory.py
+    ANTHROPIC_API_KEY=sk-... uv run --locked python -m agents.ai_memory
 """
 
 from __future__ import annotations
 
 import asyncio
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from shared import require_env
 
 from roomkit import (
     AIChannel,
@@ -43,6 +37,8 @@ from roomkit.memory import (
     history_budget,
 )
 from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
+
+from shared import require_env
 
 _CYAN = "\033[36m"
 _RESET = "\033[0m"
@@ -100,9 +96,7 @@ class UsageReport(MemoryProvider):
         before_tokens = _tokens(earlier)
         budget = _history_budget(current_event)
 
-        result = await self._memory.retrieve(
-            room_id, current_event, context, channel_id=channel_id
-        )
+        result = await self._memory.retrieve(room_id, current_event, context, channel_id=channel_id)
 
         after_tokens = _tokens(result.events)
         pct_before = int(before_tokens / budget * 100) if budget else 0

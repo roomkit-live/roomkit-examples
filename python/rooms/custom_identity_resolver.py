@@ -9,7 +9,7 @@ inbound message senders. Shows:
   IdentityHookResult.pending() to admit an unknown one as a pending participant
 
 Run with:
-    uv run python examples/custom_identity_resolver.py
+    uv run --locked python -m rooms.custom_identity_resolver
 """
 
 from __future__ import annotations

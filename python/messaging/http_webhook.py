@@ -11,7 +11,7 @@ provider::
     provider = WebhookHTTPProvider(HTTPProviderConfig(webhook_url="https://example.com/hook"))
 
 Run with:
-    uv run python examples/http_webhook.py
+    uv run --locked python -m messaging.http_webhook
 """
 
 from __future__ import annotations

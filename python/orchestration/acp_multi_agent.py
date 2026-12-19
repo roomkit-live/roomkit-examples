@@ -62,8 +62,8 @@ Authenticate each agent once:
     # or set ANTHROPIC_API_KEY / CODEX_API_KEY (OPENAI_API_KEY also works)
 
 Run with:
-    CONSOLE=1 uv run python examples/acp_multi_agent.py
-    uv run python examples/acp_multi_agent.py --workspace /path/to/project
+    CONSOLE=1 uv run --locked --extra acp --extra console python -m orchestration.acp_multi_agent
+    uv run --locked --extra acp --extra console python -m orchestration.acp_multi_agent --workspace /path/to/project
 
 At the prompt:
     @codex what does this project do?     address an agent (and keep talking to it)
@@ -80,14 +80,9 @@ import argparse
 import asyncio
 import json
 import os
-import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from shared import console_enabled, existing_directory, setup_logging
 
 from roomkit import (
     ACPChannel,
@@ -104,6 +99,8 @@ from roomkit import (
 )
 from roomkit.console import terminal_input, terminal_select
 from roomkit.tools import ExternalToolHandler, ToolDecision
+
+from shared import console_enabled, existing_directory, setup_logging
 
 CLAUDE_ACP = "@agentclientprotocol/claude-agent-acp@0.61.0"
 CODEX_ACP = "@agentclientprotocol/codex-acp@1.1.9"

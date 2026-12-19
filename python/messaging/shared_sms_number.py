@@ -16,19 +16,19 @@ Shows:
 - ``attach_channel(..., group=True)``: a group channel shared by everyone
 
 Runs with mock providers, no key needed:
-    uv run python examples/shared_sms_number.py
+    uv run --locked python -m messaging.shared_sms_number
 """
 
 from __future__ import annotations
 
 import asyncio
 
-from shared import setup_logging
-
 from roomkit import AIChannel, HookTrigger, InboundMessage, RoomKit, TextContent
 from roomkit.channels import SMSChannel
 from roomkit.providers.ai import MockAIProvider
 from roomkit.providers.sms import MockSMSProvider
+
+from shared import setup_logging
 
 logger = setup_logging("shared_sms_number")
 

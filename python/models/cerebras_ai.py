@@ -1,7 +1,7 @@
 """Cerebras assistant using RoomKit's shared OpenAI-compatible transport.
 
 Run with:
-    CEREBRAS_API_KEY=... uv run --extra cerebras python examples/cerebras_ai.py
+    CEREBRAS_API_KEY=... uv run --extra cerebras python -m models.cerebras_ai
 
 Optionally set CEREBRAS_MODEL and CEREBRAS_REASONING_EFFORT. GPT OSS accepts
 low/medium/high; qwen-3.8-27b also accepts none for shorter response latency.
@@ -13,11 +13,6 @@ import asyncio
 import logging
 import os
 import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from shared import require_env
 
 from roomkit import (
     AIChannel,
@@ -29,6 +24,8 @@ from roomkit import (
     TextContent,
     WebSocketChannel,
 )
+
+from shared import require_env
 
 logger = logging.getLogger("roomkit.examples.cerebras")
 

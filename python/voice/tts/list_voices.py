@@ -12,7 +12,7 @@ mirroring the model catalog:
   catalog; ElevenLabs queries its live voices endpoint.
 
 Run with:
-    uv run python examples/list_voices.py
+    uv run --locked python -m voice.tts.list_voices
 
 Environment variables (both optional, for the live ElevenLabs call):
     ELEVENLABS_API_KEY   ElevenLabs API key

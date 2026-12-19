@@ -12,15 +12,13 @@ answers. Shows:
   ``unfinished`` end of a turn whose policy still asks once it has run out
 
 Run with:
-    uv run python examples/ai_continuation_policy.py
+    uv run --locked python -m agents.ai_continuation_policy
 """
 
 from __future__ import annotations
 
 import asyncio
 from typing import Any
-
-from shared import setup_logging
 
 from roomkit import (
     AIChannel,
@@ -32,6 +30,8 @@ from roomkit import (
     WebSocketChannel,
 )
 from roomkit.providers.ai import AIResponse, AITool, AIToolCall, MockAIProvider
+
+from shared import setup_logging
 
 logger = setup_logging("ai_continuation_policy")
 
@@ -95,9 +95,7 @@ async def run_turn(model: MockAIProvider) -> None:
     await kit.attach_channel("room", "agent", category=ChannelCategory.INTELLIGENCE)
 
     await kit.process_inbound(
-        InboundMessage(
-            channel_id="member", sender_id="u1", content=TextContent(body="Did it run?")
-        )
+        InboundMessage(channel_id="member", sender_id="u1", content=TextContent(body="Did it run?"))
     )
 
     # The announcement and what follows it are two messages, never one run-on.

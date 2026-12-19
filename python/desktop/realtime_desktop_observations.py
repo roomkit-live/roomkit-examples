@@ -1,6 +1,6 @@
 """A voice call opens Alice's contact while a capture is in flight (RFC §12.4).
 
-Run `uv run python examples/realtime_desktop_observations.py` without a mic,
+Run `uv run --locked python -m desktop.realtime_desktop_observations` without a mic,
 credentials or desktop access. Only the provider and the window are simulated.
 """
 

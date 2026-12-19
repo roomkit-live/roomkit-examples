@@ -7,10 +7,10 @@ Prerequisites:
     pip install roomkit[local-video]
 
 Run with:
-    uv run python examples/webcam_recording.py
-    uv run python examples/webcam_recording.py --duration 30
-    uv run python examples/webcam_recording.py --output ./my_recordings
-    uv run python examples/webcam_recording.py --fps 30 --device 0
+    uv run --locked --extra local-video python -m media.recording.webcam_recording
+    uv run --locked --extra local-video python -m media.recording.webcam_recording --duration 30
+    uv run --locked --extra local-video python -m media.recording.webcam_recording --output ./my_recordings
+    uv run --locked --extra local-video python -m media.recording.webcam_recording --fps 30 --device 0
 
 The MP4 goes to ``<temp dir>/roomkit-recordings`` unless ``--output`` names
 another directory; the banner prints the directory in use.
@@ -20,24 +20,21 @@ Press Ctrl+C to stop early.
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 import argparse
 import asyncio
 import contextlib
 import logging
 import signal
 import tempfile
-
-from shared import setup_logging
+from pathlib import Path
 
 from roomkit import HookExecution, HookTrigger, RoomKit, SessionStartedEvent, VideoChannel
 from roomkit.video import VideoFrame
 from roomkit.video.backends import LocalVideoBackend
 from roomkit.video.pipeline import VideoPipelineConfig
 from roomkit.video.recorder import MockVideoRecorder, VideoRecordingConfig
+
+from shared import setup_logging
 
 setup_logging("webcam_recording", level=logging.WARNING)
 

@@ -13,14 +13,12 @@ out at about 1.0 s and 1.2 s; with the check under the lock (drop
 ``needs_lock=False``) the second one would wait until about 2.0 s.
 
 Run with:
-    uv run python examples/hook_off_lock_check.py
+    uv run --locked python -m rooms.hook_off_lock_check
 """
 
 from __future__ import annotations
 
 import asyncio
-
-from shared import setup_logging
 
 from roomkit import (
     HookResult,
@@ -32,6 +30,8 @@ from roomkit import (
     TextContent,
     WebSocketChannel,
 )
+
+from shared import setup_logging
 
 logger = setup_logging("hook_off_lock_check")
 

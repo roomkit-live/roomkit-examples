@@ -6,18 +6,12 @@ plan rides every turn's input, after the user's words, so the AI always
 knows where it left off.
 
 Run with:
-    ANTHROPIC_API_KEY=sk-... uv run python examples/ai_planning.py
+    ANTHROPIC_API_KEY=sk-... uv run --locked python -m agents.ai_planning
 """
 
 from __future__ import annotations
 
 import asyncio
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from shared import log_tool_call, require_env
 
 from roomkit import (
     AIChannel,
@@ -27,6 +21,8 @@ from roomkit import (
     RoomKit,
 )
 from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
+
+from shared import log_tool_call, require_env
 
 
 async def main() -> None:
@@ -60,9 +56,7 @@ async def main() -> None:
 
     await kit.create_room(room_id="planning-room")
     await kit.attach_channel("planning-room", "cli")
-    await kit.attach_channel(
-        "planning-room", "ai-assistant", category=ChannelCategory.INTELLIGENCE
-    )
+    await kit.attach_channel("planning-room", "ai-assistant", category=ChannelCategory.INTELLIGENCE)
 
     await cli.run(
         kit,

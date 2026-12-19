@@ -8,7 +8,7 @@ Prerequisites:
     pip install roomkit[rtp]
 
 Run with:
-    uv run python examples/voice_rtp.py
+    uv run --locked --extra rtp python -m telephony.voice_rtp
 
 Environment variables (all optional):
     RTP_LOCAL_PORT   - Local port to bind RTP (default: 10000)
@@ -22,11 +22,6 @@ from __future__ import annotations
 
 import asyncio
 import os
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import run_until_stopped, setup_console, setup_logging
 
 from roomkit import (
     AIChannel,
@@ -48,6 +43,8 @@ from roomkit.voice.pipeline import (
 from roomkit.voice.pipeline.dtmf import MockDTMFDetector
 from roomkit.voice.stt import MockSTTProvider
 from roomkit.voice.tts import MockTTSProvider
+
+from shared import run_until_stopped, setup_console, setup_logging
 
 logger = setup_logging("voice_rtp")
 

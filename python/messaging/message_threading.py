@@ -14,7 +14,7 @@ wiring. It is distinct from ``ChannelData.thread_id`` (a provider-native thread
 reference such as a Slack ``thread_ts`` or Discord message id).
 
 Run with:
-    uv run python examples/message_threading.py
+    uv run --locked python -m messaging.message_threading
 """
 
 from __future__ import annotations

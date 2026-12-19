@@ -12,7 +12,7 @@ The response collection stays attached to this request even after another turn.
 
 Uses the mock AI provider, so it runs without any API key:
 
-    uv run python examples/deferred_inbound.py
+    uv run --locked python -m rooms.deferred_inbound
 """
 
 from __future__ import annotations

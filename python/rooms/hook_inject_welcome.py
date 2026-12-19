@@ -11,7 +11,7 @@ Demonstrates how hooks greet each participant who joins a room:
 - SystemContent for the welcome notification.
 
 Run with:
-    uv run python examples/hook_inject_welcome.py
+    uv run --locked python -m rooms.hook_inject_welcome
 """
 
 from __future__ import annotations

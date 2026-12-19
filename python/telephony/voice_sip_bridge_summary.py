@@ -28,7 +28,7 @@ Requirements:
 
 Run with:
     DEEPGRAM_API_KEY=... ANTHROPIC_API_KEY=... \
-        uv run python examples/voice_sip_bridge_summary.py
+        uv run --locked --extra sip --extra deepgram --extra anthropic python -m telephony.voice_sip_bridge_summary
 
 Environment variables:
     DEEPGRAM_API_KEY   — Deepgram API key (required)
@@ -45,10 +45,7 @@ from __future__ import annotations
 
 import asyncio
 import os
-import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 from shared import require_env, run_until_stopped, setup_console, setup_logging
 
 logger = setup_logging("voice_sip_bridge_summary")

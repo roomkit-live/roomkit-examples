@@ -1,6 +1,6 @@
 """A tool call the model abandons: the handler stops, the audit sees it.
 
-    uv run python examples/realtime_tool_call_cancelled.py
+    uv run --locked python -m realtime.realtime_tool_call_cancelled
 
 When the caller interrupts Gemini Live while a tool call is outstanding, the
 server sends ``tool_call_cancellation``: it will not read the result. RoomKit
@@ -12,22 +12,15 @@ call to ``ON_TOOL_CALL``'s async observers with ``cancelled=True`` beside
 Runs on the mock provider, so it needs no key and no microphone: the
 cancellation is simulated where Gemini would emit it. A real Gemini Live
 session walks the same path when the caller talks over the model while a
-background tool runs (see ``examples/realtime_background_tools.py``).
+background tool runs (see ``realtime/realtime_background_tools.py``).
 """
 
 from __future__ import annotations
-
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import asyncio
 import time
 from dataclasses import dataclass
 from typing import Any
-
-from shared import setup_logging
 
 from roomkit import (
     HookExecution,
@@ -39,6 +32,8 @@ from roomkit import (
     ToolCallEvent,
 )
 from roomkit.voice.realtime import MockRealtimeProvider, MockRealtimeTransport
+
+from shared import setup_logging
 
 logger = setup_logging("roomkit.examples.realtime_tool_call_cancelled")
 

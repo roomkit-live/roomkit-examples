@@ -24,7 +24,7 @@ Requirements:
     pip install roomkit fastapi uvicorn
 
 Run with (from the repository root):
-    uv run uvicorn examples.websocket_video:app
+    uv run --locked --extra web uvicorn media.video.websocket_video:app
 
 Then open http://localhost:8000 and click Start.  GET /health returns
 the number of frames received.  No environment variable is needed.
@@ -32,18 +32,14 @@ the number of frames received.  No environment variable is needed.
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
-from shared import setup_logging
-
 from roomkit import RoomKit
 from roomkit.video.backends import WebSocketVideoBackend, mount_websocket_video
+
+from shared import setup_logging
 
 logger = setup_logging("websocket_video")
 

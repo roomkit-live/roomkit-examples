@@ -1,7 +1,7 @@
 """Talk to Rime Prism using a local microphone and speakers (English).
 
 Install: pip install 'roomkit[rime,local-audio,webrtc-aec,console]'
-Run: RIME_API_KEY=... uv run python examples/realtime_voice_local_rime.py
+Run: RIME_API_KEY=... uv run --locked --extra rime --extra local-audio --extra webrtc-aec --extra console python -m realtime.realtime_voice_local_rime
 
 Optional: RIME_VOICE=astra|aurora|brando|wawona, SYSTEM_PROMPT='...'.
 Set CONSOLE=1 to enable the voice dashboard (disabled by default).
@@ -17,11 +17,11 @@ from __future__ import annotations
 
 import asyncio
 import os
-import sys
 from contextlib import AsyncExitStack
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+from roomkit import RealtimeVoiceChannel, RoomKit
+from roomkit.voice.backends import LocalAudioBackend
+from roomkit.voice.realtime import RimeRealtimeConfig, RimeRealtimeProvider
 
 from shared import (
     build_aec,
@@ -31,10 +31,6 @@ from shared import (
     setup_console,
     setup_logging,
 )
-
-from roomkit import RealtimeVoiceChannel, RoomKit
-from roomkit.voice.backends import LocalAudioBackend
-from roomkit.voice.realtime import RimeRealtimeConfig, RimeRealtimeProvider
 
 logger = setup_logging("realtime_voice_local_rime")
 

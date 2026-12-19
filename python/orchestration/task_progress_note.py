@@ -10,18 +10,13 @@ The hook below logs the notes Nova's turn reads; the providers are mocks, so the
 example runs without keys.
 
 Run with:
-    uv run python examples/task_progress_note.py
+    uv run --locked python -m orchestration.task_progress_note
 """
 
 from __future__ import annotations
 
 import asyncio
-import sys
-from pathlib import Path
 from typing import Any
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import setup_logging
 
 from roomkit import (
     AIChannel,
@@ -38,6 +33,8 @@ from roomkit import (
 from roomkit.providers.ai import AIResponse, AITool, AIToolCall, MockAIProvider
 from roomkit.providers.sms import MockSMSProvider
 from roomkit.tasks import post_task_progress
+
+from shared import setup_logging
 
 logger = setup_logging("example.task_progress_note")
 

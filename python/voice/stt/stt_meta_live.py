@@ -1,7 +1,7 @@
 """RoomKit - live speech-to-text on Meta Muse Voice Transcribe.
 
     META_API_KEY=... uv run --extra meta-stt \\
-        python examples/stt_meta_live.py [recording.wav] [--push-to-talk]
+        uv run --locked --extra meta-stt python -m voice.stt.stt_meta_live [recording.wav] [--push-to-talk]
 
 Streams a 16-bit mono PCM WAV file to ``muse-voice-transcribe-1.0`` in real
 time, as a microphone would, then sends the same file once over the REST
@@ -33,22 +33,18 @@ Environment variables:
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
 import argparse
 import asyncio
 import os
 import wave
 from collections.abc import AsyncIterator
-
-from shared import pcm_from_wav_url, require_env, setup_logging
+from pathlib import Path
 
 from roomkit.voice import AudioChunk
 from roomkit.voice.stt import MetaSTTConfig, MetaSTTProvider
 from roomkit.voice.tts import GeminiTTSConfig, GeminiTTSProvider
+
+from shared import pcm_from_wav_url, require_env, setup_logging
 
 logger = setup_logging("roomkit.examples.stt_meta_live")
 

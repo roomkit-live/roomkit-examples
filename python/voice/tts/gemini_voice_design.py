@@ -14,7 +14,7 @@ Requirements:
     pip install roomkit[gemini]
 
 Run with:
-    GEMINI_API_KEY=... uv run python examples/gemini_voice_design.py
+    GEMINI_API_KEY=... uv run --locked --extra gemini python -m voice.tts.gemini_voice_design
 
 Environment variables:
     GEMINI_API_KEY  (required) Gemini API key
@@ -30,12 +30,8 @@ from __future__ import annotations
 import asyncio
 import base64
 import os
-import sys
 import tempfile
 from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import env_bool, require_env, setup_logging, voice_language
 
 from roomkit.voice import VoiceConsentError
 from roomkit.voice.tts import (
@@ -45,6 +41,8 @@ from roomkit.voice.tts import (
     GeminiVoiceLibrary,
     GeminiVoiceLibraryConfig,
 )
+
+from shared import env_bool, require_env, setup_logging, voice_language
 
 logger = setup_logging("roomkit.examples.gemini_voice_design")
 

@@ -11,20 +11,14 @@ declared, then the observer's model tries the denied tool anyway. It runs
 against a mock provider: no API key, no audio device.
 
 Run with:
-    uv run python examples/realtime_tool_policy.py
+    uv run --locked python -m realtime.realtime_tool_policy
 """
 
 from __future__ import annotations
 
 import asyncio
 import json
-import sys
-from pathlib import Path
 from typing import Any
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from shared import setup_logging
 
 from roomkit import (
     HookExecution,
@@ -37,6 +31,8 @@ from roomkit import (
     ToolPolicy,
 )
 from roomkit.voice.realtime import MockRealtimeProvider, MockRealtimeTransport
+
+from shared import setup_logging
 
 logger = setup_logging("realtime_tool_policy")
 

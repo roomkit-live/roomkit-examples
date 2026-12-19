@@ -21,7 +21,7 @@ Requirements:
     a Redis server: docker run --rm -d -p 6379:6379 redis:7, or set REDIS_URL
 
 Run with:
-    uv run python examples/turns_redis.py
+    uv run --locked --extra redis python -m infrastructure.turns_redis
 """
 
 from __future__ import annotations
@@ -30,13 +30,9 @@ import asyncio
 import os
 import sys
 from collections.abc import AsyncIterator
-from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 from uuid import uuid4
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import setup_logging
 
 from roomkit import (
     Agent,
@@ -65,10 +61,11 @@ from roomkit.providers.ai import (
 from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
 from roomkit.turns import TurnExecutor, TurnTimeouts
 
+from shared import setup_logging
+
 try:
     from redis.asyncio import from_url
     from redis.exceptions import RedisError
-
     from roomkit import RedisTurnBackend
 except ImportError:
     print("Error: install the redis extra: pip install roomkit[redis]")
@@ -226,7 +223,8 @@ class ExecutorProcess:
     async def start(cls, prefix: str, executor_id: str) -> ExecutorProcess:
         process = await asyncio.create_subprocess_exec(
             sys.executable,
-            __file__,
+            "-m",
+            "infrastructure.turns_redis",
             "executor",
             REDIS_URL,
             prefix,

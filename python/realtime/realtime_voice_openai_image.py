@@ -18,7 +18,7 @@ Requirements:
 
 Run with:
     OPENAI_API_KEY=... IMAGE=path/to/picture.png \\
-        uv run python examples/realtime_voice_openai_image.py
+        uv run --locked --extra realtime-openai python -m realtime.realtime_voice_openai_image
 
 Environment variables:
     OPENAI_API_KEY  (required) OpenAI API key
@@ -33,16 +33,14 @@ from __future__ import annotations
 
 import asyncio
 import os
-import sys
 from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import require_env
 
 from roomkit import RealtimeVoiceChannel, RoomKit
 from roomkit.providers.openai import OpenAIRealtimeProvider
 from roomkit.voice import VoiceSession
 from roomkit.voice.realtime import MockRealtimeTransport
+
+from shared import require_env
 
 _MIME_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
 

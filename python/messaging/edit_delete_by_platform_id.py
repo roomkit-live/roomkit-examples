@@ -16,7 +16,7 @@ The provider below prints the Bot API calls it would make, so the example
 runs offline; ``TelegramBotProvider`` makes them.
 
 Run with:
-    uv run python examples/edit_delete_by_platform_id.py
+    uv run --locked python -m messaging.edit_delete_by_platform_id
 """
 
 from __future__ import annotations

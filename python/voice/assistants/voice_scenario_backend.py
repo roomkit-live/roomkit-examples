@@ -8,18 +8,14 @@ the bot said to a WAV file and prints the turn's latencies.
 Everything is mock, so it runs without keys, models or audio devices.
 
 Run with:
-    uv run python examples/voice_scenario_backend.py
+    uv run --locked python -m voice.assistants.voice_scenario_backend
 """
 
 from __future__ import annotations
 
 import asyncio
-import sys
 import tempfile
 from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import setup_logging
 
 from roomkit import AIChannel, HookTrigger, RoomKit, ScenarioVoiceBackend, VoiceChannel, VoiceTrace
 from roomkit.providers.ai import MockAIProvider
@@ -27,6 +23,8 @@ from roomkit.voice.pipeline import AudioPipelineConfig, MockVADProvider, VADEven
 from roomkit.voice.stt import MockSTTProvider
 from roomkit.voice.testing import silence, tone
 from roomkit.voice.tts import MockTTSProvider
+
+from shared import setup_logging
 
 
 async def main() -> None:

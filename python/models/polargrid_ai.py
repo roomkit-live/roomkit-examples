@@ -34,7 +34,7 @@ a pilot edge you have access to. The default ``qwen-3.8-27b`` is text-only
 banner reflects the configured model.
 
 Run with:
-    POLARGRID_API_KEY=pg_... uv run python examples/polargrid_ai.py
+    POLARGRID_API_KEY=pg_... uv run --locked python -m models.polargrid_ai
 
 Optional overrides (defaults come from PolarGridConfig):
     POLARGRID_MODEL=qwen-3.8-27b
@@ -49,18 +49,12 @@ Optional overrides (defaults come from PolarGridConfig):
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import logging
 import mimetypes
 import os
-import sys
 from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-import asyncio
-
-from shared import WebSearchTool, env_bool, require_env, setup_logging
 
 from roomkit import (
     AIChannel,
@@ -71,6 +65,8 @@ from roomkit import (
 )
 from roomkit.models import CompositeContent, EventContent, MediaContent
 from roomkit.providers.polargrid import PolarGridAIProvider, PolarGridConfig
+
+from shared import WebSearchTool, env_bool, require_env, setup_logging
 
 _IMAGE_COMMAND = "/image"
 

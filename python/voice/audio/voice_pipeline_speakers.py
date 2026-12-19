@@ -2,7 +2,7 @@
 
     META_API_KEY=... SPEAKER_MODEL=nemo_en_titanet_large.onnx \\
         uv run --extra meta-stt --extra local-audio --extra sherpa-onnx \\
-        python examples/voice_pipeline_speakers.py Sylvain Julie
+        uv run --locked --extra meta-stt --extra local-audio --extra sherpa-onnx python -m voice.audio.voice_pipeline_speakers Sylvain Julie
 
 Each name on the command line records a few seconds of that person's voice
 from the microphone and enrolls it with sherpa-onnx speaker embeddings. Then
@@ -40,11 +40,6 @@ Press Ctrl+C to stop.
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
 import argparse
 import asyncio
 import dataclasses
@@ -55,8 +50,6 @@ from typing import Any
 
 import numpy as np
 import sounddevice as sd
-from shared import build_vad, require_env, run_until_stopped, setup_logging
-
 from roomkit import HookExecution, HookResult, HookTrigger, RoomKit, VoiceChannel
 from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import AudioPipelineConfig
@@ -65,6 +58,8 @@ from roomkit.voice.pipeline.diarization import (
     SherpaOnnxDiarizationProvider,
 )
 from roomkit.voice.stt import MetaSTTConfig, MetaSTTProvider
+
+from shared import build_vad, require_env, run_until_stopped, setup_logging
 
 logger = setup_logging("roomkit.examples.voice_pipeline_speakers")
 

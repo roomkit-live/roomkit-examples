@@ -9,18 +9,13 @@ delegates work; the framework controls the execution flow.
 Requires ``ANTHROPIC_API_KEY`` environment variable.
 
 Run with:
-    ANTHROPIC_API_KEY=sk-... uv run python examples/orchestration_supervisor_parallel_tasks.py
+    ANTHROPIC_API_KEY=sk-... uv run --locked python -m orchestration.orchestration_supervisor_parallel_tasks
 """
 
 from __future__ import annotations
 
 import asyncio
 import logging
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import require_env, setup_logging
 
 from roomkit import (
     Agent,
@@ -34,6 +29,8 @@ from roomkit import (
 )
 from roomkit.memory import SlidingWindowMemory
 from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
+
+from shared import require_env, setup_logging
 
 setup_logging("parallel_tasks")
 logging.getLogger("roomkit").setLevel(logging.WARNING)
@@ -109,8 +106,8 @@ async def main() -> None:
         m = event.metadata
         agent = m.get("agent_id", "?")
         task_id = m.get("task_id", "?")
-        child = m.get("child_room_id", "?")
         task_input = m.get("task_input", "")
+        child = m.get("child_room_id", "?")
         preview = task_input[:80] + "..." if len(task_input) > 80 else task_input
         print(
             f"\n\033[35m[delegated] {agent}\033[0m"
@@ -126,7 +123,6 @@ async def main() -> None:
         status = m.get("task_status", "?")
         duration = m.get("duration_ms", 0)
         error = m.get("error")
-        child = m.get("child_room_id", "?")
         color = "\033[32m" if status == "completed" else "\033[31m"
         body = getattr(event.content, "body", "")
         preview = body[:80] + "..." if len(body) > 80 else body

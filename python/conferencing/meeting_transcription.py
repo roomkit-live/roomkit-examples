@@ -40,22 +40,17 @@ Environment variables:
     GEMINI_STT_MODEL — transcription model (default: gemini-3.8-flash)
 
 Run with:
-    uv run python examples/meeting_transcription.py [recording.wav]
-    GEMINI_STT_MODEL=gemini-3.5-transcribe uv run python examples/meeting_transcription.py
+    uv run --locked --extra gemini python -m conferencing.meeting_transcription [recording.wav]
+    GEMINI_STT_MODEL=gemini-3.5-transcribe uv run --locked --extra gemini python -m conferencing.meeting_transcription
 """
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
 import asyncio
 import os
+import sys
 import tempfile
-
-from shared import pcm_from_wav_url, require_env, wav_bytes
+from pathlib import Path
 
 from roomkit import (
     AIChannel,
@@ -70,6 +65,8 @@ from roomkit import (
 from roomkit.providers.gemini import GeminiAIProvider, GeminiConfig
 from roomkit.voice.stt import GeminiSTTConfig, GeminiSTTProvider, GeminiTranscript
 from roomkit.voice.tts import GeminiTTSConfig, GeminiTTSProvider
+
+from shared import pcm_from_wav_url, require_env, wav_bytes
 
 ROOM_ID = "meeting-room"
 STT_MODEL = os.environ.get("GEMINI_STT_MODEL", "gemini-3.8-flash")

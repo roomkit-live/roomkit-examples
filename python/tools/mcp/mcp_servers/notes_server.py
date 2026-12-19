@@ -1,11 +1,11 @@
-"""A tiny MCP server over stdio, for examples/mcp_stdio_tools.py, mcp_read_resource.py
+"""A tiny MCP server over stdio, for tools/mcp/mcp_stdio_tools.py, mcp_read_resource.py
 and acp_room_mcp.py.
 
 Keeps notes in memory for as long as it runs. Any MCP server started as a
 command works the same way; this one only needs the ``mcp`` package. Started
 with ``NOTES_ROOM`` in its environment, it files its notes under that room.
 
-    python examples/mcp_servers/notes_server.py   # speaks MCP on stdin/stdout
+    python tools/mcp/mcp_servers/notes_server.py   # speaks MCP on stdin/stdout
 """
 
 from __future__ import annotations

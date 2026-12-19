@@ -14,7 +14,7 @@ Modes:
     ``roomkit.video.avatar.websocket``).
 
 Reference image: no portrait ships with the examples. Put one (PNG/JPEG) at
-``examples/avatar.png`` (next to this file) or pass ``--image PATH``; with
+``media/video/avatar.png`` (next to this file) or pass ``--image PATH``; with
 neither, a solid blue placeholder is used.
 
 Prerequisites:
@@ -39,28 +39,24 @@ Environment variables:
     DEBUG                Set to 1 for verbose logging
 
 Run with:
-    uv run python examples/avatar_call.py
-    uv run python examples/avatar_call.py --image path/to/portrait.png
-    uv run python examples/avatar_call.py --avatar-url http://gpu-server:8765
+    uv run --locked --extra sip --extra video --extra video-overlay --extra local-video --extra webrtc-aec --extra deepgram --extra elevenlabs --extra anthropic python -m media.video.avatar_call
+    uv run --locked --extra sip --extra video --extra video-overlay --extra local-video --extra webrtc-aec --extra deepgram --extra elevenlabs --extra anthropic python -m media.video.avatar_call --image path/to/portrait.png
+    uv run --locked --extra sip --extra video --extra video-overlay --extra local-video --extra webrtc-aec --extra deepgram --extra elevenlabs --extra anthropic python -m media.video.avatar_call --avatar-url http://gpu-server:8765
 
 Press Ctrl+C to stop.
 """
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 import argparse
 import asyncio
 import io
 import logging
 import os
+import sys
+from pathlib import Path
 
 from PIL import Image
-from shared import env_bool, require_env, run_until_stopped, setup_logging, voice_language
-
 from roomkit import (
     AIChannel,
     AudioVideoChannel,
@@ -79,6 +75,8 @@ from roomkit.voice.pipeline import AudioPipelineConfig
 from roomkit.voice.pipeline.aec import WebRTCAECProvider
 from roomkit.voice.stt import DeepgramConfig, DeepgramSTTProvider
 from roomkit.voice.tts import ElevenLabsConfig, ElevenLabsTTSProvider
+
+from shared import env_bool, require_env, run_until_stopped, setup_logging, voice_language
 
 logger = setup_logging("avatar_call")
 

@@ -6,7 +6,7 @@ kilobytes. ``discover=False`` connects without sending ``tools/list``: the
 read costs the connection and one request, however many tools the server has.
 A tool call on such a connection never lists the tools either (RFC §21.2).
 
-    MCPToolProvider(discover=False) ── stdio ── examples/mcp_servers/notes_server.py
+    MCPToolProvider(discover=False) ── stdio ── tools/mcp/mcp_servers/notes_server.py
         ├── read_resource("notes://about")
         └── call_tool("add_note", ...)
 
@@ -14,7 +14,7 @@ Requirements:
     pip install roomkit[mcp]
 
 Run:
-    uv run python examples/mcp_read_resource.py
+    uv run --locked --extra mcp python -m tools.mcp.mcp_read_resource
 """
 
 from __future__ import annotations
@@ -23,10 +23,9 @@ import asyncio
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import setup_logging
-
 from roomkit.tools import MCPToolProvider
+
+from shared import setup_logging
 
 logger = setup_logging("mcp_read_resource")
 

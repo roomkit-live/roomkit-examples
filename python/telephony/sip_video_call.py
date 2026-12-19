@@ -22,7 +22,7 @@ Prerequisites:
     and PyAV for RECORDING_DIR)
 
 Run with:
-    uv run python examples/sip_video_call.py
+    uv run --locked --extra sip --extra video python -m telephony.sip_video_call
 
 Then send a SIP INVITE (with m=audio + m=video) to port 5060.
 
@@ -44,15 +44,11 @@ Press Ctrl+C to stop.
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 import asyncio
 import logging
 import os
-
-from shared import env_bool, run_until_stopped, setup_logging
+import sys
+from pathlib import Path
 
 from roomkit import (
     AudioVideoChannel,
@@ -66,6 +62,8 @@ from roomkit.voice import VoiceSession
 from roomkit.voice.pipeline import AudioPipelineConfig, EnergyVADProvider
 from roomkit.voice.stt import MockSTTProvider
 from roomkit.voice.tts import MockTTSProvider
+
+from shared import env_bool, run_until_stopped, setup_logging
 
 logger = setup_logging("sip_video_call")
 

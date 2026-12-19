@@ -7,7 +7,7 @@ LocationContent. Shows:
 - How locations can be used in multi-channel scenarios
 
 Run with:
-    uv run python examples/location_sharing.py
+    uv run --locked python -m messaging.location_sharing
 """
 
 from __future__ import annotations

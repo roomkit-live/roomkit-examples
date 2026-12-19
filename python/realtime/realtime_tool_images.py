@@ -13,24 +13,20 @@ audio device. With a real provider, OpenAI GPT-Live with ``HostedReasoning``,
 OpenAI Realtime on ``gpt-realtime-2.1`` and Gemini Live 3.8 read the image.
 
 Run with:
-    uv run python examples/realtime_tool_images.py
+    uv run --locked python -m realtime.realtime_tool_images
 """
 
 from __future__ import annotations
 
 import asyncio
 import base64
-import sys
-from pathlib import Path
 from typing import Any
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from shared import setup_logging
 
 from roomkit import HookExecution, HookResult, HookTrigger, RealtimeVoiceChannel, RoomKit
 from roomkit.providers.ai import AIImagePart, AITextPart
 from roomkit.voice.realtime import MockRealtimeProvider, MockRealtimeTransport
+
+from shared import setup_logging
 
 logger = setup_logging("realtime_tool_images")
 

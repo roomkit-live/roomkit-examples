@@ -10,10 +10,10 @@ Prerequisites:
     pip install roomkit[local-audio,local-video,video]
 
 Run with:
-    uv run python examples/room_media_recorder.py
-    uv run python examples/room_media_recorder.py --duration 10
-    uv run python examples/room_media_recorder.py --output ./my_recordings
-    uv run python examples/room_media_recorder.py --fps 15 --device 0
+    uv run --locked --extra local-audio --extra local-video --extra video python -m media.recording.room_media_recorder
+    uv run --locked --extra local-audio --extra local-video --extra video python -m media.recording.room_media_recorder --duration 10
+    uv run --locked --extra local-audio --extra local-video --extra video python -m media.recording.room_media_recorder --output ./my_recordings
+    uv run --locked --extra local-audio --extra local-video --extra video python -m media.recording.room_media_recorder --fps 15 --device 0
 
 The MP4 goes to ``<temp dir>/roomkit-recordings`` unless ``--output`` names
 another directory; the banner prints the directory in use.
@@ -30,18 +30,13 @@ Press Ctrl+C to stop early.
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 import argparse
 import asyncio
 import contextlib
 import logging
 import signal
 import tempfile
-
-from shared import setup_logging
+from pathlib import Path
 
 from roomkit import RoomKit, VideoChannel, VoiceChannel
 from roomkit.recorder import MediaRecordingConfig, MockMediaRecorder, RoomRecorderBinding
@@ -49,6 +44,8 @@ from roomkit.video import VideoFrame
 from roomkit.video.backends import LocalVideoBackend
 from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import AudioPipelineConfig
+
+from shared import setup_logging
 
 setup_logging("room_media_recorder", level=logging.WARNING)
 logging.getLogger("roomkit.recorder").setLevel(logging.INFO)

@@ -10,7 +10,7 @@ assistant's call then the tool's result. Shows:
   would decide); ``provider.calls`` is what the model was given.
 
 Run with:
-    uv run python examples/ai_tool_history.py
+    uv run --locked python -m tools.agent_tools.ai_tool_history
 """
 
 from __future__ import annotations

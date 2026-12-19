@@ -11,7 +11,7 @@ which calls ``handoff_handler.handle(...)`` where a real agent's model would
 call the ``handoff_conversation`` tool; the mock agents only reply.
 
 Run with:
-    uv run python examples/orchestration_loop.py
+    uv run --locked python -m orchestration.orchestration_loop
 """
 
 from __future__ import annotations

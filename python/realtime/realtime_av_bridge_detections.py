@@ -11,18 +11,12 @@ backend and a mock filter that detects on chosen frames — no API key, no
 camera, no SIP endpoint — and logs what reaches the callback.
 
 Run with:
-    uv run python examples/realtime_av_bridge_detections.py
+    uv run --locked python -m realtime.realtime_av_bridge_detections
 """
 
 from __future__ import annotations
 
 import asyncio
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from shared import setup_logging
 
 from roomkit.video import VideoDetectionEvent, VideoFrame
 from roomkit.video.pipeline import VideoPipelineConfig
@@ -30,6 +24,8 @@ from roomkit.video.pipeline.filter import MockFaceTouchFilter
 from roomkit.voice import VoiceSession
 from roomkit.voice.backends import MockVoiceBackend
 from roomkit.voice.realtime import MockRealtimeAudioVideoProvider, RealtimeAVBridge
+
+from shared import setup_logging
 
 logger = setup_logging("realtime_av_bridge_detections")
 

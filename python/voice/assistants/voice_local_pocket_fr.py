@@ -32,11 +32,11 @@ Models (download once, while online):
 Run (from the repository root):
     uv run --extra local-audio --extra webrtc-aec --extra llamacpp \\
         --extra sherpa-onnx --extra pocket-tts --extra smart-turn \\
-        python examples/voice_local_pocket_fr.py
+        uv run --locked --extra local-audio --extra webrtc-aec --extra llamacpp python -m voice.assistants.voice_local_pocket_fr
 
     With tools from an MCP server started as a command (add --extra mcp):
     MCP_COMMAND="uvx mcp-server-time" uv run ... --extra mcp \\
-        python examples/voice_local_pocket_fr.py
+        uv run --locked --extra local-audio --extra webrtc-aec --extra llamacpp python -m voice.assistants.voice_local_pocket_fr
 
     On Linux this installs the CUDA build of PyTorch (~3 GB). For CPU only,
     install torch from https://download.pytorch.org/whl/cpu first (see the
@@ -120,20 +120,8 @@ import asyncio
 import logging
 import os
 import shlex
-import sys
 from contextlib import AsyncExitStack
 from dataclasses import replace
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import (
-    build_interruption,
-    enable_voice_debug,
-    log_tool_call,
-    require_local_models,
-    run_until_stopped,
-    setup_logging,
-)
 
 from roomkit import (
     AIChannel,
@@ -160,6 +148,15 @@ from roomkit.voice.pipeline import (
 from roomkit.voice.pipeline.turn import SmartTurnConfig, SmartTurnDetector
 from roomkit.voice.stt import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
 from roomkit.voice.tts import PocketTTSConfig, PocketTTSProvider, StripEmoji
+
+from shared import (
+    build_interruption,
+    enable_voice_debug,
+    log_tool_call,
+    require_local_models,
+    run_until_stopped,
+    setup_logging,
+)
 
 logger = setup_logging("voice_local_pocket_fr")
 # Keep the terminal readable: request lines and Pocket's per-sentence timers.

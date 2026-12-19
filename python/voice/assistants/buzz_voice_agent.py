@@ -15,7 +15,7 @@ Requirements:
 
 Run with:
     GEMINI_API_KEY=... BUZZ_RELAY_URL=wss://... BUZZ_PRIVATE_KEY=nsec1... \
-        BUZZ_CHANNEL_ID=<uuid> uv run python examples/buzz_voice_agent.py
+        BUZZ_CHANNEL_ID=<uuid> uv run --locked --extra buzz --extra realtime-gemini python -m voice.assistants.buzz_voice_agent
 
 Environment variables:
     GEMINI_API_KEY     (required) Gemini API key
@@ -33,20 +33,15 @@ Press Ctrl+C to stop.
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
 import asyncio
 import os
-
-from shared import require_env, run_until_stopped, setup_logging
 
 from roomkit import RealtimeVoiceChannel, RoomKit
 from roomkit.providers.buzz import BuzzConfig
 from roomkit.providers.gemini import GeminiLiveProvider
 from roomkit.voice.backends import BuzzHuddleBackend, BuzzHuddleWatcher
+
+from shared import require_env, run_until_stopped, setup_logging
 
 logger = setup_logging("buzz_voice_agent")
 

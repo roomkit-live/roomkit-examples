@@ -20,7 +20,7 @@ Requirements:
     pip install roomkit[sip]
 
 Usage:
-    python examples/voice_sip_comfort_noise.py
+    uv run --locked --extra sip python -m telephony.voice_sip_comfort_noise
 
     # Environment variables (all optional):
     #   SIP_LOCAL_PORT      — local SIP listen port (default: 5060)
@@ -38,11 +38,8 @@ import io
 import math
 import os
 import struct
-import sys
 import wave
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 from shared import run_until_stopped, setup_console, setup_logging
 
 logger = setup_logging("voice_sip_comfort_noise")

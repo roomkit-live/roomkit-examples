@@ -20,25 +20,22 @@ Requirements:
     pip install roomkit[mcp]
 
 Run:
-    uv run python examples/mcp_skills.py
-    uv run python examples/mcp_skills.py --skill hf:hf-cli
-    ANTHROPIC_API_KEY=sk-... uv run python examples/mcp_skills.py --chat
+    uv run --locked --extra mcp python -m tools.mcp.mcp_skills
+    uv run --locked --extra mcp python -m tools.mcp.mcp_skills --skill hf:hf-cli
+    ANTHROPIC_API_KEY=sk-... uv run --locked --extra mcp python -m tools.mcp.mcp_skills --chat
 """
 
 from __future__ import annotations
 
 import argparse
 import asyncio
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import log_tool_call, require_env, setup_logging
 
 from roomkit import AIChannel, ChannelCategory, CLIChannel, HookTrigger, RoomKit
 from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
 from roomkit.skills import SkillRegistry
 from roomkit.tools import MCPToolProvider
+
+from shared import log_tool_call, require_env, setup_logging
 
 logger = setup_logging("mcp_skills")
 

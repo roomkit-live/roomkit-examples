@@ -23,7 +23,7 @@ The fifth scenario needs no lever at all: the storage is what is slow there, and
 a recorder that blocks is a recorder written the only way the interface allows.
 
 Run with:
-    uv run python examples/conference_fault_injection.py
+    uv run --locked python -m conferencing.conference_fault_injection
 """
 
 from __future__ import annotations
@@ -251,9 +251,7 @@ async def formats() -> None:
 
     for participant, audio_format in published.items():
         await backend.simulate_participant_joined(ROOM, participant)
-        track = await backend.simulate_track_published(
-            ROOM, participant, audio_format=audio_format
-        )
+        track = await backend.simulate_track_published(ROOM, participant, audio_format=audio_format)
         print(f"   {participant:>10}: {audio_format.describe()}")
         await say(backend, track)
 

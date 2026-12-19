@@ -34,7 +34,7 @@ Environment variables:
 
 Run with:
     ANTHROPIC_API_KEY=... DEEPGRAM_API_KEY=... XAI_API_KEY=... \\
-        uv run python examples/voice_deepgram_grok.py
+        uv run --locked --extra local-audio --extra anthropic --extra deepgram --extra websocket --extra webrtc-aec python -m voice.assistants.voice_deepgram_grok
 
 Press Ctrl+C to stop.
 """
@@ -44,17 +44,6 @@ from __future__ import annotations
 import asyncio
 import os
 import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import (
-    env_bool,
-    require_env,
-    run_until_stopped,
-    setup_console,
-    setup_logging,
-    voice_language,
-)
 
 from roomkit import (
     AIChannel,
@@ -71,6 +60,15 @@ from roomkit.voice.pipeline import AudioPipelineConfig, WebRTCNoiseSuppressorPro
 from roomkit.voice.pipeline.aec import WebRTCAECProvider
 from roomkit.voice.stt import DeepgramConfig, DeepgramSTTProvider
 from roomkit.voice.tts import GrokTTSConfig, GrokTTSProvider
+
+from shared import (
+    env_bool,
+    require_env,
+    run_until_stopped,
+    setup_console,
+    setup_logging,
+    voice_language,
+)
 
 logger = setup_logging("voice_deepgram_grok")
 

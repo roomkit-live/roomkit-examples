@@ -20,9 +20,9 @@ Models (download once, while online)::
 
     python -m roomkit.local_models download dpdfnet2 gtcrn-simple
 
-Test audio (download once, into examples/models/)::
+Test audio (download once, into voice/audio/models/)::
 
-    mkdir -p examples/models && cd examples/models
+    mkdir -p voice/audio/models && cd voice/audio/models
     wget https://github.com/k2-fsa/sherpa-onnx/releases/download/speech-enhancement-models/speech_with_noise.wav
     sha256sum speech_with_noise.wav
     # 9354345a6297f4522e690d337546aa9a686a7e61eefcd935478a2141b924db8f  speech_with_noise.wav
@@ -37,25 +37,19 @@ Requires:
     pip install roomkit[sherpa-onnx]   # sherpa-onnx 1.12.30 or later
 
 Run with:
-    uv run --extra sherpa-onnx python examples/dpdfnet_denoiser.py
-    uv run --extra sherpa-onnx python examples/dpdfnet_denoiser.py --model-type gtcrn
-    uv run --extra sherpa-onnx python examples/dpdfnet_denoiser.py --input my_noisy_16k.wav
+    uv run --extra sherpa-onnx python -m voice.audio.dpdfnet_denoiser
+    uv run --extra sherpa-onnx python -m voice.audio.dpdfnet_denoiser --model-type gtcrn
+    uv run --extra sherpa-onnx python -m voice.audio.dpdfnet_denoiser --input my_noisy_16k.wav
 """
 
 from __future__ import annotations
 
 import argparse
-import sys
 import time
 import wave
 from pathlib import Path
 
 import numpy as np
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from shared import require_local_models, setup_logging
-
 from roomkit.voice import AudioFrame
 from roomkit.voice.pipeline import (
     AudioPipeline,
@@ -63,6 +57,8 @@ from roomkit.voice.pipeline import (
     SherpaOnnxDenoiserConfig,
     SherpaOnnxDenoiserProvider,
 )
+
+from shared import require_local_models, setup_logging
 
 logger = setup_logging("dpdfnet_denoiser")
 

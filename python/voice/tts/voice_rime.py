@@ -1,7 +1,7 @@
 """Synthesize speech with Rime Coda or Mist v3, then transcribe it with Rime STT.
 
 Install: pip install 'roomkit[rime]'
-Run: RIME_API_KEY=... uv run python examples/voice_rime.py
+Run: RIME_API_KEY=... uv run --locked --extra rime python -m voice.tts.voice_rime
 
 Optional: RIME_MODEL=coda|mistv3, RIME_LANGUAGE=en|es, RIME_VOICE=astra,
 RIME_TEXT='What is two plus two?'. Choose a voice matching the language.
@@ -12,15 +12,11 @@ from __future__ import annotations
 
 import asyncio
 import os
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from shared import require_env, setup_logging
 
 from roomkit.voice.stt import RimeSTTConfig, RimeSTTProvider
 from roomkit.voice.tts import RimeTTSConfig, RimeTTSProvider
+
+from shared import require_env, setup_logging
 
 logger = setup_logging("voice_rime")
 

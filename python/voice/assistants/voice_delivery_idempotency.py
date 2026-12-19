@@ -1,6 +1,6 @@
 """Deduplicate proactive voice delivery, including retries and a SQLite restart.
 
-Run: uv run python examples/voice_delivery_idempotency.py
+Run: uv run --locked python -m voice.assistants.voice_delivery_idempotency
 No credentials, network service or audio device required.
 """
 

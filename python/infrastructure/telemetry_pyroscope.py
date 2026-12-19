@@ -10,7 +10,7 @@ Start a local Pyroscope server first:
     docker run -p 4040:4040 grafana/pyroscope
 
 Run with:
-    uv run python examples/telemetry_pyroscope.py
+    uv run --locked --extra pyroscope python -m infrastructure.telemetry_pyroscope
 
 Environment variables:
     PYROSCOPE_SERVER  Pyroscope server URL (default: http://localhost:4040)
@@ -24,11 +24,6 @@ from __future__ import annotations
 
 import asyncio
 import os
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import setup_logging
 
 from roomkit import HookExecution, HookResult, HookTrigger, RoomKit, VoiceChannel
 from roomkit.telemetry import PyroscopeProfiler
@@ -37,6 +32,8 @@ from roomkit.voice.backends import MockVoiceBackend
 from roomkit.voice.pipeline import AudioPipelineConfig, MockVADProvider, VADEvent, VADEventType
 from roomkit.voice.stt import MockSTTProvider
 from roomkit.voice.tts import MockTTSProvider
+
+from shared import setup_logging
 
 logger = setup_logging("telemetry_pyroscope")
 

@@ -8,7 +8,7 @@ setup — agents, routing, handoff tools, and conversation state are
 all wired automatically by ``create_room(orchestration=...)``.
 
 Run with:
-    uv run python examples/orchestration_pipeline.py
+    uv run --locked python -m orchestration.orchestration_pipeline
 """
 
 from __future__ import annotations

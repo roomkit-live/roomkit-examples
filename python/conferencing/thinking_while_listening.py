@@ -26,19 +26,14 @@ fires no ``ON_THOUGHT``.
 model.
 
 Run with:
-    uv run python examples/thinking_while_listening.py
-    CLASSIFIER=jev THINKER=anthropic uv run python examples/thinking_while_listening.py
+    uv run --locked --extra typesafe python -m conferencing.thinking_while_listening
+    CLASSIFIER=jev THINKER=anthropic uv run --locked --extra typesafe python -m conferencing.thinking_while_listening
 """
 
 from __future__ import annotations
 
 import asyncio
 import os
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import require_env, setup_logging
 
 from roomkit import (
     AIChannel,
@@ -63,6 +58,8 @@ from roomkit import (
 from roomkit.providers.ai import MockAIProvider
 from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
 from roomkit.providers.sms import MockSMSProvider
+
+from shared import require_env, setup_logging
 
 logger = setup_logging("example.thinking_while_listening")
 

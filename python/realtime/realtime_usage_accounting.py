@@ -1,6 +1,6 @@
 """Billing a realtime call: what the provider reports, and where to read it.
 
-    uv run python examples/realtime_usage_accounting.py
+    uv run --locked python -m realtime.realtime_usage_accounting
 
 A spoken turn's cost is known to the service that billed it, so the provider
 reports it and RoomKit relays it unaltered (RFC §12.4.2). Two surfaces carry
@@ -31,20 +31,15 @@ session swaps two lines::
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
 import asyncio
 from dataclasses import dataclass, field
 from typing import Any
 
-from shared import setup_logging
-
 from roomkit import RealtimeVoiceChannel, RoomKit
 from roomkit.voice import VoiceSession
 from roomkit.voice.realtime import MockRealtimeProvider, MockRealtimeTransport
+
+from shared import setup_logging
 
 logger = setup_logging("roomkit.examples.realtime_usage_accounting")
 

@@ -18,7 +18,7 @@ Run with:
     DEEPGRAM_API_KEY=... \\
     ELEVENLABS_API_KEY=... \\
     OPENAI_API_KEY=... \\
-    uv run uvicorn examples.webrtc_video:app
+    uv run --locked --extra fastrtc --extra anthropic --extra deepgram --extra elevenlabs --extra openai uvicorn media.video.webrtc_video:app
 
 Environment variables:
     ANTHROPIC_API_KEY   (required) Anthropic API key
@@ -30,18 +30,12 @@ Environment variables:
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 import logging
 import os
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
-from shared import require_env, setup_logging
-
 from roomkit import (
     AIChannel,
     AudioVideoChannel,
@@ -57,6 +51,8 @@ from roomkit.video.vision import OpenAIVisionConfig, OpenAIVisionProvider
 from roomkit.voice.pipeline import AudioPipelineConfig, EnergyVADProvider
 from roomkit.voice.stt import DeepgramConfig, DeepgramSTTProvider
 from roomkit.voice.tts import ElevenLabsConfig, ElevenLabsTTSProvider
+
+from shared import require_env, setup_logging
 
 logger = setup_logging("webrtc_video")
 # Suppress noisy transport logs

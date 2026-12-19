@@ -15,19 +15,12 @@ Requires:
     pip install roomkit[discord]
 
 Run with:
-    DISCORD_BOT_TOKEN=... uv run python examples/discord_bot.py
+    DISCORD_BOT_TOKEN=... uv run --locked --extra discord python -m messaging.discord_bot
 """
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
 import asyncio
-
-from shared import require_env, run_until_stopped, setup_logging
 
 from roomkit import (
     ChannelType,
@@ -44,6 +37,8 @@ from roomkit import (
 from roomkit.models import MediaContent
 from roomkit.providers.discord import DiscordBotProvider, DiscordConfig
 from roomkit.sources import DiscordGatewaySource
+
+from shared import require_env, run_until_stopped, setup_logging
 
 logger = setup_logging("discord_bot")
 

@@ -12,7 +12,7 @@ Shows:
   InboundResult.response_metadata
 
 Run with:
-    uv run python examples/hook_after_tool_round.py
+    uv run --locked python -m rooms.hook_after_tool_round
 """
 
 from __future__ import annotations
@@ -20,8 +20,6 @@ from __future__ import annotations
 import asyncio
 import json
 from typing import Any
-
-from shared import setup_logging
 
 from roomkit import (
     AIChannel,
@@ -38,6 +36,8 @@ from roomkit import (
 )
 from roomkit.providers.ai import AIResponse, AITool, AIToolCall, MockAIProvider
 from roomkit.tools import current_response_metadata
+
+from shared import setup_logging
 
 logger = setup_logging("hook_after_tool_round")
 

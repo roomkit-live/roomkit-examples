@@ -10,7 +10,7 @@ A BEFORE_BROADCAST hook stamps ``response_visibility`` on the trigger event
 so the AI's response is delivered only to the targeted WebSocket channel.
 
 Run with:
-    uv run python examples/response_visibility.py
+    uv run --locked python -m rooms.response_visibility
 """
 
 from __future__ import annotations

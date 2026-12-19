@@ -117,9 +117,7 @@ class WebSearchTool:
 
     async def _search_wikipedia(self, query: str) -> str:
         """Key-free encyclopedic lookup: full-text search then summary."""
-        async with httpx2.AsyncClient(
-            timeout=self._timeout, headers={"User-Agent": _UA}
-        ) as client:
+        async with httpx2.AsyncClient(timeout=self._timeout, headers={"User-Agent": _UA}) as client:
             try:
                 search = await client.get(
                     _WIKI_API,

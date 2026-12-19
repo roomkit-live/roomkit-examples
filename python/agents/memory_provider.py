@@ -8,7 +8,7 @@ history is included in AI context.  Shows three approaches:
 3. A provider that compacts the history between two tool rounds
 
 Run with:
-    uv run python examples/memory_provider.py
+    uv run --locked python -m agents.memory_provider
 """
 
 from __future__ import annotations

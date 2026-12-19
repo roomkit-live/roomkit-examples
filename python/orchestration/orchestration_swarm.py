@@ -8,7 +8,7 @@ Uses the ``Swarm`` orchestration strategy for automatic bidirectional
 handoff wiring.
 
 Run with:
-    uv run python examples/orchestration_swarm.py
+    uv run --locked python -m orchestration.orchestration_swarm
 """
 
 from __future__ import annotations

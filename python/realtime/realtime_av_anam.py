@@ -21,12 +21,12 @@ Run with an inline persona (avatar + voice + LLM):
     export ANAM_AVATAR_ID="your-avatar-id"
     export ANAM_VOICE_ID="your-voice-id"
     export ANAM_LLM_ID="your-llm-id"           # e.g. ANAM_GPT_4O_MINI_V1
-    uv run python examples/realtime_av_anam.py
+    uv run --locked --extra anam --extra local-audio --extra webrtc-aec python -m realtime.realtime_av_anam
 
 Or with a persona built in Anam Lab:
     export ANAM_API_KEY="your-api-key"
     export ANAM_PERSONA_ID="your-persona-id"
-    uv run python examples/realtime_av_anam.py
+    uv run --locked --extra anam --extra local-audio --extra webrtc-aec python -m realtime.realtime_av_anam
 
 The ids are listed at lab.anam.ai, or by the API with your key:
 GET https://api.anam.ai/v1/avatars, /v1/voices, /v1/llms, /v1/personas.
@@ -54,21 +54,9 @@ from __future__ import annotations
 
 import asyncio
 import os
-import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from shared import (
-    build_aec,
-    env_bool,
-    require_env,
-    run_until_stopped,
-    setup_console,
-    setup_logging,
-)
 
 from roomkit import RealtimeAudioVideoChannel, RoomKit
 from roomkit.providers.anam import AnamConfig, AnamRealtimeProvider
@@ -80,6 +68,15 @@ from roomkit.video.recorder import (
     VideoRecordingResult,
 )
 from roomkit.voice.backends import LocalAudioBackend
+
+from shared import (
+    build_aec,
+    env_bool,
+    require_env,
+    run_until_stopped,
+    setup_console,
+    setup_logging,
+)
 
 logger = setup_logging("realtime_av_anam")
 
@@ -100,9 +97,7 @@ class AvatarVideoWriter:
 
     def __init__(self, directory: Path) -> None:
         self._recorder = PyAVVideoRecorder()
-        self._config = VideoRecordingConfig(
-            storage=str(directory), codec="libx264", fps=AVATAR_FPS
-        )
+        self._config = VideoRecordingConfig(storage=str(directory), codec="libx264", fps=AVATAR_FPS)
         self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="avatar-video")
         self._handle: VideoRecordingHandle | None = None
         self._failed = False

@@ -10,7 +10,7 @@ EditContent and DeleteContent. Shows:
   with ``metadata["deleted"]`` set
 
 Run with:
-    uv run python examples/edit_delete_messages.py
+    uv run --locked python -m messaging.edit_delete_messages
 """
 
 from __future__ import annotations
@@ -34,9 +34,7 @@ async def main() -> None:
     async def bob_recv(_conn: str, event: RoomEvent) -> None:
         bob_inbox.append(event)
 
-    ws_alice.register_connection(
-        "alice-conn", lambda _c, _e: asyncio.sleep(0), room_id="edit-room"
-    )
+    ws_alice.register_connection("alice-conn", lambda _c, _e: asyncio.sleep(0), room_id="edit-room")
     ws_bob.register_connection("bob-conn", bob_recv, room_id="edit-room")
 
     await kit.create_room(room_id="edit-room")

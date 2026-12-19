@@ -1,7 +1,7 @@
 """RoomKit quickstart — two WebSocket users chatting with an AI assistant.
 
 Run with:
-    uv run python examples/quickstart.py
+    uv run --locked python -m rooms.quickstart
 """
 
 from __future__ import annotations

@@ -16,23 +16,16 @@ metadata, then a follow-up that needs the image again, and shows what the
 model received and what the store kept.
 
 Run with:
-    uv run python examples/ai_attached_media.py              # offline, mock
-    ANTHROPIC_API_KEY=... uv run python examples/ai_attached_media.py anthropic
+    uv run --locked python -m agents.ai_attached_media              # offline, mock
+    ANTHROPIC_API_KEY=... uv run --locked python -m agents.ai_attached_media anthropic
 """
 
 from __future__ import annotations
-
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import argparse
 import asyncio
 import struct
 import zlib
-
-from shared import require_env, setup_logging
 
 from roomkit import (
     AIChannel,
@@ -46,6 +39,8 @@ from roomkit import (
 from roomkit.models import MediaContent
 from roomkit.providers.ai import AIImagePart, AIProvider, MockAIProvider
 from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
+
+from shared import require_env, setup_logging
 
 logger = setup_logging("ai_attached_media")
 
@@ -62,10 +57,7 @@ def red_square_png(size: int = 32) -> bytes:
 
     header = struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0)
     return (
-        b"\x89PNG\r\n\x1a\n"
-        + chunk(b"IHDR", header)
-        + chunk(b"IDAT", pixels)
-        + chunk(b"IEND", b"")
+        b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", pixels) + chunk(b"IEND", b"")
     )
 
 

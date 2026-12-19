@@ -6,7 +6,7 @@ the responses before it (ElevenLabs request stitching), and once without.
 Both land in WAV files so the two can be compared by ear; the debug log shows
 the stitching arguments each request carried.
 
-Run: ELEVENLABS_API_KEY=... uv run python examples/voice_elevenlabs_context.py
+Run: ELEVENLABS_API_KEY=... uv run --locked --extra elevenlabs python -m voice.tts.voice_elevenlabs_context
 Writes elevenlabs_with_context.wav and elevenlabs_without_context.wav into a
 fresh temporary directory, logged at the end. Requires
 ``pip install roomkit[elevenlabs]``; no audio device needed.
@@ -20,11 +20,11 @@ import tempfile
 import wave
 from pathlib import Path
 
-from shared import require_env, setup_logging
-
 from roomkit import RoomKit, VoiceChannel
 from roomkit.voice.backends import MockVoiceBackend
 from roomkit.voice.tts import ElevenLabsConfig, ElevenLabsTTSProvider
+
+from shared import require_env, setup_logging
 
 logger = setup_logging("voice_elevenlabs_context")
 logging.getLogger("roomkit.voice.tts.elevenlabs").setLevel(logging.DEBUG)

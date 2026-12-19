@@ -1,6 +1,6 @@
 """Load a canonical skill on demand over one bounded Gemini Live connection.
 
-    GEMINI_API_KEY=... uv run --extra realtime-gemini python examples/realtime_skills.py
+    GEMINI_API_KEY=... uv run --extra realtime-gemini python -m realtime.realtime_skills
 
 Text input and captured audio exercise skill delivery, not microphone recognition.
 The example uses the bundled code-review skill without changing its instructions.
@@ -15,19 +15,17 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
-import sys
 import tempfile
 from pathlib import Path
 from typing import Any
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from realtime_tool_search import write_evidence
-from shared import IncomingScenarioBackend, require_env
-
 from roomkit import HookTrigger, RealtimeVoiceChannel, RoomKit, VoiceTrace
 from roomkit.providers.gemini import GeminiLiveProvider
 from roomkit.skills import SkillRegistry
+
+from shared import IncomingScenarioBackend, require_env
+
+from .realtime_tool_search import write_evidence
 
 logger = logging.getLogger("roomkit.examples.realtime_skills")
 
@@ -35,7 +33,9 @@ logger = logging.getLogger("roomkit.examples.realtime_skills")
 async def main() -> None:
     api_key = require_env("GEMINI_API_KEY")["GEMINI_API_KEY"]
     registry = SkillRegistry()
-    await asyncio.to_thread(registry.discover, Path(__file__).parent / "skills")
+    await asyncio.to_thread(
+        registry.discover, Path(__file__).resolve().parents[1] / "tools" / "skills" / "resources"
+    )
     output = Path(await asyncio.to_thread(tempfile.mkdtemp, prefix="realtime-skills-"))
     provider = GeminiLiveProvider(api_key=api_key, model="gemini-3.8-live")
     backend = IncomingScenarioBackend(capture_sample_rate=24000)

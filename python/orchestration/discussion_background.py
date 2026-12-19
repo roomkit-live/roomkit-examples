@@ -17,21 +17,16 @@ Each run prints when each agent spoke. The models are scripted and the long
 job is a tool that takes three seconds: no key needed.
 
 Run with:
-    uv run python examples/discussion_background.py
+    uv run --locked python -m orchestration.discussion_background
 """
 
 from __future__ import annotations
 
 import asyncio
 import logging
-import sys
 import time
 from datetime import UTC, datetime
-from pathlib import Path
 from typing import Any
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from shared import setup_logging
 
 from roomkit import (
     Agent,
@@ -45,6 +40,8 @@ from roomkit import (
 )
 from roomkit.providers.ai import AIResponse, AIToolCall, MockAIProvider
 from roomkit.tasks import BACKGROUND_TOOL
+
+from shared import setup_logging
 
 setup_logging("discussion_background")
 logging.getLogger("roomkit").setLevel(logging.WARNING)

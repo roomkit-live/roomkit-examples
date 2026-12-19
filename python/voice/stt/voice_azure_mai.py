@@ -26,26 +26,21 @@ Environment variables:
     TEXT                  What to say (default: an English sentence)
 
 Run with:
-    uv run --extra azure-speech python examples/voice_azure_mai.py
+    uv run --extra azure-speech python -m voice.stt.voice_azure_mai
 """
 
 from __future__ import annotations
-
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import asyncio
 import os
 import time
 from collections.abc import AsyncIterator
 
-from shared import require_env, setup_logging
-
 from roomkit.voice import AudioChunk
 from roomkit.voice.stt import AzureMAISTTConfig, AzureMAISTTProvider
 from roomkit.voice.tts import AzureSpeechTTSConfig, AzureSpeechTTSProvider
+
+from shared import require_env, setup_logging
 
 logger = setup_logging("voice_azure_mai")
 

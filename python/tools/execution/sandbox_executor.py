@@ -10,7 +10,7 @@ model chooses, arbitrary bash included, directly on this machine, as your
 user, without asking. It starts in a fresh temporary directory (deleted on
 exit), but nothing stops a command from leaving it. Run it only where that
 is acceptable. For real isolation, see ``roomkit-sandbox``, which runs the
-same tools in a Docker/Kubernetes container (``examples/sandbox_docker.py``).
+same tools in a Docker/Kubernetes container (``tools/execution/sandbox_docker.py``).
 
 Uses CLIChannel for interactive exploration. Try asking:
   - "Clone the repo https://github.com/rtk-ai/rtk and show its README"
@@ -19,7 +19,7 @@ Uses CLIChannel for interactive exploration. Try asking:
   - "Show me its git log"
 
 Run with:
-    ANTHROPIC_API_KEY=sk-... uv run python examples/sandbox_executor.py
+    ANTHROPIC_API_KEY=sk-... uv run --locked python -m tools.execution.sandbox_executor
 """
 
 from __future__ import annotations
@@ -29,14 +29,8 @@ import os
 import shlex
 import signal
 import subprocess
-import sys
 import tempfile
-from pathlib import Path
 from typing import Any
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from shared import log_tool_call, require_env
 
 from roomkit import (
     AIChannel,
@@ -49,6 +43,8 @@ from roomkit import (
 )
 from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
 from roomkit.sandbox import SANDBOX_TOOL_SCHEMAS
+
+from shared import log_tool_call, require_env
 
 # Only the tools _build_command implements: announcing write, edit or delete
 # would let the model call tools that do nothing.
@@ -76,9 +72,7 @@ class LocalSandboxExecutor(SandboxExecutor):
     def __init__(self, workdir: str) -> None:
         self._workdir = workdir
 
-    async def execute(
-        self, command: str, arguments: dict[str, Any] | None = None
-    ) -> SandboxResult:
+    async def execute(self, command: str, arguments: dict[str, Any] | None = None) -> SandboxResult:
         args = arguments or {}
         try:
             cmd = self._build_command(command, args)

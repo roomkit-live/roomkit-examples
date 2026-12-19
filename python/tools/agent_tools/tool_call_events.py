@@ -13,7 +13,7 @@ TOOL_CALL_END ephemeral events during tool execution. Shows:
 - publish_tool_call() for manual broadcasting (e.g., custom agents)
 
 Run with:
-    uv run python examples/tool_call_events.py
+    uv run --locked python -m tools.agent_tools.tool_call_events
 """
 
 from __future__ import annotations

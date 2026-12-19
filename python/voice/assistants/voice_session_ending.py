@@ -1,6 +1,6 @@
 """A call that ends by itself: after a silence, or when the model hangs up.
 
-    uv run python examples/voice_session_ending.py
+    uv run --locked python -m voice.assistants.voice_session_ending
 
 ``SessionEnding`` has a voice channel end a session nobody uses any more.
 Silence is not counted while the assistant speaks, nor while a tool or a
@@ -17,16 +17,12 @@ max_duration_seconds=900)``.
 from __future__ import annotations
 
 import asyncio
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from shared import setup_logging
 
 from roomkit import RealtimeVoiceChannel, RoomKit
 from roomkit.voice import SessionEnding
 from roomkit.voice.realtime import MockRealtimeProvider, MockRealtimeTransport
+
+from shared import setup_logging
 
 logger = setup_logging("voice_session_ending")
 

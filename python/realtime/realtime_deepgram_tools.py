@@ -17,7 +17,7 @@ Requirements:
     pip install roomkit[realtime-deepgram,local-audio,webrtc-aec]
 
 Run with:
-    DEEPGRAM_API_KEY=... uv run python examples/realtime_deepgram_tools.py
+    DEEPGRAM_API_KEY=... uv run --locked --extra realtime-deepgram --extra local-audio --extra webrtc-aec python -m realtime.realtime_deepgram_tools
 
 Environment variables:
     DEEPGRAM_API_KEY      (required) Deepgram API key
@@ -40,10 +40,10 @@ from __future__ import annotations
 import asyncio
 import json
 import os
-import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+from roomkit import RealtimeVoiceChannel, RoomKit
+from roomkit.providers.deepgram import DeepgramAgentConfig, DeepgramAgentProvider
+from roomkit.voice.backends import LocalAudioBackend
 
 from shared import (
     build_aec,
@@ -54,10 +54,6 @@ from shared import (
     setup_console,
     setup_logging,
 )
-
-from roomkit import RealtimeVoiceChannel, RoomKit
-from roomkit.providers.deepgram import DeepgramAgentConfig, DeepgramAgentProvider
-from roomkit.voice.backends import LocalAudioBackend
 
 logger = setup_logging("realtime_deepgram_tools")
 

@@ -8,7 +8,7 @@ event system and the mark_read/mark_all_read store methods. Shows:
 - Subscribing to read receipt events
 
 Run with:
-    uv run python examples/read_receipts.py
+    uv run --locked python -m messaging.read_receipts
 """
 
 from __future__ import annotations

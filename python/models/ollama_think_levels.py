@@ -29,7 +29,7 @@ succeeds (e.g. no Ollama server at ``OLLAMA_HOST``, or an unknown model).
 
 Run with:
     OLLAMA_HOST=http://localhost:11434 OLLAMA_MODEL=qwen3:8b \\
-        uv run python examples/ollama_think_levels.py
+        uv run --locked python -m models.ollama_think_levels
 """
 
 from __future__ import annotations
@@ -38,12 +38,7 @@ import asyncio
 import os
 import sys
 import time
-from pathlib import Path
 from typing import Any
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from shared import setup_logging  # noqa: E402
 
 from roomkit.providers.ai import AIContext, AIMessage  # noqa: E402
 from roomkit.providers.ollama import (  # noqa: E402
@@ -51,6 +46,8 @@ from roomkit.providers.ollama import (  # noqa: E402
     OllamaConfig,
     ThinkEffort,
 )
+
+from shared import setup_logging  # noqa: E402
 
 setup_logging("ollama_think_levels")
 
@@ -112,9 +109,7 @@ async def main() -> None:
 
     print(f"\nThink-level benchmark — model={model} host={host}")
     print(f"Prompt: {_PROMPT}")
-    print(
-        "Five generations of up to 4,096 tokens each: a minute or two on a GPU, more on a CPU.\n"
-    )
+    print("Five generations of up to 4,096 tokens each: a minute or two on a GPU, more on a CPU.\n")
 
     rows: list[dict[str, Any]] = []
     failed: list[str] = []
