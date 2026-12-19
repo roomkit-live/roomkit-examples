@@ -1,6 +1,6 @@
 # RoomKit examples
 
-Explore 374 Python programs and 101 Rust examples by topic. The four
+Explore 375 Python programs and 101 Rust examples by topic. The four
 examples below show the same tasks in both languages. Start with a room
 that pauses after inactivity and closes when its timer expires.
 
@@ -48,7 +48,7 @@ and permissions. Some programs can make calls or control the desktop.
 | Orchestration | [38](python/orchestration/README.md) | [4](rust/orchestration/README.md) |
 | Models | [27](python/models/README.md) | [1](rust/models/README.md) |
 | Tools and skills | [45](python/tools/README.md) | [23](rust/tools/README.md) |
-| Voice | [64](python/voice/README.md) | [1](rust/voice/README.md) |
+| Voice | [65](python/voice/README.md) | [1](rust/voice/README.md) |
 | Realtime voice | [35](python/realtime/README.md) | [2](rust/realtime/README.md) |
 | Telephony | [24](python/telephony/README.md) | — |
 | Conferencing | [16](python/conferencing/README.md) | [2](rust/conferencing/README.md) |
@@ -62,6 +62,7 @@ and permissions. Some programs can make calls or control the desktop.
 [Tools](rust/tools/README.md#roomkit-tools) and [Providers](rust/providers/README.md)
 have separate Rust packages with their own lockfiles and Rust 1.94 minimum.
 Python examples use optional dependencies in the existing topic directories.
+To try a local voice, [choose a ZONOS3 speaker](python/voice/README.md#zonos3-mini).
 
 | Try it | Python from `python/` | Rust from the indicated folder |
 | --- | --- | --- |

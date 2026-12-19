@@ -93,3 +93,39 @@ extra software and arguments before running an example.
 | Source | Scenario | Command |
 | --- | --- | --- |
 | [`mlx_audio_stt`](providers/mlx_audio_stt.py) | Transcribe a WAV recording on Apple silicon | `uv run --locked --extra providers python -m voice.providers.mlx_audio_stt --help` |
+| [`zonos_tts`](providers/zonos_tts.py) | List ZONOS3 Mini speakers and synthesize a WAV | `uv run --locked --extra providers python -m voice.providers.zonos_tts --list` |
+
+### ZONOS3 Mini
+
+Start the [ZONOS3 Mini server](https://github.com/Zyphra/ZONOS3-Mini) and open
+[Voice Studio](http://127.0.0.1:1919/studio). Run from `roomkit-examples/python/`.
+The first run builds the native extension from the pinned provider revision.
+
+```sh
+uv run --locked --extra providers python -m voice.providers.zonos_tts --voice Gaspard --text "Bonjour, je suis votre assistant virtuel."
+uv run --locked --extra providers python -m voice.providers.zonos_tts --voice Imogen --language en-GB --text "Hello from RoomKit." --output imogen.wav
+```
+
+Select an ID or unique name prefix from `--list`. Each run writes or replaces
+`zonos.wav` unless you supply `--output`. Add `--play` to listen with `afplay`
+or `aplay`. The example sends text to the selected server and needs no microphone.
+
+The default `--mode embedding` works with the supplied voices and uploaded
+embeddings. To compare a preset with its original recording as the reference,
+try `--mode reference` with the same `--seed` (default 42). The example leaves
+speaking rate and silence prefill at the server defaults. Forcing a high rate
+can cut off the last syllable of a sentence.
+
+For a faster delivery, try `--speed 1.2`. This speeds up the finished WAV
+by 20% while keeping the pitch and sample rate. Playback uses the same file.
+The default `--speed 1` saves the original audio. Other speeds use FFmpeg on
+your PATH or the optional `imageio-ffmpeg` package.
+
+```sh
+uv run --locked --extra providers --with imageio-ffmpeg python -m voice.providers.zonos_tts --voice Gaspard --mode reference --speed 1.2 --text "Bonjour, je suis votre assistant virtuel." --play
+```
+
+To include speakers cached by your own Studio session, set
+`ZONOS3_SESSION_ID` in your local environment to the `zvs.session` value
+from Studio's browser storage. Treat this value as private. The presets
+require no session ID.
