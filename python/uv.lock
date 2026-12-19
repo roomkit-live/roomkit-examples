@@ -6407,7 +6407,7 @@ requires-dist = [
     { name = "roomkit", extras = ["whatsapp-personal"], marker = "extra == 'whatsapp-personal'", git = "https://github.com/roomkit-live/roomkit.git?rev=67513b1664a1a5acbd43ad543535993dff980c24" },
     { name = "roomkit", extras = ["xai"], marker = "extra == 'xai'", git = "https://github.com/roomkit-live/roomkit.git?rev=67513b1664a1a5acbd43ad543535993dff980c24" },
     { name = "roomkit", extras = ["yolo"], marker = "extra == 'yolo'", git = "https://github.com/roomkit-live/roomkit.git?rev=67513b1664a1a5acbd43ad543535993dff980c24" },
-    { name = "roomkit-providers", marker = "extra == 'providers'", git = "https://github.com/roomkit-live/roomkit-providers.git?rev=9dd63eae43052cffe01f23f85c98c822686fb9a3" },
+    { name = "roomkit-providers", marker = "extra == 'providers'", git = "https://github.com/roomkit-live/roomkit-providers.git?rev=756d6a9a1ffe7ff9985ce44d5c17f100a435ea8a" },
     { name = "roomkit-tools", extras = ["roomkit"], marker = "extra == 'tools'", git = "https://github.com/roomkit-live/roomkit-tools.git?rev=12dfebb7efa81f451e04f7756df70b08a05afefd" },
     { name = "uvicorn", marker = "extra == 'web'" },
 ]
@@ -6424,7 +6424,7 @@ test = [
 [[package]]
 name = "roomkit-providers"
 version = "0.2.0"
-source = { git = "https://github.com/roomkit-live/roomkit-providers.git?rev=9dd63eae43052cffe01f23f85c98c822686fb9a3#9dd63eae43052cffe01f23f85c98c822686fb9a3" }
+source = { git = "https://github.com/roomkit-live/roomkit-providers.git?rev=756d6a9a1ffe7ff9985ce44d5c17f100a435ea8a#756d6a9a1ffe7ff9985ce44d5c17f100a435ea8a" }
 dependencies = [
     { name = "numpy" },
     { name = "roomkit" },

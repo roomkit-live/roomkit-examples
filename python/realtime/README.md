@@ -44,5 +44,51 @@ extra software and arguments before running an example.
 
 | Source | Scenario | Command |
 | --- | --- | --- |
+| [`audio_telemetry`](providers/audio_telemetry.py) | Send two simulated tracks or a Gemini Live call to [Monitor](#monitor-both-sides-of-a-call) | `uv run --locked --extra providers python -m realtime.providers.audio_telemetry` |
 | [`fish_realtime`](providers/fish_realtime.py) | Talk to Fish Audio with a headset and a demo order lookup | `uv run --locked --extra providers --extra local-audio --extra webrtc-aec python -m realtime.providers.fish_realtime` |
 | [`meta_realtime`](providers/meta_realtime.py) | Ask Muse about a demo shop using live voice | `uv run --locked --extra providers --extra local-audio --extra webrtc-aec python -m realtime.providers.meta_realtime` |
+
+### Monitor both sides of a call
+
+Start a receiver that accepts streaming HTTP POSTs with mono `audio/L16`.
+For [Audio Telemetry Studio](https://github.com/karmishhh/audio-telemetry-engine/pull/1),
+use the version with **Monitor** and open that tab at <http://127.0.0.1:8000>
+before starting the sender. Leave it open while the example runs.
+
+**Quick receiver check** — From `roomkit-examples/python/`, send two test tracks
+using only Python 3.12+ and curl. This path skips the SDK and the native build.
+
+```sh
+python3 realtime/providers/audio_telemetry.py --preview
+```
+
+**RoomKit publisher** — Send the same signals through `AudioTelemetry` with
+the following command. The first run builds the [pinned Rust bindings](https://github.com/roomkit-live/roomkit-providers/blob/756d6a9a1ffe7ff9985ce44d5c17f100a435ea8a/CONTRIBUTING.md#development-environment)
+and needs their native build tools, including Rust 1.98+ on Apple Silicon.
+
+```sh
+uv run --locked --extra providers python -m realtime.providers.audio_telemetry
+```
+
+Find the printed `roomkit-…` source. **Caller** and **Agent** overlap once,
+then take turns with a pause. The program uses the local `say` command on
+macOS and otherwise generates two tones. Tones show up on the level meters
+and spectrograms but may not trigger speech detection. This mode uses no
+microphone, speakers or API key. Click **Freeze view** before it ends to inspect it.
+
+**Gemini Live** — Set `GEMINI_API_KEY` in your environment, put on headphones
+and allow microphone access. The model and voice default to `gemini-3.8-live`
+and `Aoede`. Override them with `GEMINI_MODEL` and `GEMINI_VOICE`.
+
+```sh
+uv run --locked --extra providers --extra local-audio --extra webrtc-aec --extra realtime-gemini \
+  python -m realtime.providers.audio_telemetry --gemini
+```
+
+Gemini Live receives your voice and may incur charges. The local audio backend
+pairs each microphone frame with its echo cancellation reference, including
+silence. Monitor receives **Caller** and **Gemini** as separate 24 kHz tracks.
+Press Ctrl+C to stop both streams. Only share authorized audio with a trusted
+receiver. All three commands accept `--endpoint URL` to override the full upload URL,
+which defaults to `http://127.0.0.1:8000/v1/ingest`. Studio does not record audio
+on that route.
