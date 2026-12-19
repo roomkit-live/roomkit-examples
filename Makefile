@@ -9,3 +9,10 @@ test-python:
 
 check-rust:
 	uv run --no-project --python '>=3.12' python scripts/check_rust.py
+
+.PHONY: check-tools check-providers
+check-tools:
+	uv run --no-project --python '>=3.12' python scripts/check_integrations.py tools
+
+check-providers:
+	uv run --no-project --python '>=3.12' python scripts/check_integrations.py providers

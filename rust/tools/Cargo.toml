@@ -1,0 +1,133 @@
+[package]
+name = "roomkit-tools-examples"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+rust-version = "1.94"
+
+[workspace]
+resolver = "3"
+
+[profile.dev]
+debug = 0
+
+[features]
+native = ["dep:roomkit-tools-computer-use"]
+ocr = ["dep:roomkit-tools-ocr"]
+ocr-llama = ["dep:roomkit-tools-ocr-llama", "ocr"]
+ocr-rusto = ["dep:roomkit-tools-ocr-rusto", "ocr"]
+desktop = ["dep:roomkit", "dep:roomkit-ai", "dep:futures-util", "dep:roomkit-tools-roomkit", "dep:roomkit-tools-desktop"]
+
+[dependencies]
+futures-util = { version = "0.3", default-features = false, optional = true }
+roomkit = { version = "0.4.0", git = "https://github.com/roomkit-live/roomkit-rs", rev = "94387b80aa5d3118400e2b6ce460ac549dc89955", optional = true }
+roomkit-ai = { version = "0.4.0", git = "https://github.com/roomkit-live/roomkit-rs", rev = "94387b80aa5d3118400e2b6ce460ac549dc89955", optional = true }
+roomkit-tools-computer-use = { git = "https://github.com/roomkit-live/roomkit-tools", rev = "12dfebb7efa81f451e04f7756df70b08a05afefd", optional = true }
+roomkit-tools-desktop = { git = "https://github.com/roomkit-live/roomkit-tools", rev = "12dfebb7efa81f451e04f7756df70b08a05afefd", optional = true }
+roomkit-tools-ocr = { git = "https://github.com/roomkit-live/roomkit-tools", rev = "12dfebb7efa81f451e04f7756df70b08a05afefd", optional = true }
+roomkit-tools-ocr-llama = { git = "https://github.com/roomkit-live/roomkit-tools", rev = "12dfebb7efa81f451e04f7756df70b08a05afefd", optional = true }
+roomkit-tools-ocr-rusto = { git = "https://github.com/roomkit-live/roomkit-tools", rev = "12dfebb7efa81f451e04f7756df70b08a05afefd", optional = true }
+roomkit-tools-roomkit = { git = "https://github.com/roomkit-live/roomkit-tools", rev = "12dfebb7efa81f451e04f7756df70b08a05afefd", features = ["desktop"], optional = true }
+
+[dev-dependencies]
+base64 = { version = "0.23" }
+futures-core = { version = "0.3", default-features = false }
+roomkit-tools-code = { git = "https://github.com/roomkit-live/roomkit-tools", rev = "12dfebb7efa81f451e04f7756df70b08a05afefd" }
+roomkit-tools-docs = { git = "https://github.com/roomkit-live/roomkit-tools", rev = "12dfebb7efa81f451e04f7756df70b08a05afefd", default-features = false, features = ["files"] }
+roomkit-tools-fs = { git = "https://github.com/roomkit-live/roomkit-tools", rev = "12dfebb7efa81f451e04f7756df70b08a05afefd" }
+roomkit-tools-image = { git = "https://github.com/roomkit-live/roomkit-tools", rev = "12dfebb7efa81f451e04f7756df70b08a05afefd" }
+roomkit-tools-pdf = { git = "https://github.com/roomkit-live/roomkit-tools", rev = "12dfebb7efa81f451e04f7756df70b08a05afefd" }
+roomkit-tools-plans = { git = "https://github.com/roomkit-live/roomkit-tools", rev = "12dfebb7efa81f451e04f7756df70b08a05afefd" }
+roomkit-tools-process = { git = "https://github.com/roomkit-live/roomkit-tools", rev = "12dfebb7efa81f451e04f7756df70b08a05afefd" }
+roomkit-tools-search = { git = "https://github.com/roomkit-live/roomkit-tools", rev = "12dfebb7efa81f451e04f7756df70b08a05afefd", default-features = false, features = ["exa", "ollama", "openai"] }
+roomkit-tools-web = { git = "https://github.com/roomkit-live/roomkit-tools", rev = "12dfebb7efa81f451e04f7756df70b08a05afefd" }
+serde_json = { version = "1" }
+tempfile = { version = "3" }
+tokio = { version = "1", default-features = false, features = ["io-util", "macros", "net", "rt"] }
+tokio-util = { version = "0.7", default-features = false, features = ["rt"] }
+
+[[example]]
+name = "desktop_reports"
+path = "desktop/desktop_reports.rs"
+required-features = ["desktop"]
+test = true
+
+[[example]]
+name = "discover_files"
+path = "files/discover_files.rs"
+
+[[example]]
+name = "documentation"
+path = "files/documentation.rs"
+
+[[example]]
+name = "edit_orders"
+path = "files/edit_orders.rs"
+
+[[example]]
+name = "fetch_page"
+path = "web/fetch_page.rs"
+
+[[example]]
+name = "job_ends"
+path = "processes/job_ends.rs"
+
+[[example]]
+name = "native_window"
+path = "desktop/native_window.rs"
+required-features = ["native"]
+
+[[example]]
+name = "ocr_llama"
+path = "vision/ocr_llama.rs"
+required-features = ["ocr-llama"]
+
+[[example]]
+name = "ocr_rusto"
+path = "vision/ocr_rusto.rs"
+required-features = ["ocr-rusto"]
+
+[[example]]
+name = "outline_code"
+path = "files/outline_code.rs"
+
+[[example]]
+name = "patch_hours"
+path = "files/patch_hours.rs"
+
+[[example]]
+name = "plan_progress"
+path = "planning/plan_progress.rs"
+
+[[example]]
+name = "process_session"
+path = "processes/process_session.rs"
+
+[[example]]
+name = "read_file"
+path = "files/read_file.rs"
+
+[[example]]
+name = "read_output"
+path = "processes/read_output.rs"
+
+[[example]]
+name = "read_pdf"
+path = "files/read_pdf.rs"
+
+[[example]]
+name = "search_web"
+path = "web/search_web.rs"
+
+[[example]]
+name = "shell_background"
+path = "processes/shell_background.rs"
+
+[[example]]
+name = "shell_command"
+path = "processes/shell_command.rs"
+
+[[example]]
+name = "view_image"
+path = "vision/view_image.rs"

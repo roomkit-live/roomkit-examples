@@ -39,3 +39,10 @@ extra software and arguments before running an example.
 | [realtime_voice_local_rime](realtime_voice_local_rime.py) | Talk to Rime Prism using a local microphone and speakers (English) | `uv run --locked --extra rime --extra local-audio --extra webrtc-aec --extra console python -m realtime.realtime_voice_local_rime` |
 | [realtime_voice_local_xai](realtime_voice_local_xai.py) | Speech-to-speech with xAI Grok Realtime using local mic/speakers | `uv run --locked --extra websocket --extra local-audio --extra webrtc-aec python -m realtime.realtime_voice_local_xai` |
 | [realtime_voice_openai_image](realtime_voice_openai_image.py) | Show an image to a live OpenAI Realtime session | `uv run --locked --extra realtime-openai python -m realtime.realtime_voice_openai_image` |
+
+## RoomKit Providers
+
+| Source | Scenario | Command |
+| --- | --- | --- |
+| [`fish_realtime`](providers/fish_realtime.py) | Talk to Fish Audio with a headset and a demo order lookup | `uv run --locked --extra providers --extra local-audio --extra webrtc-aec python -m realtime.providers.fish_realtime` |
+| [`meta_realtime`](providers/meta_realtime.py) | Ask Muse about a demo shop using live voice | `uv run --locked --extra providers --extra local-audio --extra webrtc-aec python -m realtime.providers.meta_realtime` |

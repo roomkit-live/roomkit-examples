@@ -31,3 +31,10 @@ extra software and arguments before running an example.
 | [regenerate_answer](regenerate_answer.py) | Regenerate the agent's last answer | `uv run --locked python -m agents.regenerate_answer` |
 | [response_tracking](response_tracking.py) | Response tracking — every answer names the request it answers (RFC §8.5) | `uv run --locked python -m agents.response_tracking` |
 | [thought_after_turn](thought_after_turn.py) | A thought that lands after its turn ended still reaches the room | `uv run --locked python -m agents.thought_after_turn` |
+
+## RoomKit Providers
+
+| Source | Scenario | Command |
+| --- | --- | --- |
+| [`anthropic_agent`](providers/anthropic_agent.py) | Connect an agent to an Anthropic-compatible test service | `uv run --locked --extra providers python -m agents.providers.anthropic_agent` |
+| [`roomkit_agent`](providers/roomkit_agent.py) | Run a RoomKit agent against a local model fixture | `uv run --locked --extra providers python -m agents.providers.roomkit_agent` |

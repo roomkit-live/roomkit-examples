@@ -39,7 +39,7 @@ def check_candidate(sdk: Path) -> None:
     sdk = sdk.resolve()
     with tempfile.TemporaryDirectory() as scratch:
         folder = Path(scratch) / "rust"
-        shutil.copytree(RUST, folder, ignore=shutil.ignore_patterns("target"))
+        shutil.copytree(RUST, folder, symlinks=True, ignore=shutil.ignore_patterns("target"))
         manifest = folder / "Cargo.toml"
         source = manifest.read_text()
         for crate in ("roomkit", "roomkit-ai", "roomkit-acp", "roomkit-mcp", "roomkit-realtime"):

@@ -20,18 +20,31 @@ real desktop. Run only the commands for the features you want to try.
 | Topic | Programs | What you can try |
 | --- | ---: | --- |
 | [Rooms and hooks](rooms/README.md) | 20 | Create rooms, moderate messages and manage membership. |
-| [Messaging](messaging/README.md) | 30 | Connect SMS, chat applications and other messaging channels. |
-| [Agents](agents/README.md) | 24 | Build agents, steer turns and manage memory. |
-| [Orchestration](orchestration/README.md) | 32 | Coordinate specialists, handoffs and external agents. |
-| [Models](models/README.md) | 25 | Choose a provider and configure model requests. |
-| [Tools and skills](tools/README.md) | 29 | Run tools, serve MCP requests and expose skills. |
-| [Voice](voice/README.md) | 63 | Transcribe, synthesize and process audio. |
-| [Realtime voice](realtime/README.md) | 32 | Connect a live speech model to a voice channel. |
-| [Telephony](telephony/README.md) | 22 | Handle SIP calls and RTP media. |
+| [Messaging](messaging/README.md) | 32 | Connect SMS, chat applications and other messaging channels. |
+| [Agents](agents/README.md) | 26 | Build agents, steer turns and manage memory. |
+| [Orchestration](orchestration/README.md) | 38 | Coordinate specialists, handoffs and external agents. |
+| [Models](models/README.md) | 27 | Choose a provider and configure model requests. |
+| [Tools and skills](tools/README.md) | 45 | Run tools, serve MCP requests and expose skills. |
+| [Voice](voice/README.md) | 64 | Transcribe, synthesize and process audio. |
+| [Realtime voice](realtime/README.md) | 34 | Connect a live speech model to a voice channel. |
+| [Telephony](telephony/README.md) | 24 | Handle SIP calls and RTP media. |
 | [Conferencing](conferencing/README.md) | 16 | Manage meetings, participants and conference media. |
 | [Media](media/README.md) | 14 | Work with video, images and recordings. |
-| [Desktop](desktop/README.md) | 4 | Observe an interface or connect a screen assistant. |
+| [Desktop](desktop/README.md) | 11 | Observe an interface or connect a screen assistant. |
 | [Infrastructure](infrastructure/README.md) | 22 | Configure storage, telemetry and turn execution. |
+
+## Tools and Providers
+
+The `tools` and `providers` extras build the pinned Python bindings from
+source on first use. Install Rust 1.94+ and the native build tools listed in
+[Tools](https://github.com/roomkit-live/roomkit-tools/blob/main/guide/installation.md)
+and [Providers](https://github.com/roomkit-live/roomkit-providers/blob/main/CONTRIBUTING.md).
+The examples share the same Python environment definition as the SDK.
+
+- [Read a file with Tools](tools/README.md#roomkit-tools)
+- [Choose an AI provider](agents/README.md#roomkit-providers)
+- [Connect a voice model](realtime/README.md#roomkit-providers)
+- [Run a desktop example](desktop/README.md#roomkit-tools)
 
 ## Install only what you need
 

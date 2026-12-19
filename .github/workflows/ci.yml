@@ -16,3 +16,20 @@ jobs:
       - run: make check
         env:
           RUSTUP_TOOLCHAIN: "1.92.0"
+
+  rust-integrations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        package: [tools, providers]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+      - run: make check-${{ matrix.package }}
+      - run: cargo test --locked --manifest-path rust/providers/Cargo.toml --lib --example gpt_live --example tts_elevenlabs_speaker
+        if: matrix.package == 'providers'
+      - run: cargo test --locked --manifest-path rust/tools/Cargo.toml --features desktop --example desktop_reports
+        if: matrix.package == 'tools'

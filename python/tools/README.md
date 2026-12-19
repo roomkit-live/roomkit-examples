@@ -53,3 +53,24 @@ extra software and arguments before running an example.
 | [agent_skills_in_memory](skills/agent_skills_in_memory.py) | Skills from a store, a narrowed copy per agent, and the turn's measured footprint | `uv run --locked python -m tools.skills.agent_skills_in_memory` |
 | [skill_active_manifest](skills/skill_active_manifest.py) | A host manifest that knows what the room already loaded | `uv run --locked python -m tools.skills.skill_active_manifest` |
 | [skill_visibility](skills/skill_visibility.py) | Skill visibility — advertise less than you can activate | `uv run --locked --extra anthropic python -m tools.skills.skill_visibility` |
+
+## RoomKit Tools
+
+| Source | Scenario | Command |
+| --- | --- | --- |
+| [`discover_files`](files/discover_files.py) | List, search and read temporary files | `uv run --locked --extra tools python -m tools.files.discover_files` |
+| [`edit_file`](files/edit_file.py) | Create and edit a file in a temporary directory | `uv run --locked --extra tools python -m tools.files.edit_file` |
+| [`patch_files`](files/patch_files.py) | Preview and apply a batch of edits | `uv run --locked --extra tools python -m tools.files.patch_files` |
+| [`roomkit_code`](files/roomkit_code.py) | Find and repair a bug with five file tools | `uv run --locked --extra tools --extra vllm python -m tools.files.roomkit_code` |
+| [`roomkit_docs`](files/roomkit_docs.py) | Search a small collection of local documentation | `uv run --locked --extra tools --extra vllm python -m tools.files.roomkit_docs` |
+| [`roomkit_image`](vision/roomkit_image.py) | Send image pixels to a vision model | `uv run --locked --extra tools --extra vllm python -m tools.vision.roomkit_image` |
+| [`roomkit_job_ends`](processes/roomkit_job_ends.py) | Notify an agent when a background process finishes | `uv run --locked --extra tools --extra vllm python -m tools.processes.roomkit_job_ends` |
+| [`roomkit_ocr`](vision/roomkit_ocr.py) | Read a local image using RustO or a local OCR server | `uv run --locked --extra tools --extra vllm python -m tools.vision.roomkit_ocr --help` |
+| [`roomkit_outline`](files/roomkit_outline.py) | Locate a method and edit just that range of code | `uv run --locked --extra tools --extra vllm python -m tools.files.roomkit_outline` |
+| [`roomkit_output`](processes/roomkit_output.py) | Retrieve a truncated process log | `uv run --locked --extra tools --extra vllm python -m tools.processes.roomkit_output` |
+| [`roomkit_read`](files/roomkit_read.py) | Read a temporary file through an agent | `uv run --locked --extra tools --extra vllm python -m tools.files.roomkit_read` |
+| [`roomkit_search`](web/roomkit_search.py) | Search fixture pages through a local server | `uv run --locked --extra tools --extra vllm python -m tools.web.roomkit_search` |
+| [`roomkit_shell_background`](processes/roomkit_shell_background.py) | Track a shell command running in the background | `uv run --locked --extra tools --extra vllm python -m tools.processes.roomkit_shell_background` |
+| [`roomkit_web`](web/roomkit_web.py) | Fetch a page from a local HTTP server | `uv run --locked --extra tools --extra vllm python -m tools.web.roomkit_web` |
+| [`run_process`](processes/run_process.py) | Run a process and collect its output | `uv run --locked --extra tools python -m tools.processes.run_process` |
+| [`run_shell`](processes/run_shell.py) | Execute a local shell command | `uv run --locked --extra tools python -m tools.processes.run_shell` |

@@ -29,3 +29,10 @@ extra software and arguments before running an example.
 | [voice_sip_local_agent](voice_sip_local_agent.py) | SIP calls routed to a fully local AI agent (no cloud APIs) | `uv run --locked --extra sip --extra openai --extra sherpa-onnx python -m telephony.voice_sip_local_agent` |
 | [voice_sip_packet_loss](voice_sip_packet_loss.py) | SIP voice backend with packet loss concealment (PLC) | `uv run --locked --extra sip python -m telephony.voice_sip_packet_loss` |
 | [voice_sip_play_prompt](voice_sip_play_prompt.py) | Play a pre-recorded WAV prompt to a caller while the AI stays silent | `uv run --locked --extra sip python -m telephony.voice_sip_play_prompt` |
+
+## RoomKit Tools
+
+| Source | Scenario | Command |
+| --- | --- | --- |
+| [`roomkit_sip_loopback`](tools/roomkit_sip_loopback.py) | Connect two local SIP endpoints with scripted speech | `uv run --locked --extra tools --extra sip python -m telephony.tools.roomkit_sip_loopback` |
+| [`telephony_controls`](tools/telephony_controls.py) | Transfer a call between local endpoints | `uv run --locked --extra tools --extra sip python -m telephony.tools.telephony_controls` |

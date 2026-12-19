@@ -37,3 +37,10 @@ extra software and arguments before running an example.
 | [webhook_signature_verification](webhook_signature_verification.py) | Verifying a webhook signature before trusting its payload | `uv run --locked python -m messaging.webhook_signature_verification` |
 | [websocket_streaming](websocket_streaming.py) | WebSocket streaming text delivery | `uv run --locked python -m messaging.websocket_streaming` |
 | [whatsapp_personal_neonize](whatsapp_personal_neonize.py) | WhatsApp Personal example — bidirectional messaging via neonize | `uv run --locked --extra whatsapp-personal python -m messaging.whatsapp_personal_neonize` |
+
+## RoomKit Providers
+
+| Source | Scenario | Command |
+| --- | --- | --- |
+| [`whatsapp_personal`](whatsapp/whatsapp_personal.py) | Use a linked WhatsApp test device | `uv run --locked --extra providers python messaging/whatsapp/whatsapp_personal.py --help` |
+| [`whatsapp_video_echo`](whatsapp/whatsapp_video_echo.py) | Echo a video call from an approved contact | `uv run --locked --extra providers python messaging/whatsapp/whatsapp_video_echo.py --help` |

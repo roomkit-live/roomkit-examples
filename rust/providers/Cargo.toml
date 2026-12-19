@@ -1,0 +1,279 @@
+[package]
+name = "roomkit-providers-examples"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+rust-version = "1.94"
+
+[workspace]
+resolver = "3"
+
+[profile.dev]
+debug = 0
+
+[lib]
+name = "shared"
+path = "shared/lib.rs"
+
+[features]
+transcribe-cpp = ["dep:roomkit-providers-transcribe-cpp"]
+transcribe-vulkan = ["transcribe-cpp", "roomkit-providers-transcribe-cpp/vulkan"]
+nemotron = ["dep:roomkit-providers-nemotron", "dep:roomkit-providers-local-models"]
+smart-turn = ["dep:roomkit-providers-smart-turn", "dep:roomkit-providers-local-models"]
+sherpa-onnx = ["dep:roomkit-providers-sherpa-onnx", "dep:roomkit-providers-pocket-tts", "dep:roomkit-providers-local-models"]
+local-video = ["dep:roomkit-providers-local-video", "dep:roomkit-providers-object-detection", "dep:roomkit-tools-desktop", "dep:tokio-util", "roomkit-providers-llamacpp/vision"]
+local-audio = ["dep:roomkit-providers-local-audio", "dep:roomkit-providers-phonon", "dep:terminal_size", "dep:unicode-width"]
+webrtc-aec = ["local-audio", "roomkit-providers-local-audio/webrtc-aec"]
+webrtc-agc = ["local-audio", "roomkit-providers-local-audio/webrtc-agc"]
+microphone = ["local-audio"]
+recorder = ["dep:roomkit-providers-ffmpeg", "dep:ffmpeg-next", "dep:minifb", "dep:roomkit-providers-overlay", "dep:roomkit-providers-transcribe-cpp", "dep:roomkit-providers-local-audio", "dep:roomkit-providers-local-video"]
+conference = ["dep:roomkit-providers-livekit", "dep:livekit", "dep:livekit-token", "dep:prost", "dep:livekit-protocol", "dep:uuid", "dep:roomkit-providers-sherpa-onnx"]
+webcam = ["dep:roomkit-providers-local-video", "dep:roomkit-providers-object-detection", "dep:roomkit-providers-overlay", "dep:minifb"]
+postgres = ["dep:roomkit-providers-postgres"]
+redis = ["dep:roomkit-providers-redis", "dep:redis"]
+
+[dependencies]
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "query", "tokio", "ws"] }
+base64 = { version = "0.22" }
+ffmpeg-next = { version = "9.1", default-features = false, features = ["format", "software-resampling", "software-scaling"], optional = true }
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+livekit = { version = "0.13", features = ["rustls-tls-webpki-roots"], optional = true }
+livekit-protocol = { version = "0.11", optional = true }
+livekit-token = { version = "0.6.1", optional = true }
+minifb = { version = "0.28", default-features = false, features = ["x11"], optional = true }
+prost = { version = "0.14", optional = true }
+redis = { version = "1.8.2", default-features = false, features = ["connection-manager", "streams", "tls-rustls-webpki-roots", "tokio-rustls-comp"], optional = true }
+roomkit = { version = "0.4.0", git = "https://github.com/roomkit-live/roomkit-rs", rev = "6f77088f617f64fc3dab6cc78619f8a12904fcd9" }
+roomkit-ai = { version = "0.4.0", git = "https://github.com/roomkit-live/roomkit-rs", rev = "6f77088f617f64fc3dab6cc78619f8a12904fcd9" }
+roomkit-providers-anthropic = { git = "https://github.com/roomkit-live/roomkit-providers", rev = "9dd63eae43052cffe01f23f85c98c822686fb9a3" }
+roomkit-providers-ffmpeg = { git = "https://github.com/roomkit-live/roomkit-providers", rev = "9dd63eae43052cffe01f23f85c98c822686fb9a3", optional = true }
+roomkit-providers-livekit = { git = "https://github.com/roomkit-live/roomkit-providers", rev = "9dd63eae43052cffe01f23f85c98c822686fb9a3", optional = true }
+roomkit-providers-local-audio = { git = "https://github.com/roomkit-live/roomkit-providers", rev = "9dd63eae43052cffe01f23f85c98c822686fb9a3", optional = true }
+roomkit-providers-local-models = { git = "https://github.com/roomkit-live/roomkit-providers", rev = "9dd63eae43052cffe01f23f85c98c822686fb9a3", optional = true }
+roomkit-providers-local-video = { git = "https://github.com/roomkit-live/roomkit-providers", rev = "9dd63eae43052cffe01f23f85c98c822686fb9a3", optional = true }
+roomkit-providers-nemotron = { git = "https://github.com/roomkit-live/roomkit-providers", rev = "9dd63eae43052cffe01f23f85c98c822686fb9a3", optional = true }
+roomkit-providers-object-detection = { git = "https://github.com/roomkit-live/roomkit-providers", rev = "9dd63eae43052cffe01f23f85c98c822686fb9a3", optional = true }
+roomkit-providers-openai = { git = "https://github.com/roomkit-live/roomkit-providers", rev = "9dd63eae43052cffe01f23f85c98c822686fb9a3" }
+roomkit-providers-overlay = { git = "https://github.com/roomkit-live/roomkit-providers", rev = "9dd63eae43052cffe01f23f85c98c822686fb9a3", optional = true }
+roomkit-providers-phonon = { git = "https://github.com/roomkit-live/roomkit-providers", rev = "9dd63eae43052cffe01f23f85c98c822686fb9a3", optional = true }
+roomkit-providers-pocket-tts = { git = "https://github.com/roomkit-live/roomkit-providers", rev = "9dd63eae43052cffe01f23f85c98c822686fb9a3", optional = true }
+roomkit-providers-postgres = { git = "https://github.com/roomkit-live/roomkit-providers", rev = "9dd63eae43052cffe01f23f85c98c822686fb9a3", optional = true }
+roomkit-providers-redis = { git = "https://github.com/roomkit-live/roomkit-providers", rev = "9dd63eae43052cffe01f23f85c98c822686fb9a3", optional = true }
+roomkit-providers-sherpa-onnx = { git = "https://github.com/roomkit-live/roomkit-providers", rev = "9dd63eae43052cffe01f23f85c98c822686fb9a3", optional = true }
+roomkit-providers-smart-turn = { git = "https://github.com/roomkit-live/roomkit-providers", rev = "9dd63eae43052cffe01f23f85c98c822686fb9a3", optional = true }
+roomkit-providers-sqlite = { git = "https://github.com/roomkit-live/roomkit-providers", rev = "9dd63eae43052cffe01f23f85c98c822686fb9a3" }
+roomkit-providers-transcribe-cpp = { git = "https://github.com/roomkit-live/roomkit-providers", rev = "9dd63eae43052cffe01f23f85c98c822686fb9a3", optional = true }
+roomkit-tools-desktop = { git = "https://github.com/roomkit-live/roomkit-tools", rev = "676e586c7fe11fc3039adb3af065d98fa02d9fc5", version = "0.6.0", optional = true }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1" }
+terminal_size = { version = "0.4", optional = true }
+tokio = { version = "1", default-features = false, features = ["rt", "rt-multi-thread", "macros", "sync", "time", "net", "io-util"] }
+tokio-tungstenite = { version = "0.30", default-features = false, features = ["connect"] }
+tokio-util = { version = "0.7", optional = true }
+tungstenite = { version = "0.29", default-features = false }
+unicode-width = { version = "0.2", optional = true }
+uuid = { version = "1", default-features = false, features = ["v4"], optional = true }
+
+[dev-dependencies]
+bytes = { version = "1" }
+hound = { version = "3.5" }
+image = { version = "0.25.10", default-features = false, features = ["jpeg"] }
+opentelemetry = { version = "0.33", default-features = false, features = ["metrics", "trace"] }
+opentelemetry_sdk = { version = "0.33", default-features = false, features = ["metrics", "testing", "trace"] }
+reqwest = { version = "0.13", default-features = false, features = ["json", "query", "rustls-no-provider"] }
+roomkit-mcp = { version = "0.4.0", git = "https://github.com/roomkit-live/roomkit-rs", rev = "6f77088f617f64fc3dab6cc78619f8a12904fcd9" }
+roomkit-providers-client = { git = "https://github.com/roomkit-live/roomkit-providers", rev = "9dd63eae43052cffe01f23f85c98c822686fb9a3", features = ["harness"] }
+roomkit-providers-deepgram = { git = "https://github.com/roomkit-live/roomkit-providers", rev = "9dd63eae43052cffe01f23f85c98c822686fb9a3" }
+roomkit-providers-elevenlabs = { git = "https://github.com/roomkit-live/roomkit-providers", rev = "9dd63eae43052cffe01f23f85c98c822686fb9a3" }
+roomkit-providers-fish-audio = { git = "https://github.com/roomkit-live/roomkit-providers", rev = "9dd63eae43052cffe01f23f85c98c822686fb9a3" }
+roomkit-providers-gemini = { git = "https://github.com/roomkit-live/roomkit-providers", rev = "9dd63eae43052cffe01f23f85c98c822686fb9a3", features = ["live"] }
+roomkit-providers-gradium = { git = "https://github.com/roomkit-live/roomkit-providers", rev = "9dd63eae43052cffe01f23f85c98c822686fb9a3" }
+roomkit-providers-http = { git = "https://github.com/roomkit-live/roomkit-providers", rev = "9dd63eae43052cffe01f23f85c98c822686fb9a3" }
+roomkit-providers-jev = { git = "https://github.com/roomkit-live/roomkit-providers", rev = "9dd63eae43052cffe01f23f85c98c822686fb9a3" }
+roomkit-providers-llamacpp = { git = "https://github.com/roomkit-live/roomkit-providers", rev = "9dd63eae43052cffe01f23f85c98c822686fb9a3", features = ["voice"] }
+roomkit-providers-meta = { git = "https://github.com/roomkit-live/roomkit-providers", rev = "9dd63eae43052cffe01f23f85c98c822686fb9a3" }
+roomkit-providers-mlx = { git = "https://github.com/roomkit-live/roomkit-providers", rev = "9dd63eae43052cffe01f23f85c98c822686fb9a3" }
+roomkit-providers-openai = { git = "https://github.com/roomkit-live/roomkit-providers", rev = "9dd63eae43052cffe01f23f85c98c822686fb9a3", features = ["live"] }
+roomkit-providers-opentelemetry = { git = "https://github.com/roomkit-live/roomkit-providers", rev = "9dd63eae43052cffe01f23f85c98c822686fb9a3" }
+roomkit-providers-system-one = { git = "https://github.com/roomkit-live/roomkit-providers", rev = "9dd63eae43052cffe01f23f85c98c822686fb9a3" }
+roomkit-providers-webrtc = { git = "https://github.com/roomkit-live/roomkit-providers", rev = "9dd63eae43052cffe01f23f85c98c822686fb9a3" }
+roomkit-providers-websocket = { git = "https://github.com/roomkit-live/roomkit-providers", rev = "9dd63eae43052cffe01f23f85c98c822686fb9a3" }
+roomkit-realtime = { version = "0.4.0", git = "https://github.com/roomkit-live/roomkit-rs", rev = "6f77088f617f64fc3dab6cc78619f8a12904fcd9" }
+tempfile = { version = "3" }
+tokio = { version = "1", default-features = false, features = ["io-std", "io-util", "macros", "process", "rt-multi-thread", "signal", "test-util"] }
+tracing = { version = "0.1", default-features = false }
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt"] }
+
+[patch.crates-io]
+tokio-postgres = { git = "https://github.com/sboily/rust-postgres", rev = "068bbab6cf2bd3867aa897d1e296126dfed650f8" }
+postgres-types = { git = "https://github.com/sboily/rust-postgres", rev = "068bbab6cf2bd3867aa897d1e296126dfed650f8" }
+postgres-protocol = { git = "https://github.com/sboily/rust-postgres", rev = "068bbab6cf2bd3867aa897d1e296126dfed650f8" }
+
+[[example]]
+name = "agent_fallback"
+path = "agents/agent_fallback.rs"
+
+[[example]]
+name = "agent_skills"
+path = "agents/agent_skills.rs"
+
+[[example]]
+name = "agent_tool_history"
+path = "tools/agent_tool_history.rs"
+
+[[example]]
+name = "agent_tool_search"
+path = "tools/agent_tool_search.rs"
+
+[[example]]
+name = "agent_tools"
+path = "tools/agent_tools.rs"
+
+[[example]]
+name = "ai_response_schema"
+path = "models/ai_response_schema.rs"
+
+[[example]]
+name = "anthropic_agent"
+path = "agents/anthropic_agent.rs"
+
+[[example]]
+name = "behind_a_proxy"
+path = "models/behind_a_proxy.rs"
+
+[[example]]
+name = "close_from_a_tool"
+path = "tools/close_from_a_tool.rs"
+
+[[example]]
+name = "decisions"
+path = "models/decisions.rs"
+
+[[example]]
+name = "gpt_live"
+path = "voice/gpt_live.rs"
+test = true
+
+[[example]]
+name = "gradium_dialogue"
+path = "voice/gradium_dialogue.rs"
+
+[[example]]
+name = "livekit_conference"
+path = "media/livekit_conference/main.rs"
+required-features = ["conference"]
+
+[[example]]
+name = "local_messages"
+path = "models/local_messages.rs"
+
+[[example]]
+name = "local_server"
+path = "models/local_server.rs"
+
+[[example]]
+name = "managed_gguf"
+path = "models/managed_gguf.rs"
+
+[[example]]
+name = "mcp_tools"
+path = "tools/mcp_tools.rs"
+
+[[example]]
+name = "muse_chat"
+path = "models/muse_chat.rs"
+
+[[example]]
+name = "muse_image"
+path = "models/muse_image.rs"
+
+[[example]]
+name = "one_trace"
+path = "infrastructure/one_trace.rs"
+
+[[example]]
+name = "openai_agent"
+path = "agents/openai_agent.rs"
+
+[[example]]
+name = "realtime_voice_local_fish_audio"
+path = "voice/gpt_live/realtime_voice_local_fish_audio.rs"
+required-features = ["local-audio"]
+
+[[example]]
+name = "realtime_voice_local_openai_live"
+path = "voice/gpt_live/realtime_voice_local_openai_live.rs"
+required-features = ["local-audio"]
+
+[[example]]
+name = "realtime_voice_openai_image"
+path = "voice/gpt_live/realtime_voice_openai_image.rs"
+required-features = ["local-audio"]
+
+[[example]]
+name = "room_media_recorder"
+path = "media/room_media_recorder.rs"
+required-features = ["recorder"]
+
+[[example]]
+name = "room_on_postgres"
+path = "infrastructure/room_on_postgres.rs"
+required-features = ["postgres"]
+
+[[example]]
+name = "room_on_sqlite"
+path = "infrastructure/room_on_sqlite.rs"
+
+[[example]]
+name = "server_agent"
+path = "servers/server_agent.rs"
+
+[[example]]
+name = "streamed_answer"
+path = "models/streamed_answer.rs"
+
+[[example]]
+name = "stt_deepgram_mic"
+path = "voice/stt_deepgram_mic/main.rs"
+required-features = ["microphone"]
+
+[[example]]
+name = "tool_call_intent"
+path = "tools/tool_call_intent.rs"
+
+[[example]]
+name = "tts_elevenlabs_speaker"
+path = "voice/tts_elevenlabs_speaker/main.rs"
+
+[[example]]
+name = "two_processes"
+path = "infrastructure/two_processes.rs"
+required-features = ["redis"]
+
+[[example]]
+name = "voice_channel"
+path = "voice/voice_channel/main.rs"
+test = true
+required-features = ["local-audio"]
+
+[[example]]
+name = "voice_local_agent"
+path = "voice/voice_local_agent/main.rs"
+test = true
+required-features = ["local-audio"]
+
+[[example]]
+name = "wake_word"
+path = "voice/wake_word/main.rs"
+test = true
+required-features = ["local-audio", "sherpa-onnx"]
+
+[[example]]
+name = "web_chat"
+path = "servers/web_chat.rs"
+
+[[example]]
+name = "webcam"
+path = "media/webcam.rs"
+required-features = ["webcam"]

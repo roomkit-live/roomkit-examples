@@ -39,3 +39,14 @@ extra software and arguments before running an example.
 | [strategy_on_the_fly](strategy_on_the_fly.py) | Change a room's orchestration while it lives: install_strategy / uninstall_strategy | `uv run --locked python -m orchestration.strategy_on_the_fly` |
 | [task_end_reason](task_end_reason.py) | A task that did not complete tells its requester why | `uv run --locked python -m orchestration.task_end_reason` |
 | [task_progress_note](task_progress_note.py) | An agent that knows how far its background task got, without a tool call | `uv run --locked python -m orchestration.task_progress_note` |
+
+## RoomKit Tools
+
+| Source | Scenario | Command |
+| --- | --- | --- |
+| [`roomkit_agents`](tools/roomkit_agents.py) | Resolve agents from static definitions or at runtime | `uv run --locked --extra tools --extra vllm python -m orchestration.tools.roomkit_agents` |
+| [`roomkit_automations`](tools/roomkit_automations.py) | Schedule a briefing using fixture data | `uv run --locked --extra tools --extra vllm python -m orchestration.tools.roomkit_automations` |
+| [`roomkit_background`](tools/roomkit_background.py) | Keep a conversation going during a code review | `uv run --locked --extra tools --extra vllm python -m orchestration.tools.roomkit_background` |
+| [`roomkit_delegate`](tools/roomkit_delegate.py) | Pass a read request to another agent and return its report | `uv run --locked --extra tools --extra vllm python -m orchestration.tools.roomkit_delegate` |
+| [`roomkit_event_sources`](tools/roomkit_event_sources.py) | Deliver native events to a RoomKit conversation | `uv run --locked --extra tools --extra vllm python -m orchestration.tools.roomkit_event_sources` |
+| [`roomkit_plans`](tools/roomkit_plans.py) | Create and update a plan during a conversation | `uv run --locked --extra tools --extra vllm python -m orchestration.tools.roomkit_plans` |

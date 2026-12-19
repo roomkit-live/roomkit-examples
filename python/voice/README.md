@@ -87,3 +87,9 @@ extra software and arguments before running an example.
 | [voice_sentence_budget](tts/voice_sentence_budget.py) | A voice agent that says at most four sentences per reply | `uv run --locked python -m voice.tts.voice_sentence_budget` |
 | [voice_strip_technical_text](tts/voice_strip_technical_text.py) | Never read technical text aloud: a tool call, a note to self, a separator | `uv run --locked python -m voice.tts.voice_strip_technical_text` |
 | [voice_tts_context](tts/voice_tts_context.py) | A TTS provider that hears the conversation so far (RFC §12.2.2) | `uv run --locked python -m voice.tts.voice_tts_context` |
+
+## RoomKit Providers
+
+| Source | Scenario | Command |
+| --- | --- | --- |
+| [`mlx_audio_stt`](providers/mlx_audio_stt.py) | Transcribe a WAV recording on Apple silicon | `uv run --locked --extra providers python -m voice.providers.mlx_audio_stt --help` |

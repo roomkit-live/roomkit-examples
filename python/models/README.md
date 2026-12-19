@@ -32,3 +32,10 @@ extra software and arguments before running an example.
 | [qwen_ai](qwen_ai.py) | Interactive Qwen CLI — chat with a Qwen model through the full pipeline | `uv run --locked --extra qwen-ai python -m models.qwen_ai` |
 | [vllm_huggingface](vllm_huggingface.py) | VLLM + HuggingFace — chat with any local HuggingFace model | `uv run --locked --extra vllm python -m models.vllm_huggingface` |
 | [xai_ai](xai_ai.py) | Interactive xAI (Grok) CLI — chat with a Grok model through the full pipeline | `uv run --locked --extra xai python -m models.xai_ai` |
+
+## RoomKit Providers
+
+| Source | Scenario | Command |
+| --- | --- | --- |
+| [`local_server`](providers/local_server.py) | Send an OpenAI-compatible request to a local test server | `uv run --locked --extra providers python -m models.providers.local_server` |
+| [`uzu_chat`](providers/uzu_chat.py) | Stream a local model response on Apple silicon | `uv run --locked --extra providers python -m models.providers.uzu_chat` |

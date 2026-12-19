@@ -34,6 +34,21 @@ def check_catalogue() -> None:
         lines = [line for line in (topic / "README.md").read_text().splitlines() if link in line]
         if len(lines) != 1 or f"--example {name}`" not in lines[0]:
             raise SystemExit(f"Missing or invalid Rust catalogue entry for {name}")
+    for package in ("tools", "providers"):
+        folder = RUST / package
+        table = (folder / "README.md").read_text().splitlines()
+        for target in tomllib.loads((folder / "Cargo.toml").read_text())["example"]:
+            name = target["name"]
+            path = target["path"]
+            lines = [line for line in table if f"]({path})" in line]
+            flags = target.get("required-features", [])
+            if (
+                not (folder / path).is_file()
+                or len(lines) != 1
+                or f"--example {name}" not in lines[0]
+                or (flags and f"--features {','.join(flags)} " not in lines[0])
+            ):
+                raise SystemExit(f"Check catalogue command for {package}/{path}")
     for scenario in OFFLINE:
         if targets.get(Path(scenario).name) != f"{scenario}.rs":
             raise SystemExit(f"Missing Cargo target for {scenario}")
@@ -78,6 +93,10 @@ def check_python() -> None:
                 continue
             if source.parent.name == "screen_assistant" and source.name != "__main__.py":
                 continue
+            if source.parent.name == "travel" or (
+                source.parent.name == "native" and source.name.startswith("native_")
+            ):
+                continue
             module = source.relative_to(PYTHON).with_suffix("")
             if source.name == "__main__.py":
                 module = module.parent
@@ -86,7 +105,13 @@ def check_python() -> None:
             name = ".".join(module.parts)
             if len(lines) != 1 or not any(
                 cmd in lines[0]
-                for cmd in (f"python -m {name}`", f"python -m {name} ", f"uvicorn {name}:app`")
+                for cmd in (
+                    f"python -m {name}`",
+                    f"python -m {name} ",
+                    f"uvicorn {name}:app`",
+                    f"python {source.relative_to(PYTHON)}`",
+                    f"python {source.relative_to(PYTHON)} ",
+                )
             ):
                 raise SystemExit(f"Missing or invalid catalogue entry for {source}")
             count += 1
