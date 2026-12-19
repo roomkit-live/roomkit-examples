@@ -6,7 +6,7 @@
 //! `ON_CHANNEL_UNMUTED` fire when the mute changes, and only then.
 //!
 //! ```sh
-//! cargo run --example channel_mute_unmute
+//! cargo run --locked --example channel_mute_unmute
 //! ```
 
 #![expect(clippy::print_stdout, reason = "an example prints what it ran")]

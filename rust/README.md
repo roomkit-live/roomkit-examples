@@ -1,20 +1,34 @@
 # Rust examples
 
-Run these commands from `roomkit-examples/rust/` with Rust 1.92+ and Cargo.
-[Cargo.toml](Cargo.toml) pins both SDK crates to the same Git revision.
-All four examples run without credentials or device access.
+Run from `roomkit-examples/rust/` with Rust 1.92+ and Cargo.
+[Cargo.toml](Cargo.toml) uses one SDK revision for all RoomKit crates.
+The first run downloads dependencies. Each example runs locally with
+simulated services and checks its result before exiting.
 
-| Topic | Source | Command |
-| --- | --- | --- |
-| Rooms | [Room timers](rooms/room_lifecycle.rs) | `cargo run --locked --example room_lifecycle` |
-| Rooms | [Message moderation](rooms/hook_moderation.rs) | `cargo run --locked --example hook_moderation` |
-| Agents | [Correct a running turn](agents/agent_steered_turn.rs) | `cargo run --locked --example agent_steered_turn` |
-| Desktop | [Check a simulated click](desktop/desktop_observations.rs) | `cargo run --locked --example desktop_observations` |
+```sh
+cargo run --locked --example echo_room
+```
 
-The desktop example follows one simulated click from the tool event to the
-model's fresh read. The lifecycle example also covers reopening and archiving.
+The [shared library](shared/lib.rs) supplies clocks, recording transports
+and checks. The [Python catalogue](../python/README.md) uses the same topic names.
 
-The [shared library](shared/lib.rs) supplies deterministic clocks, recording
-transports and checks. A failed check returns a nonzero exit code.
+| Topic | Programs |
+| --- | ---: |
+| [Rooms and hooks](rooms/README.md) | 16 |
+| [Messaging](messaging/README.md) | 3 |
+| [Agents](agents/README.md) | 2 |
+| [Orchestration](orchestration/README.md) | 4 |
+| [Models](models/README.md) | 1 |
+| [Tools and skills](tools/README.md) | 3 |
+| [Voice](voice/README.md) | 1 |
+| [Realtime voice](realtime/README.md) | 2 |
+| [Conferencing](conferencing/README.md) | 1 |
+| [Media](media/README.md) | 3 |
+| [Desktop](desktop/README.md) | 1 |
+| [Infrastructure](infrastructure/README.md) | 5 |
 
-[Compare the results with Python](../README.md)
+To run every Rust example, use `make check-rust` at the repository root
+with uv installed. The check runner uses Python to read the Cargo manifest.
+Running an individual Rust example only requires Cargo and Rust.
+
+[Find an old path](../MIGRATION.md)

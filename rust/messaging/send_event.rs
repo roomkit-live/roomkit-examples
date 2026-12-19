@@ -10,7 +10,7 @@
 //! lane.
 //!
 //! ```sh
-//! cargo run --example send_event
+//! cargo run --locked --example send_event
 //! ```
 
 #![expect(clippy::print_stdout, reason = "an example prints what it ran")]

@@ -1,5 +1,5 @@
 //! Call a handler directly under a described turn (RFC §21.4).
-//! Run `cargo run --example tool_turn_context`; no network or key is needed.
+//! Run `cargo run --locked --example tool_turn_context`; no network or key is needed.
 
 use std::error::Error;
 use std::process::ExitCode;

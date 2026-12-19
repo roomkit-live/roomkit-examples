@@ -21,7 +21,7 @@
 //!   address to the screen alone is stored visible to it only.
 //!
 //! ```sh
-//! cargo run --example response_visibility
+//! cargo run --locked --example response_visibility
 //! ```
 
 #![expect(clippy::print_stdout, reason = "an example prints what it ran")]

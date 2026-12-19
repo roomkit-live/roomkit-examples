@@ -12,12 +12,12 @@
 //! first word. A screen that places each text after the row it
 //! follows shows the wait, the answer, the value, while the turn runs and
 //! when the conversation is opened again. The Python implementation's
-//! `examples/conversation_order.py`.
+//! `python/rooms/conversation_order.py`.
 //!
 //! It runs on a stand-in model, so it needs no network and no key.
 //!
 //! ```sh
-//! cargo run --example conversation_order
+//! cargo run --locked --example conversation_order
 //! ```
 
 #![expect(clippy::print_stdout, reason = "an example prints what it ran")]

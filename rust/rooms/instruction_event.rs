@@ -10,7 +10,7 @@
 //! for any event, and the turn leaves it unread (`turn_context`).
 //!
 //! ```sh
-//! cargo run --example instruction_event
+//! cargo run --locked --example instruction_event
 //! ```
 
 #![expect(clippy::print_stdout, reason = "an example prints what it ran")]

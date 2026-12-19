@@ -8,7 +8,7 @@
 //! member's next text, which resumes it.
 //!
 //! ```sh
-//! cargo run --example paused_conversation
+//! cargo run --locked --example paused_conversation
 //! ```
 
 #![expect(clippy::print_stdout, reason = "an example prints what it ran")]

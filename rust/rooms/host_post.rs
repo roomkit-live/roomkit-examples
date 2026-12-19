@@ -20,7 +20,7 @@
 //! unless it names one.
 //!
 //! ```sh
-//! cargo run --example host_post
+//! cargo run --locked --example host_post
 //! ```
 
 #![expect(clippy::print_stdout, reason = "an example prints what it ran")]

@@ -8,7 +8,7 @@
 //! reaches the room as usual.
 //!
 //! ```sh
-//! cargo run --example hook_inject_welcome
+//! cargo run --locked --example hook_inject_welcome
 //! ```
 
 #![expect(clippy::print_stdout, reason = "an example prints what it ran")]

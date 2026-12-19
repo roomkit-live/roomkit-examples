@@ -1,6 +1,7 @@
 # RoomKit examples
 
-Learn RoomKit by running the same task in Python or Rust. Start with a room
+Explore 331 Python programs and 42 Rust examples by topic. The four
+examples below show the same tasks in both languages. Start with a room
 that pauses after inactivity and closes when its timer expires.
 
 **Python** · Python 3.12+ and [uv](https://docs.astral.sh/uv/)
@@ -30,14 +31,35 @@ or screen access. Each program checks its own result.
 | Correct a request while a tool runs | [agent_steered_turn](python/agents/agent_steered_turn.py) | [agent_steered_turn](rust/agents/agent_steered_turn.rs) | The agent replies once with `a.py, main.py`. |
 | Verify a click on a simulated desktop | [desktop_observations](python/desktop/desktop_observations.py) | [desktop_observations](rust/desktop/desktop_observations.rs) | A fresh read confirms Alice. The audit log retains the original heading. |
 
-See the [Python commands](python/README.md) or [Rust commands](rust/README.md).
-The languages share scenario names. Each uses its own SDK and helpers.
+## Browse by topic
+
+Check the source of each live example for required keys, services, hardware
+and permissions. Some programs can make calls or control the desktop.
+
+| Topic | Python | Rust |
+| --- | ---: | ---: |
+| Rooms and hooks | [20](python/rooms/README.md) | [16](rust/rooms/README.md) |
+| Messaging | [30](python/messaging/README.md) | [3](rust/messaging/README.md) |
+| Agents | [24](python/agents/README.md) | [2](rust/agents/README.md) |
+| Orchestration | [32](python/orchestration/README.md) | [4](rust/orchestration/README.md) |
+| Models | [25](python/models/README.md) | [1](rust/models/README.md) |
+| Tools and skills | [29](python/tools/README.md) | [3](rust/tools/README.md) |
+| Voice | [63](python/voice/README.md) | [1](rust/voice/README.md) |
+| Realtime voice | [31](python/realtime/README.md) | [2](rust/realtime/README.md) |
+| Telephony | [22](python/telephony/README.md) | — |
+| Conferencing | [15](python/conferencing/README.md) | [1](rust/conferencing/README.md) |
+| Media | [14](python/media/README.md) | [3](rust/media/README.md) |
+| Desktop | [4](python/desktop/README.md) | [1](rust/desktop/README.md) |
+| Infrastructure | [22](python/infrastructure/README.md) | [5](rust/infrastructure/README.md) |
+
+[Python setup](python/README.md) · [Rust setup](rust/README.md) · [Previous filenames](MIGRATION.md)
 
 ## Working on the examples
 
-Run `make check` from the root with both toolchains installed. It checks
-catalogue links, public Python imports and Cargo targets, then runs the eight
-programs. See [contributing](CONTRIBUTING.md) and the [old paths](MIGRATION.md).
+Run `make check` from the root with uv and Rust installed. It validates
+catalogue links, Python syntax and public SDK imports, runs the Python tests
+and the four introductory Python scenarios, and builds and runs all Rust
+examples. See [contributing](CONTRIBUTING.md).
 
-Other examples still live in the [Python SDK](https://github.com/roomkit-live/roomkit/tree/main/examples)
-and [Rust SDK](https://github.com/roomkit-live/roomkit-rs/tree/main/examples).
+Provider and tool examples still live in [RoomKit Providers](https://github.com/roomkit-live/roomkit-providers)
+and [RoomKit Tools](https://github.com/roomkit-live/roomkit-tools).

@@ -9,7 +9,7 @@
 //! nothing written, and the room is free for the next one.
 //!
 //! ```sh
-//! cargo run --example hook_off_lock_check
+//! cargo run --locked --example hook_off_lock_check
 //! ```
 
 #![expect(clippy::print_stdout, reason = "an example prints what it ran")]

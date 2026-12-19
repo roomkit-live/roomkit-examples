@@ -1,6 +1,6 @@
 //! Close a kit while work is in flight, and read what each call got back
 //! (RFC §12.10.4), as the Python implementation's
-//! `examples/close_with_work_in_flight.py` does.
+//! `python/infrastructure/close_with_work_in_flight.py` does.
 //!
 //! `kit.close()` refuses every new call at once, but the reads; cuts what
 //! has not started and every model turn at once; gives the rest of the
@@ -24,7 +24,7 @@
 //! It takes about five seconds: the grace.
 //!
 //! ```sh
-//! cargo run --example close_with_work_in_flight
+//! cargo run --locked --example close_with_work_in_flight
 //! ```
 
 #![expect(clippy::print_stdout, reason = "an example prints what it ran")]

@@ -9,7 +9,7 @@
 //! trigger fires.
 //!
 //! ```sh
-//! cargo run --example edit_delete_messages
+//! cargo run --locked --example edit_delete_messages
 //! ```
 
 #![expect(clippy::print_stdout, reason = "an example prints what it ran")]

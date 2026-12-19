@@ -2,7 +2,7 @@
 //! and the answer reaches the customer.
 //!
 //! ```sh
-//! cargo run --example echo_room
+//! cargo run --locked --example echo_room
 //! ```
 
 #![expect(clippy::print_stdout, reason = "an example prints what it ran")]

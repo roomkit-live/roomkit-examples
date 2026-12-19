@@ -13,28 +13,186 @@ path = "shared/lib.rs"
 [dependencies]
 roomkit = { git = "https://github.com/roomkit-live/roomkit-rs", rev = "35b252043df444ee24325cd80b31119ad5b61e3c" }
 roomkit-ai = { git = "https://github.com/roomkit-live/roomkit-rs", rev = "35b252043df444ee24325cd80b31119ad5b61e3c" }
-serde_json = "1"
+serde_json = { version = "1", features = ["preserve_order"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time"] }
+
+[dev-dependencies]
+roomkit-acp = { git = "https://github.com/roomkit-live/roomkit-rs", rev = "35b252043df444ee24325cd80b31119ad5b61e3c" }
+roomkit-mcp = { git = "https://github.com/roomkit-live/roomkit-rs", rev = "35b252043df444ee24325cd80b31119ad5b61e3c" }
+roomkit-realtime = { git = "https://github.com/roomkit-live/roomkit-rs", rev = "35b252043df444ee24325cd80b31119ad5b61e3c" }
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+serde = { version = "1", features = ["derive"] }
 
 [lints.clippy]
 print_stdout = "warn"
 
-[[example]]
-name = "room_lifecycle"
-path = "rooms/room_lifecycle.rs"
-
-[[example]]
-name = "hook_moderation"
-path = "rooms/hook_moderation.rs"
+[profile.dev]
+debug = 0
 
 [[example]]
 name = "agent_steered_turn"
 path = "agents/agent_steered_turn.rs"
 
 [[example]]
+name = "ai_turn_context"
+path = "agents/ai_turn_context.rs"
+
+[[example]]
+name = "conference_quickstart"
+path = "conferencing/conference_quickstart.rs"
+
+[[example]]
 name = "desktop_observations"
 path = "desktop/desktop_observations.rs"
 
-# Keep the first build of these small programs light on disk.
-[profile.dev]
-debug = 0
+[[example]]
+name = "close_with_work_in_flight"
+path = "infrastructure/close_with_work_in_flight.rs"
+
+[[example]]
+name = "file_event_source"
+path = "infrastructure/file_event_source.rs"
+
+[[example]]
+name = "telemetry"
+path = "infrastructure/telemetry.rs"
+
+[[example]]
+name = "turns_executor_organizations"
+path = "infrastructure/turns_executor_organizations.rs"
+
+[[example]]
+name = "turns_submit_to_executor"
+path = "infrastructure/turns_submit_to_executor.rs"
+
+[[example]]
+name = "room_recording"
+path = "media/recording/room_recording.rs"
+
+[[example]]
+name = "audio_video"
+path = "media/video/audio_video.rs"
+
+[[example]]
+name = "video_pipeline"
+path = "media/video/video_pipeline.rs"
+
+[[example]]
+name = "edit_delete_messages"
+path = "messaging/edit_delete_messages.rs"
+
+[[example]]
+name = "send_event"
+path = "messaging/send_event.rs"
+
+[[example]]
+name = "shared_sms_number"
+path = "messaging/shared_sms_number.rs"
+
+[[example]]
+name = "ai_router_local_or_hosted"
+path = "models/ai_router_local_or_hosted.rs"
+
+[[example]]
+name = "acp_external_handler"
+path = "orchestration/acp_external_handler.rs"
+
+[[example]]
+name = "advisor_joins"
+path = "orchestration/advisor_joins.rs"
+
+[[example]]
+name = "agent_chain"
+path = "orchestration/agent_chain.rs"
+
+[[example]]
+name = "task_end_reason"
+path = "orchestration/task_end_reason.rs"
+
+[[example]]
+name = "realtime_capture"
+path = "realtime/realtime_capture.rs"
+
+[[example]]
+name = "realtime_mock"
+path = "realtime/realtime_mock.rs"
+
+[[example]]
+name = "block_and_inject"
+path = "rooms/block_and_inject.rs"
+
+[[example]]
+name = "channel_mute_unmute"
+path = "rooms/channel_mute_unmute.rs"
+
+[[example]]
+name = "conversation_order"
+path = "rooms/conversation_order.rs"
+
+[[example]]
+name = "echo_room"
+path = "rooms/echo_room.rs"
+
+[[example]]
+name = "hook_inject_welcome"
+path = "rooms/hook_inject_welcome.rs"
+
+[[example]]
+name = "hook_moderation"
+path = "rooms/hook_moderation.rs"
+
+[[example]]
+name = "hook_off_lock_check"
+path = "rooms/hook_off_lock_check.rs"
+
+[[example]]
+name = "host_post"
+path = "rooms/host_post.rs"
+
+[[example]]
+name = "identity_addresses"
+path = "rooms/identity_addresses.rs"
+
+[[example]]
+name = "instruction_event"
+path = "rooms/instruction_event.rs"
+
+[[example]]
+name = "names_that_read_alike"
+path = "rooms/names_that_read_alike.rs"
+
+[[example]]
+name = "new_conversation"
+path = "rooms/new_conversation.rs"
+
+[[example]]
+name = "paused_conversation"
+path = "rooms/paused_conversation.rs"
+
+[[example]]
+name = "response_visibility"
+path = "rooms/response_visibility.rs"
+
+[[example]]
+name = "room_lifecycle"
+path = "rooms/room_lifecycle.rs"
+
+[[example]]
+name = "room_membership"
+path = "rooms/room_membership.rs"
+
+[[example]]
+name = "tool_turn_context"
+path = "tools/agent_tools/tool_turn_context.rs"
+
+[[example]]
+name = "mcp_question_handler"
+path = "tools/mcp/mcp_question_handler.rs"
+
+[[example]]
+name = "mcp_tasks"
+path = "tools/mcp/mcp_tasks.rs"
+
+[[example]]
+name = "voice_session_ending"
+path = "voice/assistants/voice_session_ending.rs"

@@ -1,5 +1,5 @@
 //! Read a real AI turn's room, author and tool catalogue (RFC §21.4).
-//! Run `cargo run --example ai_turn_context`; no network or key is needed.
+//! Run `cargo run --locked --example ai_turn_context`; no network or key is needed.
 
 use std::error::Error;
 use std::process::ExitCode;

@@ -13,12 +13,12 @@
 //! `timeout`, `budget_exceeded`...), a task cancelled (`cancelled`), a
 //! worker that answered nothing (`empty_response`), and any other failure
 //! `error`, whose detail stays on the task's result. The Python
-//! implementation's `examples/task_end_reason.py`.
+//! implementation's `python/orchestration/task_end_reason.py`.
 //!
 //! It runs on stand-in models, so it needs no network and no key.
 //!
 //! ```sh
-//! cargo run --example task_end_reason
+//! cargo run --locked --example task_end_reason
 //! ```
 
 #![expect(clippy::print_stdout, reason = "an example prints what it ran")]

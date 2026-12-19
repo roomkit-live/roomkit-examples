@@ -8,7 +8,7 @@
 //! `new_conversation` shows a first message opening its sender's room.
 //!
 //! ```sh
-//! cargo run --example shared_sms_number
+//! cargo run --locked --example shared_sms_number
 //! ```
 
 #![expect(clippy::print_stdout, reason = "an example prints what it ran")]

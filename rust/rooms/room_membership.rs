@@ -12,7 +12,7 @@
 //! the host writes the participants through the store.
 //!
 //! ```sh
-//! cargo run --example room_membership
+//! cargo run --locked --example room_membership
 //! ```
 
 #![expect(clippy::print_stdout, reason = "an example prints what it ran")]

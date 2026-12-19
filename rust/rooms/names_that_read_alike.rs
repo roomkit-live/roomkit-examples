@@ -8,7 +8,7 @@
 //! may read (RFC §14.1).
 //!
 //! ```sh
-//! cargo run --example names_that_read_alike
+//! cargo run --locked --example names_that_read_alike
 //! ```
 
 #![expect(clippy::print_stdout, reason = "an example prints what it ran")]

@@ -1,5 +1,5 @@
 //! Submit each turn to the worker a host reserved (RFC §10.6.7).
-//! Run `cargo run --example turns_submit_to_executor`.
+//! Run `cargo run --locked --example turns_submit_to_executor`.
 //!
 //! RoomKit places a room's turns itself. A host that places them by rules of
 //! its own reserves a worker first, then hands the turn to that worker and no

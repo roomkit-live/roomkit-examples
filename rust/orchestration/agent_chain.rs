@@ -2,7 +2,7 @@
 //! chain-depth limit stops the next turn, which is never asked.
 //!
 //! ```sh
-//! cargo run --example agent_chain
+//! cargo run --locked --example agent_chain
 //! ```
 
 #![expect(clippy::print_stdout, reason = "an example prints what it ran")]

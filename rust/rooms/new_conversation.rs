@@ -8,7 +8,7 @@
 //! their room.
 //!
 //! ```sh
-//! cargo run --example new_conversation
+//! cargo run --locked --example new_conversation
 //! ```
 
 #![expect(clippy::print_stdout, reason = "an example prints what it ran")]

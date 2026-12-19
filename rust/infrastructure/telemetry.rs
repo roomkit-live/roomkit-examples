@@ -4,7 +4,7 @@
 //! `OpenTelemetryProvider` of `roomkit-providers-opentelemetry`.
 //!
 //! ```sh
-//! cargo run --example telemetry
+//! cargo run --locked --example telemetry
 //! ```
 
 #![expect(clippy::print_stdout, reason = "an example prints what it ran")]

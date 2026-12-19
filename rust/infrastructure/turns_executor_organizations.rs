@@ -1,5 +1,5 @@
 //! Route text turns to workers by room organization (RFC §10.6.7).
-//! Run `cargo run --example turns_executor_organizations`.
+//! Run `cargo run --locked --example turns_executor_organizations`.
 
 use std::error::Error;
 use std::future::ready;

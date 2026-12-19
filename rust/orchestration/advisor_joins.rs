@@ -11,7 +11,7 @@
 //! never delivered, so its timeline holds them between the messages.
 //!
 //! ```sh
-//! cargo run --example advisor_joins
+//! cargo run --locked --example advisor_joins
 //! ```
 
 #![expect(clippy::print_stdout, reason = "an example prints what it ran")]

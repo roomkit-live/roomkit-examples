@@ -1,6 +1,6 @@
 //! A custom handler approves an ACP agent's read and delegates its report.
 //!
-//! Run `cargo run --example acp_external_handler`. The agent is this program
+//! Run `cargo run --locked --example acp_external_handler`. The agent is this program
 //! started with `--acp-agent`; no credentials, vendor or network are needed.
 
 #[path = "acp_external_handler/agent.rs"]

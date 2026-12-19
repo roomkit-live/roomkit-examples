@@ -3,7 +3,7 @@
 //! and records a compliance observation.
 //!
 //! ```sh
-//! cargo run --example block_and_inject
+//! cargo run --locked --example block_and_inject
 //! ```
 
 #![expect(clippy::print_stdout, reason = "an example prints what it ran")]

@@ -24,8 +24,8 @@
 //! hands that generation to the hosted one.
 //!
 //! ```sh
-//! cargo run --example ai_router_local_or_hosted
-//! MAX_LOAD=0 cargo run --example ai_router_local_or_hosted   # every turn hosted
+//! cargo run --locked --example ai_router_local_or_hosted
+//! MAX_LOAD=0 cargo run --locked --example ai_router_local_or_hosted   # every turn hosted
 //! ```
 
 #![expect(clippy::print_stdout, reason = "an example prints what it ran")]

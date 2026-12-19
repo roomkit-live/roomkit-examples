@@ -19,7 +19,7 @@
 //! wrote from unless the bank names one.
 //!
 //! ```sh
-//! cargo run --example identity_addresses
+//! cargo run --locked --example identity_addresses
 //! ```
 
 #![expect(clippy::print_stdout, reason = "an example prints what it ran")]

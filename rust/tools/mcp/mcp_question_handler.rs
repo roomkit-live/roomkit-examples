@@ -8,7 +8,7 @@
 //! second. An application shows the question on its own interface: which
 //! server asks, its message, and the form or the whole URL.
 //!
-//! Run `cargo run --example mcp_question_handler`. The server is this program
+//! Run `cargo run --locked --example mcp_question_handler`. The server is this program
 //! started with `--orders-server`; the model and the customer are scripted, so
 //! no key and no network are needed.
 

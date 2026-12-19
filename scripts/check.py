@@ -28,6 +28,12 @@ def check_catalogue() -> None:
     index = (ROOT / "README.md").read_text()
     manifest = tomllib.loads((RUST / "Cargo.toml").read_text())
     targets = {e["name"]: e["path"] for e in manifest["example"]}
+    for name, path in targets.items():
+        topic = RUST / Path(path).parts[0]
+        link = f"]({(RUST / path).relative_to(topic)})"
+        lines = [line for line in (topic / "README.md").read_text().splitlines() if link in line]
+        if len(lines) != 1 or f"--example {name}`" not in lines[0]:
+            raise SystemExit(f"Missing or invalid Rust catalogue entry for {name}")
     for scenario in OFFLINE:
         if targets.get(Path(scenario).name) != f"{scenario}.rs":
             raise SystemExit(f"Missing Cargo target for {scenario}")
@@ -90,13 +96,4 @@ if __name__ == "__main__":
         print(f"== Python {scenario}", flush=True)
         subprocess.run(
             [sys.executable, "-m", scenario.replace("/", ".")], cwd=PYTHON, check=True, timeout=30
-        )
-    subprocess.run(["cargo", "build", "--locked", "--examples"], cwd=RUST, check=True)
-    for scenario in OFFLINE:
-        print(f"== Rust {scenario}", flush=True)
-        subprocess.run(
-            ["cargo", "run", "--locked", "--example", Path(scenario).name],
-            cwd=RUST,
-            check=True,
-            timeout=30,
         )

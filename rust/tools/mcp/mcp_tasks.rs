@@ -9,7 +9,7 @@
 //! server is told to cancel the task. Here the report of two months is
 //! written; the one of a year is past the bound, and the server drops it.
 //!
-//! Run `cargo run --example mcp_tasks`. The server is this program started
+//! Run `cargo run --locked --example mcp_tasks`. The server is this program started
 //! with `--reports-server`, and the model is scripted, so no key and no network
 //! are needed.
 
