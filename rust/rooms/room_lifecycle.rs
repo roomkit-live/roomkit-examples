@@ -9,7 +9,7 @@
 //! `ON_ROOM_PAUSED` and `ON_ROOM_CLOSED` fire with every transition.
 //!
 //! ```sh
-//! cargo run --example room_lifecycle
+//! cargo run --locked --example room_lifecycle
 //! ```
 
 #![expect(clippy::print_stdout, reason = "an example prints what it ran")]

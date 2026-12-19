@@ -1,0 +1,2 @@
+# Match roomkit-rs for helpers returning the SDK's 128-byte RoomKitError.
+large-error-threshold = 136

@@ -8,12 +8,12 @@
 //! before its next round and answers once, knowing both. A message that
 //! comes while the model writes its answer is read too: the same turn asks
 //! the model again. The Python implementation's
-//! `examples/agent_steered_turn.py`.
+//! `python/agents/agent_steered_turn.py`.
 //!
 //! It runs on a stand-in model, so it needs no network and no key.
 //!
 //! ```sh
-//! cargo run --example agent_steered_turn
+//! cargo run --locked --example agent_steered_turn
 //! ```
 
 #![expect(clippy::print_stdout, reason = "an example prints what it ran")]

@@ -8,8 +8,7 @@ transitions. Shows:
 - Manual close_room()
 - ON_ROOM_PAUSED and ON_ROOM_CLOSED lifecycle hooks
 
-Run with:
-    uv run python examples/room_lifecycle.py
+Run `uv run --locked python -m rooms.room_lifecycle` from python/.
 """
 
 from __future__ import annotations
@@ -29,10 +28,9 @@ from roomkit import (
     WebSocketChannel,
 )
 
-lifecycle_events: list[str] = []
-
 
 async def main() -> None:
+    lifecycle_events: list[str] = []
     kit = RoomKit()
 
     ws = WebSocketChannel("ws-user")
@@ -104,6 +102,7 @@ async def main() -> None:
 
     # Check timers: PAUSED, its paused_at the instant it fell due (1s ago).
     room2 = await kit.check_room_timers("room-timed")
+    assert room2.status == "paused"
     print(f"  After 6s inactivity: status={room2.status}, paused_at={room2.paused_at}")
     await asyncio.sleep(0.05)
 
@@ -142,6 +141,14 @@ async def main() -> None:
     for entry in lifecycle_events:
         print(f"  {entry}")
 
+    assert room1.status == room2.status == "closed"
+    assert [(room.id, room.status) for room in transitioned] == [("room-batch", "paused")]
+    assert sorted(lifecycle_events) == [
+        "CLOSED: Room room-manual",
+        "CLOSED: Room room-timed",
+        "PAUSED: Room room-batch",
+        "PAUSED: Room room-timed",
+    ]
     await kit.close()
 
 

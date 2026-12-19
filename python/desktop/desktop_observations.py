@@ -1,6 +1,6 @@
 """Open Alice's contact and verify the resulting heading with a real RoomKit turn.
 
-Run `uv run python examples/desktop_observations.py` without credentials.
+Run `uv run --locked python -m desktop.desktop_observations` from python/.
 The provider and desktop are simulated. The tool loop, hooks and replay are real.
 The artificial delays make overlap visible and are not a benchmark.
 """

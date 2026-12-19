@@ -7,20 +7,13 @@ instead of starting a second turn beside it: the model reads it before its next
 round and answers once, knowing both. A message that comes while the model is
 writing its answer is read too: the same turn asks the model again.
 
-Run with: uv run python examples/agent_steered_turn.py
+Run `uv run --locked python -m agents.agent_steered_turn` from python/.
 """
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
 import asyncio
 from typing import Any
-
-from shared import setup_logging
 
 from roomkit import (
     Agent,
@@ -31,6 +24,8 @@ from roomkit import (
     WebSocketChannel,
 )
 from roomkit.providers.ai import AIContext, AIResponse, AITool, AIToolCall, MockAIProvider
+
+from shared import setup_logging
 
 logger = setup_logging("agent_steered_turn")
 
@@ -88,16 +83,20 @@ async def main() -> None:
         return InboundMessage(channel_id="ws", sender_id="dev", content=TextContent(body=body))
 
     turn = asyncio.create_task(kit.process_inbound(said("List the files."), room_id="session"))
-    await listing.wait()
+    await asyncio.wait_for(listing.wait(), timeout=10)
     logger.info("While the tool runs, the person writes: 'Only the .py files.'")
     await kit.process_inbound(said("Only the .py files."), room_id="session")
     go_on.set()
     await turn
 
+    answers = []
     for event in await kit.store.list_events("session"):
         body = getattr(event.content, "body", None)
         if body and event.source.channel_id != "system":
             logger.info("%-6s %s", event.source.channel_id, body)
+        if event.source.channel_id == "coder" and body:
+            answers.append(body)
+    assert answers == ["a.py, main.py"]
     await kit.close()
 
 

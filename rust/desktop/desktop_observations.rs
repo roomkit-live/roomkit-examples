@@ -1,5 +1,5 @@
 //! Open Alice's contact and verify the new heading in one RoomKit turn (RFC §6.4).
-//! Run `cargo run --example desktop_observations`. The model and desktop are
+//! Run `cargo run --locked --example desktop_observations`. The model and desktop are
 //! simulated locally. No credentials or desktop permissions are needed.
 
 use std::error::Error;

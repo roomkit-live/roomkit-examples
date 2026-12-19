@@ -7,8 +7,7 @@ before they reach other channels. Shows:
 - HookResult.allow() to let messages through
 - Hook priority ordering (lower runs first)
 
-Run with:
-    uv run python examples/hook_moderation.py
+Run `uv run --locked python -m rooms.hook_moderation` from python/.
 """
 
 from __future__ import annotations
@@ -87,6 +86,7 @@ async def main() -> None:
             content=TextContent(body="This is badword content"),
         )
     )
+    assert result.blocked
     print(f"2. Profanity     -> blocked={result.blocked}, reason={result.reason}")
 
     # --- Test 3: Phone number (redacted via modify) ---
@@ -101,8 +101,11 @@ async def main() -> None:
 
     # --- Inspect what the agent received ---
     print(f"\nAgent inbox ({len(agent_inbox)} messages):")
-    for ev in agent_inbox:
-        print(f"  <- {ev.content.body}")  # type: ignore[union-attr]
+    messages = [ev.content.body for ev in agent_inbox if isinstance(ev.content, TextContent)]
+    for message in messages:
+        print(f"  <- {message}")
+    assert messages == ["Hello, how are you?", "Call me at [REDACTED] please"]
+    await kit.close()
 
 
 if __name__ == "__main__":

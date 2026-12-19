@@ -6,7 +6,7 @@
 //! hooks after the one that blocked do not run.
 //!
 //! ```sh
-//! cargo run --example hook_moderation
+//! cargo run --locked --example hook_moderation
 //! ```
 
 #![expect(clippy::print_stdout, reason = "an example prints what it ran")]

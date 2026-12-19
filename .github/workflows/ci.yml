@@ -1,0 +1,18 @@
+name: Examples
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  offline-examples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+      - run: rustup toolchain install 1.92.0 --profile minimal
+      - run: make check
+        env:
+          RUSTUP_TOOLCHAIN: "1.92.0"

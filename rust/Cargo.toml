@@ -1,0 +1,40 @@
+[package]
+name = "roomkit-examples"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92"
+license = "MIT"
+publish = false
+
+[lib]
+name = "shared"
+path = "shared/lib.rs"
+
+[dependencies]
+roomkit = { git = "https://github.com/roomkit-live/roomkit-rs", rev = "35b252043df444ee24325cd80b31119ad5b61e3c" }
+roomkit-ai = { git = "https://github.com/roomkit-live/roomkit-rs", rev = "35b252043df444ee24325cd80b31119ad5b61e3c" }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time"] }
+
+[lints.clippy]
+print_stdout = "warn"
+
+[[example]]
+name = "room_lifecycle"
+path = "rooms/room_lifecycle.rs"
+
+[[example]]
+name = "hook_moderation"
+path = "rooms/hook_moderation.rs"
+
+[[example]]
+name = "agent_steered_turn"
+path = "agents/agent_steered_turn.rs"
+
+[[example]]
+name = "desktop_observations"
+path = "desktop/desktop_observations.rs"
+
+# Keep the first build of these small programs light on disk.
+[profile.dev]
+debug = 0
