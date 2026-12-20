@@ -54,3 +54,36 @@ async def test_echo_returns_to_the_originating_chat(monkeypatch: pytest.MonkeyPa
         assert len(await kit.store.list_rooms()) == 2
     finally:
         await kit.close()
+
+
+async def test_echo_ignores_other_channels_and_reports_refusal(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    from messaging import discord_bot as demo
+    from roomkit import InboundMessage, ProviderResult, RoomKit, TextContent, WebSocketChannel
+    from roomkit_providers.discord.bot import DiscordBot
+
+    kit = RoomKit()
+    bot = AsyncMock(spec=DiscordBot)
+    bot.name = "Discord"
+    bot.send.return_value = ProviderResult(success=False, error="private details")
+    demo.register_echo(kit, "chat", bot)
+    kit.register_channel(WebSocketChannel("web"))
+    try:
+        for channel_id in ("web", "chat"):
+            result = await kit.process_inbound(
+                InboundMessage(
+                    channel_id=channel_id,
+                    sender_id="42",
+                    content=TextContent(body="hello"),
+                    metadata={"channel_id": "987"},
+                )
+            )
+            assert not result.blocked
+            if channel_id == "web":
+                bot.send.assert_not_awaited()
+        bot.send.assert_awaited_once()
+        assert "Discord echo failed" in caplog.text
+        assert "private details" not in caplog.text
+    finally:
+        await kit.close()

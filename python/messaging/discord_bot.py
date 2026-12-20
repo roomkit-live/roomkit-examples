@@ -74,7 +74,12 @@ def register_echo(kit: RoomKit, channel_id: str, provider: DiscordBot) -> None:
 
     # --- Echo hook — reply in the same Discord channel -----------------------
     # The parser drops the bot's own messages, so echoing never loops.
-    @kit.hook(HookTrigger.AFTER_BROADCAST, execution=HookExecution.ASYNC, name="echo_reply")
+    @kit.hook(
+        HookTrigger.AFTER_BROADCAST,
+        execution=HookExecution.ASYNC,
+        name="echo_reply",
+        channel_ids={channel_id},
+    )
     async def echo_reply(event: RoomEvent, ctx: RoomContext) -> HookResult:
         name = event.metadata.get("author_name") or event.source.participant_id or "unknown"
         discord_channel = event.metadata.get("channel_id")
@@ -82,7 +87,9 @@ def register_echo(kit: RoomKit, channel_id: str, provider: DiscordBot) -> None:
         if isinstance(c, TextContent):
             logger.info("[%s] %s", name, c.body)
             if discord_channel:
-                await provider.send(_reply(event, f"echo: {c.body}"), to=discord_channel)
+                result = await provider.send(_reply(event, f"echo: {c.body}"), to=discord_channel)
+                if not result.success:
+                    logger.warning("Discord echo failed")
         elif isinstance(c, MediaContent):
             logger.info("[%s] %s %s", name, c.mime_type, c.url)
         else:
