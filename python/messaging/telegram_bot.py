@@ -42,8 +42,11 @@ Setup:
     tapping Start, and sending messages. Telegram forwards each message
     to your webhook URL as a JSON POST.
 
-Run this demo with:
-    TELEGRAM_BOT_TOKEN=... uv run --locked --extra telegram python -m messaging.telegram_bot
+Run offline with a local Bot API server and synthetic credentials:
+    uv run --locked --extra providers python -m messaging.telegram_bot --offline
+
+Run against Telegram with:
+    TELEGRAM_BOT_TOKEN=... uv run --locked --extra providers python -m messaging.telegram_bot
 
     The simulated file_id is made up, so the demo only prints what the parser
     extracted. To exercise the real download path, send a voice note to your
@@ -53,18 +56,19 @@ Run this demo with:
     That one writes to your real bot; the rest of the demo only reads.
 
 Requires:
-    pip install roomkit[telegram]
+    pip install "roomkit-providers>=0.2.0"
 """
 
 from __future__ import annotations
 
+import argparse
 import asyncio
 import os
 
 from roomkit import RoomKit, WebSocketChannel
 from roomkit.channels import TelegramChannel
-from roomkit.providers.telegram import (
-    TelegramBotProvider,
+from roomkit_providers.telegram.botapi import (
+    TelegramBot,
     TelegramConfig,
     mentions_bot,
     parse_telegram_message,
@@ -73,9 +77,27 @@ from roomkit.providers.telegram import (
 )
 
 from shared import require_env
+from shared.local_delivery import direct_loopback, local_delivery
+
+SENDER = {"id": 123456789, "is_bot": False, "first_name": "Alice"}
+CHAT = {"id": 123456789, "first_name": "Alice", "type": "private"}
 
 
-async def main() -> None:
+def local_bot(path: bytes, body: bytes) -> bytes | None:
+    if path == b"/botdemo/getMe" and body == b"{}":
+        return b'{"ok":true,"result":{"id":42,"is_bot":true,"first_name":"Demo","username":"demo_bot"}}'
+    return None
+
+
+async def main(*, offline: bool = False) -> None:
+    if offline:
+        async with local_delivery(local_bot) as url, RoomKit() as kit:
+            config = TelegramConfig(bot_token="demo", api_base_url=url)
+            with direct_loopback():
+                bot = TelegramBot(config)
+            await run(kit, bot)
+        return
+
     # --- Configuration -------------------------------------------------------
     webhook_url = os.environ.get("TELEGRAM_WEBHOOK_URL")
     required = ["TELEGRAM_BOT_TOKEN"]
@@ -87,10 +109,13 @@ async def main() -> None:
         bot_token=env["TELEGRAM_BOT_TOKEN"],
         webhook_secret=env.get("TELEGRAM_WEBHOOK_SECRET"),
     )
-    provider = TelegramBotProvider(config)
+    async with RoomKit() as kit:
+        await run(kit, TelegramBot(config), webhook_url, os.environ.get("TELEGRAM_FILE_ID"))
 
-    # --- RoomKit setup -------------------------------------------------------
-    kit = RoomKit()
+
+async def run(
+    kit: RoomKit, provider: TelegramBot, webhook_url: str | None = None, file_id: str | None = None
+) -> None:
     telegram = TelegramChannel("tg-main", provider=provider)
     ws = WebSocketChannel("ws-agent")
     kit.register_channel(telegram)
@@ -104,18 +129,27 @@ async def main() -> None:
     )
     await kit.attach_channel("demo-room", "ws-agent")
 
-    # --- Simulate inbound webhooks -------------------------------------------
+    await inbound_examples(kit)
+    if file_id:
+        await download(provider, file_id)
+    await bot_examples(provider, webhook_url)
+
+    events = await kit.store.list_events("demo-room")
+    print(f"\nRoom history ({len(events)} events):")
+    for ev in events:
+        print(f"  [{ev.source.channel_id}] {ev.content.body}")  # type: ignore[union-attr]
+
+
+async def inbound_examples(kit: RoomKit) -> None:
     # In production you'd receive this JSON from your webhook endpoint.
-    sender = {"id": 123456789, "is_bot": False, "first_name": "Alice"}
-    chat = {"id": 123456789, "first_name": "Alice", "type": "private"}
 
     raw_webhooks = [
         {
             "update_id": 100000001,
             "message": {
                 "message_id": 42,
-                "from": sender,
-                "chat": chat,
+                "from": SENDER,
+                "chat": CHAT,
                 "date": 1700000000,
                 "text": "Hello from Telegram!",
             },
@@ -126,8 +160,8 @@ async def main() -> None:
             "update_id": 100000002,
             "message": {
                 "message_id": 43,
-                "from": sender,
-                "chat": chat,
+                "from": SENDER,
+                "chat": CHAT,
                 "date": 1700000001,
                 "voice": {
                     "duration": 4,
@@ -166,22 +200,17 @@ async def main() -> None:
             f"telegram sender={parts.sender_id} (yours to override)"
         )
 
-    # --- Resolve a real file_id to bytes -------------------------------------
-    # Two calls: getFile turns the id into a path (valid at least an hour),
-    # then the path is downloaded. Telegram caps Bot API downloads at 20 MB and
-    # refuses larger files at the getFile step, which surfaces here as None.
-    file_id = os.environ.get("TELEGRAM_FILE_ID")
-    if file_id:
-        file_path = await provider.get_file(file_id)
-        print(f"\ngetFile({file_id[:12]}…) -> {file_path}")
-        if file_path:
-            audio = await provider.download_file(file_path)
-            print(f"  downloaded {len(audio or b'')} bytes")
-            # Hand `audio` to whatever ASR your application uses — RoomKit
-            # stops at the bytes.
-    else:
-        print("\nSet TELEGRAM_FILE_ID to a real file_id to exercise the download path.")
 
+async def download(provider: TelegramBot, file_id: str) -> None:
+    file_path = await provider.get_file(file_id)
+    if file_path:
+        audio = await provider.download_file(file_path)
+        print(f"Downloaded {len(audio or b'')} bytes")
+    else:
+        print("getFile failed")
+
+
+async def bot_examples(provider: TelegramBot, webhook_url: str | None) -> None:
     # --- Who is this bot? ----------------------------------------------------
     # getMe is the call that tells a good token from a typo. Every Bot API call
     # answers the same way — a ProviderResult — so a refusal (telegram_401) and
@@ -205,16 +234,19 @@ async def main() -> None:
             webhook_url,
             allowed_updates=["message", "edited_message", "callback_query"],
         )
-        print(f"\nsetWebhook({webhook_url}) -> success={registered.success}")
+        print(f"\nsetWebhook success={registered.success}")
         if not registered.success:
             # Telegram's own words say which rule was broken — HTTPS required,
             # host unreachable — where the error code alone would not.
             print(f"  {registered.error}: {registered.metadata.get('description', '')}")
-        await provider.delete_webhook()
-        print("  torn down again")
-    else:
-        print("\nSet TELEGRAM_WEBHOOK_URL to register a webhook and tear it down.")
+        else:
+            removed = await provider.delete_webhook()
+            print(f"deleteWebhook success={removed.success}")
 
+    other_updates(bot_username, bot_id)
+
+
+def other_updates(bot_username: str | None, bot_id: int | None) -> None:
     # --- The other two update forms ------------------------------------------
     # parse_telegram_update says which form arrived. A button press carries no
     # message of its own — what it carries is callback_data, posted by whoever
@@ -224,9 +256,9 @@ async def main() -> None:
             "update_id": 100000003,
             "callback_query": {
                 "id": "4382bfdwdsb323b2d9",
-                "from": sender,
+                "from": SENDER,
                 "data": "approve:7f3a",
-                "message": {"message_id": 44, "chat": chat, "text": "Approve the draft?"},
+                "message": {"message_id": 44, "chat": CHAT, "text": "Approve the draft?"},
             },
         }
     )
@@ -242,7 +274,7 @@ async def main() -> None:
     # substring and miss the mention entirely.
     group_message = {
         "message_id": 45,
-        "from": sender,
+        "from": SENDER,
         "chat": {"id": -1001234567890, "type": "supergroup", "title": "Team"},
         "text": f"🎉 @{bot_username or 'your_bot'} can you summarise this?",
         "entities": [
@@ -252,15 +284,8 @@ async def main() -> None:
     addressed = mentions_bot(group_message, bot_username=bot_username, bot_id=bot_id)
     print(f"\nGroup message addressed to the bot: {addressed}")
 
-    # --- Show conversation history -------------------------------------------
-    events = await kit.store.list_events("demo-room")
-    print(f"\nRoom history ({len(events)} events):")
-    for ev in events:
-        print(f"  [{ev.source.channel_id}] {ev.content.body}")  # type: ignore[union-attr]
-
-    await kit.close()  # also closes the provider's HTTP client
-    print("\nDone.")
-
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    parser = argparse.ArgumentParser(description="Read Telegram updates and inspect a bot.")
+    parser.add_argument("--offline", action="store_true", help="Use a local Bot API simulation")
+    asyncio.run(main(offline=parser.parse_args().offline))

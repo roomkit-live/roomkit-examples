@@ -3,9 +3,30 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import AsyncIterator, Callable
-from contextlib import asynccontextmanager
+import os
+from collections.abc import AsyncIterator, Callable, Iterator
+from contextlib import asynccontextmanager, contextmanager
 from email.parser import BytesParser
+
+
+@contextmanager
+def direct_loopback() -> Iterator[None]:
+    """Build a local client without routing its requests through an HTTP proxy.
+
+    Native clients read the environment at construction. Keep this synchronous
+    so that no other coroutine observes the change.
+    """
+    saved = {key: os.environ.get(key) for key in ("NO_PROXY", "no_proxy")}
+    try:
+        for key, value in saved.items():
+            os.environ[key] = f"{value},127.0.0.1" if value else "127.0.0.1"
+        yield
+    finally:
+        for key, value in saved.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
 
 
 @asynccontextmanager

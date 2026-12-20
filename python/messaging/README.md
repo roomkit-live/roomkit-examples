@@ -12,6 +12,12 @@ Use `--extra providers` to install the native bindings.
 The Messenger demo verifies a signed webhook, skips the read receipt and sends
 one reply to a local Graph API simulation. It uses synthetic credentials.
 
+Both Telegram demos can run against a local Bot API simulation. The edit and
+delete demo always uses it. Keep `--offline` for the bot demo to ignore all
+credentials. Without it, set `TELEGRAM_BOT_TOKEN` to read from a real bot.
+Only set `TELEGRAM_WEBHOOK_URL` and `TELEGRAM_WEBHOOK_SECRET` on a test bot.
+That mode replaces the current webhook and removes the new webhook on success.
+
 The RCS demo sends two requests to a server on your own machine using
 synthetic credentials. Twilio receives an RCS-only destination and confirms
 acceptance. The simulated Telnyx response reports an SMS fallback. The current
@@ -31,7 +37,7 @@ SendGrid or `ELASTIC_EMAIL_API_KEY` for Elastic Email.
 | [composite_messages](composite_messages.py) | Composite (multi-part) messages | `uv run --locked python -m messaging.composite_messages` |
 | [delivery_status_webhook](delivery_status_webhook.py) | Delivery status tracking with webhooks | `uv run --locked python -m messaging.delivery_status_webhook` |
 | [discord_bot](discord_bot.py) | Discord bot example — bidirectional messaging via the gateway | `uv run --locked --extra discord python -m messaging.discord_bot` |
-| [edit_delete_by_platform_id](edit_delete_by_platform_id.py) | Edit and delete a platform's message by the id the platform gave it | `uv run --locked python -m messaging.edit_delete_by_platform_id` |
+| [edit_delete_by_platform_id](edit_delete_by_platform_id.py) | Edit and delete a platform's message by the id the platform gave it | `uv run --locked --extra providers python -m messaging.edit_delete_by_platform_id` |
 | [edit_delete_messages](edit_delete_messages.py) | Message editing and deletion | `uv run --locked python -m messaging.edit_delete_messages` |
 | [elasticemail](elasticemail.py) | Elastic Email example — send an email through Elastic Email | `uv run --locked --extra providers python -m messaging.elasticemail` |
 | [facebook_messenger](facebook_messenger.py) | Verify a Messenger webhook and deliver a reply on loopback | `uv run --locked --extra providers python -m messaging.facebook_messenger` |
@@ -49,7 +55,7 @@ SendGrid or `ELASTIC_EMAIL_API_KEY` for Elastic Email.
 | [sms_and_agents](sms_and_agents.py) | A colleague on SMS in the same Room as your coding agent | `uv run --locked --extra console python -m messaging.sms_and_agents` |
 | [teams_bot](teams_bot.py) | Microsoft Teams bot example — receive and echo messages via Bot Framework | `uv run --locked --extra teams python -m messaging.teams_bot` |
 | [teams_echo](teams_echo.py) | Microsoft Teams echo bot — minimal example using MockTeamsProvider | `uv run --locked python -m messaging.teams_echo` |
-| [telegram_bot](telegram_bot.py) | Telegram Bot example — parse Telegram updates and read the Bot API | `uv run --locked --extra telegram python -m messaging.telegram_bot` |
+| [telegram_bot](telegram_bot.py) | Telegram Bot example — parse Telegram updates and read the Bot API | `uv run --locked --extra providers python -m messaging.telegram_bot --offline` |
 | [twilio_whatsapp](twilio_whatsapp.py) | Twilio WhatsApp example — one Twilio number on SMS and on WhatsApp | `uv run --locked --extra providers python -m messaging.twilio_whatsapp` |
 | [typing_indicators](typing_indicators.py) | Typing indicators with the realtime backend | `uv run --locked python -m messaging.typing_indicators` |
 | [voicemeup_sms](voicemeup_sms.py) | VoiceMeUp SMS example — parse an inbound VoiceMeUp webhook into a room | `uv run --locked --extra providers python -m messaging.voicemeup_sms` |
