@@ -12,7 +12,7 @@ The framework handles everything:
     Human (voice) → Grok → [Technical | Business] → Grok → Human (voice)
 
 Requirements:
-    pip install "roomkit[local-audio,webrtc-aec,websocket] roomkit-providers"
+    pip install "roomkit[local-audio,webrtc-aec,websocket]" roomkit-providers
 
 Run with:
     XAI_API_KEY=xai-... ANTHROPIC_API_KEY=sk-... \\

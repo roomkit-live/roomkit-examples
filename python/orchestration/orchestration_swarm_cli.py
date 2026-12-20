@@ -15,7 +15,7 @@ Run with:
 Set ``CONSOLE=1`` for the branded console mode (startup banner, progressive
 Markdown, styled tool activity)::
 
-    CONSOLE=1 ANTHROPIC_API_KEY=sk-... uv run --locked --extra providers python -m orchestration.orchestration_swarm_cli
+    CONSOLE=1 ANTHROPIC_API_KEY=sk-... uv run --locked --extra console --extra providers python -m orchestration.orchestration_swarm_cli
 """
 
 from __future__ import annotations
