@@ -1,6 +1,6 @@
 # Messaging
 
-Connect SMS, chat applications and other messaging channels. [All Python examples](../README.md)
+Connect SMS, RCS, chat applications and other messaging channels. [All Python examples](../README.md)
 
 Run from `roomkit-examples/python/`. Check the source for credentials, devices,
 extra software and arguments before running an example.
@@ -8,6 +8,11 @@ extra software and arguments before running an example.
 The SMS webhook demo processes four sample messages offline.
 The Twilio and VoiceMeUp demos also run without network access or credentials.
 Use `--extra providers` to install the native bindings.
+
+The RCS demo sends two requests to a server on your own machine using
+synthetic credentials. Twilio receives an RCS-only destination and confirms
+acceptance. The simulated Telnyx response reports an SMS fallback. The current
+Telnyx endpoint cannot enforce RCS-only delivery.
 
 The email examples each send one real message. Set `EMAIL_FROM` to a verified
 sender and `EMAIL_TO` to the intended recipient. Set `SENDGRID_API_KEY` for
@@ -34,6 +39,7 @@ SendGrid or `ELASTIC_EMAIL_API_KEY` for Elastic Email.
 | [reactions](reactions.py) | Emoji reactions on messages | `uv run --locked python -m messaging.reactions` |
 | [read_receipts](read_receipts.py) | Read receipts and delivery tracking | `uv run --locked python -m messaging.read_receipts` |
 | [rich_content_buttons](rich_content_buttons.py) | Rich content with buttons, cards, and quick replies | `uv run --locked python -m messaging.rich_content_buttons` |
+| [rcs_delivery](rcs_delivery.py) | Compare Twilio RCS-only delivery and Telnyx SMS fallback on loopback | `uv run --locked --extra providers python -m messaging.rcs_delivery` |
 | [shared_sms_number](shared_sms_number.py) | One SMS number, many customers: each conversation stays its own | `uv run --locked python -m messaging.shared_sms_number` |
 | [sendgrid](sendgrid.py) | Send one real email with SendGrid and check its message ID | `uv run --locked --extra providers python -m messaging.sendgrid` |
 | [sms_webhooks](sms_webhooks.py) | Receive the same SMS through Twilio, Telnyx, Sinch and VoiceMeUp offline | `uv run --locked --extra providers python -m messaging.sms_webhooks` |

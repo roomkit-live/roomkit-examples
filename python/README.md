@@ -1,7 +1,7 @@
 # Python examples
 
 Run commands from `roomkit-examples/python/` with Python 3.12+ and
-[uv](https://docs.astral.sh/uv/). The lockfile selects [RoomKit ad316ea0](https://github.com/roomkit-live/roomkit/commit/ad316ea0ed28d28567af241786a51cb49e32e1df).
+[uv](https://docs.astral.sh/uv/). The lockfile selects [RoomKit d5551ab3](https://github.com/roomkit-live/roomkit/commit/d5551ab340fb926661b892a5595b1df490660911).
 Start with one of these local examples. They require no credentials or devices.
 
 ```sh
@@ -20,7 +20,7 @@ real desktop. Run only the commands for the features you want to try.
 | Topic | Programs | What you can try |
 | --- | ---: | --- |
 | [Rooms and hooks](rooms/README.md) | 20 | Create rooms, moderate messages and manage membership. |
-| [Messaging](messaging/README.md) | 34 | Connect SMS, chat applications and other messaging channels. |
+| [Messaging](messaging/README.md) | 35 | Connect SMS, chat applications and other messaging channels. |
 | [Agents](agents/README.md) | 26 | Build agents, steer turns and manage memory. |
 | [Orchestration](orchestration/README.md) | 38 | Coordinate specialists, handoffs and external agents. |
 | [Models](models/README.md) | 27 | Choose a provider and configure model requests. |

@@ -1,6 +1,6 @@
 # RoomKit examples
 
-Explore 377 Python programs and 101 Rust examples by topic. The four
+Explore 378 Python programs and 101 Rust examples by topic. The four
 examples below show the same tasks in both languages. Start with a room
 that pauses after inactivity and closes when its timer expires.
 
@@ -43,7 +43,7 @@ and permissions. Some programs can make calls or control the desktop.
 | Topic | Python | Rust |
 | --- | ---: | ---: |
 | Rooms and hooks | [20](python/rooms/README.md) | [16](rust/rooms/README.md) |
-| Messaging | [34](python/messaging/README.md) | [3](rust/messaging/README.md) |
+| Messaging | [35](python/messaging/README.md) | [3](rust/messaging/README.md) |
 | Agents | [26](python/agents/README.md) | [2](rust/agents/README.md) |
 | Orchestration | [38](python/orchestration/README.md) | [4](rust/orchestration/README.md) |
 | Models | [27](python/models/README.md) | [1](rust/models/README.md) |
