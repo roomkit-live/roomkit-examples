@@ -29,6 +29,7 @@ from roomkit.providers.ai import AIContext, AIMessage, AITool, ProviderError
 from roomkit_providers.llm.openai import OpenAI, OpenAIConfig
 
 from shared import setup_logging
+from shared.local_delivery import direct_loopback
 
 logger = setup_logging("openai_responses_token_source")
 
@@ -139,7 +140,8 @@ async def demonstrate(base_url: str) -> None:
         token_source=account.token,
         reasoning_effort="low",
     )
-    provider = OpenAI(config)
+    with direct_loopback():
+        provider = OpenAI(config)
     try:
         await run_turn(provider, account)
     finally:
@@ -160,9 +162,11 @@ async def run_turn(provider: OpenAI, account: Account) -> None:
             metadata={"tools": [LOOKUP.model_dump()]},
         )
         # Two requests, each with a token of its own: the call, then the answer.
-        await kit.process_inbound(
+        result = await kit.process_inbound(
             InboundMessage(channel_id="ws", sender_id="user", content=TextContent(body="Order 42?"))
         )
+        if result.error is not None:
+            raise RuntimeError(f"The AI call failed: {result.error}")
         for event in await kit.store.list_events("support"):
             if isinstance(event.content, TextContent) and event.source.channel_id == "ai":
                 logger.info("The assistant said: %s", event.content.body)
@@ -171,13 +175,21 @@ async def run_turn(provider: OpenAI, account: Account) -> None:
     try:
         await provider.generate(context)
     except ProviderError as exc:
+        if "invalid_token" not in str(exc) or "[***]" not in str(exc):
+            raise
         logger.info("A failure that repeated the token: %s", exc)
+    else:
+        raise RuntimeError("The expired token was accepted")
 
     account.signed_in = False
     try:
         await provider.generate(context)
     except ProviderError as exc:
+        if not exc.before_request or "must sign in again" not in str(exc):
+            raise
         logger.info("Signed out, nothing sent (before_request=%s): %s", exc.before_request, exc)
+    else:
+        raise RuntimeError("The signed-out request was accepted")
 
 
 if __name__ == "__main__":

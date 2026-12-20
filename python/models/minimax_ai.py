@@ -92,9 +92,11 @@ async def main() -> None:
 
         for text in ("What is the weather in Montreal today?", "And in Quebec?"):
             print(f"\nYou: {text}")
-            await kit.process_inbound(
+            result = await kit.process_inbound(
                 InboundMessage(channel_id="user", sender_id="me", content=TextContent(body=text))
             )
+            if result.error is not None:
+                raise SystemExit(f"The AI call failed: {result.error}")
 
 
 if __name__ == "__main__":

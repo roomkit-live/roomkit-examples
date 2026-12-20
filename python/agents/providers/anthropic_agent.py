@@ -33,6 +33,8 @@ from roomkit.channels import StreamChunk, StreamMessage
 from roomkit.providers.ai import AITool
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
+from shared.local_delivery import direct_loopback
+
 REASONING = "The customer asks where order A-1 is."
 # What signs a block of reasoning: opaque to everyone but the API.
 SIGNATURE = "c2lnbmF0dXJlLW9uZQ=="
@@ -169,10 +171,12 @@ async def main() -> None:
             stored.append(event.content.body)
 
     kit = RoomKit()
+    with direct_loopback():
+        provider = Anthropic(config)
     try:
         assistant = AIChannel(
             "assistant",
-            provider=Anthropic(config),
+            provider=provider,
             system_prompt="You answer in one sentence.",
             tools=[order],
             tool_handler=lookup_order,
@@ -196,6 +200,7 @@ async def main() -> None:
         )
     finally:
         await kit.close()
+        await provider.close()
         server.close()
         await server.wait_closed()
     print("streamed: ", streamed)

@@ -5764,6 +5764,7 @@ mediapipe = [
 ]
 meta = [
     { name = "roomkit", extra = ["meta"] },
+    { name = "roomkit-providers" },
 ]
 meta-stt = [
     { name = "roomkit", extra = ["meta-stt"] },
@@ -5996,6 +5997,7 @@ requires-dist = [
     { name = "roomkit-providers", marker = "extra == 'kimi'", git = "https://github.com/roomkit-live/roomkit-providers.git?rev=c3e39bf78dcf56e2a79d95244814e557388297db" },
     { name = "roomkit-providers", marker = "extra == 'litellm'", git = "https://github.com/roomkit-live/roomkit-providers.git?rev=c3e39bf78dcf56e2a79d95244814e557388297db" },
     { name = "roomkit-providers", marker = "extra == 'llamacpp'", git = "https://github.com/roomkit-live/roomkit-providers.git?rev=c3e39bf78dcf56e2a79d95244814e557388297db" },
+    { name = "roomkit-providers", marker = "extra == 'meta'", git = "https://github.com/roomkit-live/roomkit-providers.git?rev=c3e39bf78dcf56e2a79d95244814e557388297db" },
     { name = "roomkit-providers", marker = "extra == 'minimax'", git = "https://github.com/roomkit-live/roomkit-providers.git?rev=c3e39bf78dcf56e2a79d95244814e557388297db" },
     { name = "roomkit-providers", marker = "extra == 'mistral'", git = "https://github.com/roomkit-live/roomkit-providers.git?rev=c3e39bf78dcf56e2a79d95244814e557388297db" },
     { name = "roomkit-providers", marker = "extra == 'ollama'", git = "https://github.com/roomkit-live/roomkit-providers.git?rev=c3e39bf78dcf56e2a79d95244814e557388297db" },

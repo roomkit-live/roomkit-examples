@@ -5,6 +5,7 @@ from __future__ import annotations
 import ast
 import asyncio
 import json
+import os
 from importlib import import_module
 from importlib.util import find_spec
 from pathlib import Path
@@ -87,8 +88,10 @@ async def test_responses_refreshes_tokens_and_refuses_signed_out_requests(
 ) -> None:
     from models import openai_responses_token_source as demo
 
-    monkeypatch.setenv("NO_PROXY", "127.0.0.1")
-    monkeypatch.setenv("no_proxy", "127.0.0.1")
+    for key in ("no_proxy", "NO_PROXY"):
+        monkeypatch.delenv(key, raising=False)
+    for key in ("HTTP_PROXY", "http_proxy"):
+        monkeypatch.setenv(key, "http://127.0.0.1:1")
     requests = []
     original = demo.answer
 
@@ -100,6 +103,7 @@ async def test_responses_refreshes_tokens_and_refuses_signed_out_requests(
     messages = []
     monkeypatch.setattr(demo.logger, "info", lambda fmt, *args: messages.append(fmt % args))
     await asyncio.wait_for(demo.main(), 10)
+    assert "NO_PROXY" not in os.environ and "no_proxy" not in os.environ
     assert [token for _, token in requests] == [f"user-token-{i:04d}" for i in (1, 2, 3)]
     assert all(body["store"] is False for body, _ in requests)
     assert requests[1][0]["input"][-1]["type"] == "function_call_output"
@@ -111,39 +115,85 @@ async def test_responses_refreshes_tokens_and_refuses_signed_out_requests(
     assert "must sign in again" in log
 
 
+@pytest.mark.parametrize("vendor", ["kimi", "minimax"])
+async def test_denial_stops_the_demo_before_its_follow_up(vendor, monkeypatch) -> None:
+    demo = import_module(f"models.{vendor}_ai")
+    requests = []
+
+    async def deny(reader, writer):
+        try:
+            head = await reader.readuntil(b"\r\n\r\n")
+            requests.append(head.splitlines()[0])
+            writer.write(
+                b"HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+            )
+            await writer.drain()
+        finally:
+            writer.close()
+            await writer.wait_closed()
+
+    async with await asyncio.start_server(deny, "127.0.0.1", 0) as server:
+        endpoint = f"http://127.0.0.1:{server.sockets[0].getsockname()[1]}/v1"
+        monkeypatch.setenv(f"{vendor.upper()}_API_KEY", "local-example")
+        monkeypatch.setenv(f"{vendor.upper()}_BASE_URL", endpoint)
+        monkeypatch.setenv("NO_PROXY", "127.0.0.1")
+        monkeypatch.setenv("no_proxy", "127.0.0.1")
+        with pytest.raises(SystemExit, match="AI call failed"):
+            async with asyncio.timeout(10):
+                await demo.main()
+    assert requests == [b"POST /v1/chat/completions HTTP/1.1"]
+
+
+def _is_chat_constructor(name: str) -> bool:
+    if name in ("AIProvider", "MockAIProvider"):
+        return False
+    return name.endswith("AIProvider") or name in ("GeminiVertexProvider", "create_vllm_provider")
+
+
+def _check_imports(path: Path, native: set[str]) -> set[str]:
+    sdk = set()
+    tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.ImportFrom) or not node.module:
+            continue
+        names = {alias.name for alias in node.names}
+        if node.module == "roomkit" or node.module.startswith("roomkit.providers."):
+            sdk.update(name for name in names if _is_chat_constructor(name))
+        if not node.module.startswith("roomkit_providers.llm."):
+            continue
+        # The Ergo demo tracks two Git-only clients beyond the release wheel.
+        if node.module in ("roomkit_providers.llm.bedrock", "roomkit_providers.llm.vercel"):
+            continue
+        module = import_module(node.module)
+        assert names <= set(module.__all__), path
+        native.update(names)
+    return sdk
+
+
 def test_examples_use_public_native_chat_clients() -> None:
-    """The SDK transport demo is the only client with a custom HTTP policy."""
     root = Path(__file__).resolve().parents[1]
-    native = set()
+    native: set[str] = set()
+    sdk = {}
     for folder in root.iterdir():
         if not folder.is_dir() or folder.name.startswith((".", "_")) or folder.name == "tests":
             continue
         for path in folder.rglob("*.py"):
-            tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
-            for node in ast.walk(tree):
-                if not isinstance(node, ast.ImportFrom) or not node.module:
-                    continue
-                if node.module.startswith("roomkit_providers.llm."):
-                    # The Ergo demo tracks two Git-only clients beyond the release wheel.
-                    if node.module in (
-                        "roomkit_providers.llm.bedrock",
-                        "roomkit_providers.llm.vercel",
-                    ):
-                        continue
-                    module = import_module(node.module)
-                    for alias in node.names:
-                        assert alias.name in module.__all__, path
-                        native.add(alias.name)
-                if node.module != "roomkit" and not node.module.startswith("roomkit.providers."):
-                    continue
-                for alias in node.names:
-                    name = alias.name
-                    if name in ("AIProvider", "MockAIProvider"):
-                        continue
-                    if name.endswith("AIProvider") or name in (
-                        "GeminiVertexProvider",
-                        "create_vllm_provider",
-                    ):
-                        assert path == root / "models/openai_outbound_policy.py", (path, name)
-                        assert name == "OpenAIAIProvider"
+            if names := _check_imports(path, native):
+                sdk[path.relative_to(root)] = names
     assert {"Anthropic", "OpenAI", "Gemini", "GeminiVertex", "Ollama", "VLLM", "LlamaCpp"} <= native
+    assert sdk == {Path("models/openai_outbound_policy.py"): {"OpenAIAIProvider"}}
+
+
+def test_outbound_policy_covers_both_clients() -> None:
+    demo = Path(__file__).resolve().parents[1] / "models/openai_outbound_policy.py"
+    tree = ast.parse(demo.read_text(encoding="utf-8"))
+    clients = {"OpenAIAIProvider", "OpenAIImageProvider"}
+    checked = set()
+    for call in ast.walk(tree):
+        if not isinstance(call, ast.Call) or not isinstance(call.func, ast.Name):
+            continue
+        if call.func.id in clients:
+            kwargs = {arg.arg: ast.unparse(arg.value) for arg in call.keywords}
+            assert kwargs.get("transport") == "PublicOnly(endpoint)"
+            checked.add(call.func.id)
+    assert checked == clients

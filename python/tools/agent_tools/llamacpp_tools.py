@@ -2,7 +2,7 @@
 
 LlamaCpp downloads the llama.cpp build for this machine (CUDA,
 Metal or CPU, checked against a pinned SHA-256) and the model on first run,
-starts llama-server on a local port, and stops it when the kit closes. Tool
+starts llama-server on a local port, and stops it when the provider closes. Tool
 calls use the model's own format, so the usual AIChannel tools just work.
 
 Requirements:

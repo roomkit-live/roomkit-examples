@@ -19,6 +19,8 @@ import json
 from roomkit.providers.ai import AIContext, AIMessage, ProviderError, StreamDone, StreamTextDelta
 from roomkit_providers.llm.openai import OpenAI, OpenAIConfig
 
+from shared.local_delivery import direct_loopback
+
 ANSWER = ["The order ", "left ", "this morning."]
 
 
@@ -74,7 +76,8 @@ async def main() -> None:
         model="local-model",
         base_url=f"http://127.0.0.1:{port}/v1",
     )
-    provider = OpenAI(config)
+    with direct_loopback():
+        provider = OpenAI(config)
     context = AIContext(
         system_prompt="You answer in one sentence.",
         messages=[AIMessage(role="user", content="Where is my order?")],

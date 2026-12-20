@@ -33,7 +33,7 @@ demonstration checks each destination before connecting.
 | [kimi_ai](kimi_ai.py) | Kimi with a tool: a round's reasoning goes back to the model, on Kimi's API or on a server of your own | `uv run --locked --extra providers python -m models.kimi_ai` |
 | [list_models](list_models.py) | Compare native catalogs and optional live model lists | `uv run --locked --extra providers python -m models.list_models` |
 | [litellm_ai](litellm_ai.py) | Interactive LiteLLM proxy CLI — chat through your AI gateway's models | `uv run --locked --extra providers python -m models.litellm_ai` |
-| [meta_ai](meta_ai.py) | Interactive Meta Muse CLI — chat with Spark, Wonder or Ember through the pipeline | `uv run --locked --extra meta python -m models.meta_ai` |
+| [meta_ai](meta_ai.py) | Interactive Meta Muse CLI — chat with Spark, Wonder or Ember through the pipeline | `uv run --locked --extra providers python -m models.meta_ai` |
 | [minimax_ai](minimax_ai.py) | MiniMax with a tool: a round's reasoning goes back to the model, on MiniMax's API or on a server of your own | `uv run --locked --extra providers python -m models.minimax_ai` |
 | [mistral_ai](mistral_ai.py) | Interactive Mistral CLI — chat with reasoning (thinking) streamed live | `uv run --locked --extra providers python -m models.mistral_ai` |
 | [ollama_ai](ollama_ai.py) | Ollama AI example — AI-powered assistant via Ollama's native API | `uv run --locked --extra providers python -m models.ollama_ai` |

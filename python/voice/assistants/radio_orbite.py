@@ -2,7 +2,7 @@
 
 Set GRADIUM_API_KEY and run `uv run --extra gradium python -m voice.assistants.radio_orbite`.
 Use --tracks to export aligned stems. With --topic, a local Ollama model
-writes the show one line at a time (install roomkit[ollama] too).
+writes the show one line at a time (add --extra providers to the command).
 """
 
 from __future__ import annotations
