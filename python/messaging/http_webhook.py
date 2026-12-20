@@ -17,8 +17,8 @@ import os
 
 from roomkit import InboundMessage, RoomKit, TextContent, WebSocketChannel
 from roomkit.channels import HTTPChannel
-from roomkit.providers.http import HTTPProvider, MockHTTPProvider
-from roomkit_providers.http.webhook import HTTPProviderConfig, WebhookHTTP, parse_http_webhook
+from roomkit.providers.http import HTTPProvider, MockHTTPProvider, parse_http_webhook
+from roomkit_providers.http.webhook import HTTPProviderConfig, WebhookHTTP
 
 
 async def main(*, send: bool = False) -> None:
@@ -76,7 +76,9 @@ async def exchange(kit: RoomKit, provider: HTTPProvider) -> None:
         room_id="demo-room",
     )
     outcome = reply.delivery_results.get("http-main")
-    print(f"\nReply delivered on http-main: {outcome.status if outcome else 'not delivered'}")
+    if outcome is None or outcome.status == "failed":
+        raise RuntimeError("Webhook reply failed")
+    print(f"\nReply on http-main: {outcome.status}")
     if isinstance(provider, MockHTTPProvider):
         for sent in provider.sent:
             print(f"  HTTP send to={sent['to']}: {sent['event'].content.body}")
