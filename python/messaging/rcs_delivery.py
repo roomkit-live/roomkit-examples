@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import asyncio
 import json
-from email.parser import BytesParser
 from urllib.parse import parse_qs
 
 from roomkit import (
@@ -27,6 +26,8 @@ from roomkit import (
 from roomkit.providers.rcs import RCSDeliveryResult, RCSProvider
 from roomkit_providers.rcs.telnyx import TelnyxRCS, TelnyxRCSConfig
 from roomkit_providers.rcs.twilio import TwilioRCS, TwilioRCSConfig
+
+from shared.local_delivery import local_delivery
 
 RECIPIENT = "+15145550101"
 TEXT = "Your order is ready."
@@ -52,37 +53,21 @@ async def deliver(provider: RCSProvider, *, fallback: bool) -> RCSDeliveryResult
     return output.provider_result
 
 
-async def simulate_vendor(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+def simulate_vendor(path: bytes, body: bytes) -> bytes | None:
     """Show what each provider actually sent and return a sample acceptance."""
-    try:
-        async with asyncio.timeout(5):
-            path = (await reader.readline()).split()[1]
-            headers = BytesParser().parsebytes(await reader.readuntil(b"\r\n\r\n"))
-            body = await reader.readexactly(int(headers["Content-Length"]))
-            if path == b"/2010-04-01/Accounts/AC1/Messages.json":
-                form = parse_qs(body.decode())
-                print(f"Twilio recipient: {form['To'][0]} | {form['Body'][0]}")
-                reply = b'{"sid":"SM1","status":"accepted"}'
-            elif path == b"/v2/messages":
-                message = json.loads(body)
-                print(f"Telnyx recipient: {message['to']} | {message['text']}")
-                reply = b'{"data":{"id":"msg1","type":"SMS"}}'
-            else:
-                return
-            writer.write(
-                b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nConnection: close\r\n"
-                + f"Content-Length: {len(reply)}\r\n\r\n".encode()
-                + reply
-            )
-            await writer.drain()
-    finally:
-        writer.close()
-        await writer.wait_closed()
+    if path == b"/2010-04-01/Accounts/AC1/Messages.json":
+        form = parse_qs(body.decode())
+        print(f"Twilio recipient: {form['To'][0]} | {form['Body'][0]}")
+        return b'{"sid":"SM1","status":"accepted"}'
+    if path == b"/v2/messages":
+        message = json.loads(body)
+        print(f"Telnyx recipient: {message['to']} | {message['text']}")
+        return b'{"data":{"id":"msg1","type":"SMS"}}'
+    return None
 
 
 async def main() -> None:
-    async with await asyncio.start_server(simulate_vendor, "127.0.0.1", 0) as server:
-        url = f"http://127.0.0.1:{server.sockets[0].getsockname()[1]}"
+    async with local_delivery(simulate_vendor) as url:
         twilio = TwilioRCS(
             TwilioRCSConfig(
                 api_base_url=url, account_sid="AC1", auth_token="demo", messaging_service_sid="MG1"

@@ -9,6 +9,9 @@ The SMS webhook demo processes four sample messages offline.
 The Twilio and VoiceMeUp demos also run without network access or credentials.
 Use `--extra providers` to install the native bindings.
 
+The Messenger demo verifies a signed webhook, skips the read receipt and sends
+one reply to a local Graph API simulation. It uses synthetic credentials.
+
 The RCS demo sends two requests to a server on your own machine using
 synthetic credentials. Twilio receives an RCS-only destination and confirms
 acceptance. The simulated Telnyx response reports an SMS fallback. The current
@@ -31,7 +34,7 @@ SendGrid or `ELASTIC_EMAIL_API_KEY` for Elastic Email.
 | [edit_delete_by_platform_id](edit_delete_by_platform_id.py) | Edit and delete a platform's message by the id the platform gave it | `uv run --locked python -m messaging.edit_delete_by_platform_id` |
 | [edit_delete_messages](edit_delete_messages.py) | Message editing and deletion | `uv run --locked python -m messaging.edit_delete_messages` |
 | [elasticemail](elasticemail.py) | Elastic Email example — send an email through Elastic Email | `uv run --locked --extra providers python -m messaging.elasticemail` |
-| [facebook_messenger](facebook_messenger.py) | Facebook Messenger example — receive and send messages via Messenger | `uv run --locked python -m messaging.facebook_messenger` |
+| [facebook_messenger](facebook_messenger.py) | Verify a Messenger webhook and deliver a reply on loopback | `uv run --locked --extra providers python -m messaging.facebook_messenger` |
 | [http_webhook](http_webhook.py) | HTTP webhook example — receive and send messages via generic HTTP | `uv run --locked python -m messaging.http_webhook` |
 | [location_sharing](location_sharing.py) | Location sharing between channels | `uv run --locked python -m messaging.location_sharing` |
 | [message_threading](message_threading.py) | Message threading (flat two-level, Slack/Teams style) | `uv run --locked python -m messaging.message_threading` |

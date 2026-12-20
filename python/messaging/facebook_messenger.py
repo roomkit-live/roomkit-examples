@@ -1,97 +1,87 @@
-"""Facebook Messenger example — receive and send messages via Messenger.
+"""Verify a signed Facebook Messenger webhook and deliver a reply on loopback.
 
-Offline demo: a sample Messenger webhook is parsed into the room, then an
-agent's reply is delivered back to the user through the Messenger channel.
-``MockMessengerProvider`` records that send instead of calling the Graph API,
-so no token is needed and nothing is sent. For a real page, swap the provider::
+Run from python/ with:
+    uv run --locked --extra providers python -m messaging.facebook_messenger
 
-    from roomkit.providers.messenger import FacebookMessengerProvider, MessengerConfig
-
-    provider = FacebookMessengerProvider(MessengerConfig(page_access_token=...))
-
-Run with:
-    uv run --locked python -m messaging.facebook_messenger
+Both the signed request and the Graph response are simulated locally.
+No Facebook account or real token is required.
 """
 
 from __future__ import annotations
 
 import asyncio
+import hmac
+import json
 
-from roomkit import InboundMessage, RoomKit, TextContent, WebSocketChannel
-from roomkit.channels import MessengerChannel
-from roomkit.providers.messenger import MockMessengerProvider, parse_messenger_webhook
+from roomkit import InboundMessage, MessengerChannel, RoomKit, TextContent, WebSocketChannel
+from roomkit_providers.messenger.facebook import (
+    FacebookMessenger,
+    MessengerConfig,
+    parse_messenger_webhook,
+)
+
+from shared.local_delivery import local_delivery
+
+
+def simulate_graph(path: bytes, body: bytes) -> bytes | None:
+    """Display the request received by the local Send API."""
+    if path != b"/v21.0/me/messages":
+        return None
+    message = json.loads(body)
+    print(f"Graph received for {message['recipient']['id']}: {message['message']['text']}")
+    return b'{"recipient_id":"USER_PSID","message_id":"mid.reply"}'
+
+
+def sample_webhook(secret: str) -> tuple[bytes, str]:
+    events = [
+        {"sender": {"id": "USER_PSID"}, "read": {"watermark": 1700000000000}},
+        {
+            "sender": {"id": "USER_PSID"},
+            "recipient": {"id": "PAGE_ID"},
+            "timestamp": 1700000000001,
+            "message": {"mid": "mid.example", "text": "Hello from Messenger!"},
+        },
+    ]
+    body = json.dumps({"object": "page", "entry": [{"messaging": events}]}).encode()
+    return body, "sha256=" + hmac.digest(secret.encode(), body, "sha256").hex()
+
+
+async def receive(kit: RoomKit, provider: FacebookMessenger, body: bytes, signature: str) -> None:
+    # Use the original body and X-Hub-Signature-256 header before parsing JSON.
+    if not provider.verify_signature(body, signature):
+        raise PermissionError("Invalid Messenger signature")
+    for message in parse_messenger_webhook(json.loads(body), channel_id="msg-main"):
+        if isinstance(message.content, TextContent):
+            print(f"Verified from {message.sender_id}: {message.content.body}")
+        await kit.process_inbound(message, room_id="demo-room")
 
 
 async def main() -> None:
-    # --- Provider ------------------------------------------------------------
-    provider = MockMessengerProvider()
+    async with local_delivery(simulate_graph) as url, RoomKit() as kit:
+        secret = "demo-only"
+        provider = FacebookMessenger(
+            MessengerConfig(api_base_url=url, page_access_token="demo", app_secret=secret)
+        )
+        kit.register_channel(MessengerChannel("msg-main", provider=provider))
+        kit.register_channel(WebSocketChannel("ws-agent"))
+        await kit.create_room(room_id="demo-room")
+        await kit.attach_channel(
+            "demo-room", "msg-main", metadata={"facebook_user_id": "USER_PSID"}
+        )
+        await kit.attach_channel("demo-room", "ws-agent")
+        await receive(kit, provider, *sample_webhook(secret))
 
-    # --- RoomKit setup -------------------------------------------------------
-    kit = RoomKit()
-    messenger = MessengerChannel("msg-main", provider=provider)
-    ws = WebSocketChannel("ws-agent")
-    kit.register_channel(messenger)
-    kit.register_channel(ws)
-
-    await kit.create_room(room_id="demo-room")
-    # The recipient of what the room sends on Messenger: the user's PSID.
-    await kit.attach_channel(
-        "demo-room",
-        "msg-main",
-        metadata={"facebook_user_id": "USER_PSID"},
-    )
-    await kit.attach_channel("demo-room", "ws-agent")
-
-    # --- Simulate inbound webhook --------------------------------------------
-    raw_webhook = {
-        "object": "page",
-        "entry": [
-            {
-                "id": "PAGE_ID",
-                "time": 1700000000000,
-                "messaging": [
-                    {
-                        "sender": {"id": "USER_PSID"},
-                        "recipient": {"id": "PAGE_ID"},
-                        "timestamp": 1700000000000,
-                        "message": {
-                            "mid": "mid.example",
-                            "text": "Hello from Messenger!",
-                        },
-                    }
-                ],
-            }
-        ],
-    }
-
-    inbound_messages = parse_messenger_webhook(raw_webhook, channel_id="msg-main")
-    for inbound in inbound_messages:
-        print(f"Parsed inbound from {inbound.sender_id}: {inbound.content.body}")  # type: ignore[union-attr]
-        result = await kit.process_inbound(inbound, room_id="demo-room")
-        print(f"  Processed: blocked={result.blocked}")
-
-    # --- Agent replies: the room delivers it to Messenger --------------------
-    reply = await kit.process_inbound(
-        InboundMessage(
-            channel_id="ws-agent",
-            sender_id="agent",
-            content=TextContent(body="Hi! How can I help?"),
-        ),
-        room_id="demo-room",
-    )
-    outcome = reply.delivery_results.get("msg-main")
-    print(f"\nReply delivered on msg-main: {outcome.status if outcome else 'not delivered'}")
-    for sent in provider.sent:
-        print(f"  Messenger send to={sent['to']}: {sent['event'].content.body}")
-
-    # --- Show conversation history -------------------------------------------
-    events = await kit.store.list_events("demo-room")
-    print(f"\nRoom history ({len(events)} events):")
-    for ev in events:
-        print(f"  [{ev.source.channel_id}] {ev.content.body}")  # type: ignore[union-attr]
-
-    await kit.close()
-    print("\nDone.")
+        reply = await kit.process_inbound(
+            InboundMessage(
+                channel_id="ws-agent",
+                sender_id="agent",
+                content=TextContent(body="Hi! How can I help?"),
+            ),
+            room_id="demo-room",
+        )
+        print(f"Messenger delivery: {reply.delivery_results['msg-main'].status}")
+        events = await kit.store.list_events("demo-room")
+        print(f"Room history: {len(events)} events")
 
 
 if __name__ == "__main__":
