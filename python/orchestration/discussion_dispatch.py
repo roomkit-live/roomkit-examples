@@ -20,11 +20,11 @@ The classifier is chosen by ``CLASSIFIER``:
 - ``mock`` (default): the probabilities Jev gave on these messages, no key
   needed;
 - ``jev``: TypeSafe's Jev, calibrated, ~150 ms a decision
-  (``pip install roomkit[typesafe]``, ``TYPESAFE_API_KEY``);
+  (``--extra providers``, ``TYPESAFE_API_KEY``);
 - ``openai``: OpenAI's Decisions API on ``gpt-6-luna``, ~150-450 ms a decision
-  (``pip install roomkit[openai]``, ``OPENAI_API_KEY``);
+  (``--extra providers``, ``OPENAI_API_KEY``);
 - ``gemini``: Gemini's Decisions API on ``gemini-decision-1``, calibrated,
-  ~250-450 ms a decision (``pip install roomkit[gemini]``, ``GEMINI_API_KEY``);
+  ~250-450 ms a decision (``--extra providers``, ``GEMINI_API_KEY``);
 - ``anthropic``: Claude Haiku under a JSON schema (``ANTHROPIC_API_KEY``),
   about a second and a half a decision.
 
@@ -33,8 +33,8 @@ message in its part and says "(silent)" otherwise, as a real model told it
 may stay silent does.
 
 Run with:
-    uv run --locked --extra typesafe python -m orchestration.discussion_dispatch
-    CLASSIFIER=jev TYPESAFE_API_KEY=... uv run --locked --extra typesafe python -m orchestration.discussion_dispatch
+    uv run --locked python -m orchestration.discussion_dispatch
+    CLASSIFIER=jev TYPESAFE_API_KEY=... uv run --locked --extra providers python -m orchestration.discussion_dispatch
 """
 
 from __future__ import annotations
@@ -52,14 +52,10 @@ from roomkit import (
     DispatchPolicy,
     EventFilter,
     EventStatus,
-    GeminiClassifier,
     HookExecution,
     HookTrigger,
     InboundMessage,
-    JevClassifier,
-    LLMClassifier,
     MockClassifier,
-    OpenAIClassifier,
     RoomKit,
     SpeakQueueChange,
     SpeakQueueEvent,
@@ -68,13 +64,14 @@ from roomkit import (
 )
 from roomkit.providers.ai import AIResponse, MockAIProvider
 
-from shared import require_env, setup_logging
+from shared import setup_logging
 from shared.chat import ChatClients, with_chat_clients
+from shared.decisions import hosted_classifier
 
 logger = setup_logging("example.discussion_dispatch")
 # The room's own records of each silent turn, and each classifier request,
 # would drown the comparison.
-for noisy in ("roomkit", "httpx", "httpx2", "typesafe_sdk", "openai"):
+for noisy in ("roomkit", "httpx", "httpx2"):
     logging.getLogger(noisy).setLevel(logging.WARNING)
 
 ROOM = "incident-room"
@@ -158,28 +155,7 @@ class Scripted(MockAIProvider):
 
 
 def make_classifier(clients: ChatClients, kind: str) -> Classifier:
-    if kind == "jev":
-        return JevClassifier(require_env("TYPESAFE_API_KEY")["TYPESAFE_API_KEY"])
-    if kind == "openai":
-        return OpenAIClassifier(require_env("OPENAI_API_KEY")["OPENAI_API_KEY"])
-    if kind == "gemini":
-        return GeminiClassifier(require_env("GEMINI_API_KEY")["GEMINI_API_KEY"])
-    if kind == "anthropic":
-        from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
-
-        key = require_env("ANTHROPIC_API_KEY")["ANTHROPIC_API_KEY"]
-        return LLMClassifier(
-            clients.own(
-                Anthropic(
-                    AnthropicConfig(
-                        base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
-                        api_key=key,
-                        model="claude-haiku-5-5",
-                    )
-                )
-            )
-        )
-    return MockClassifier(JEV_RUN)
+    return hosted_classifier(kind, clients) or MockClassifier(JEV_RUN)
 
 
 class Scene:

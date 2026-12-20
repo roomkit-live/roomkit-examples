@@ -26,7 +26,7 @@ OpenAI-compatible provider, and ``hosted`` a provider such as Kimi or GLM.
 Run with:
     uv run --locked python -m models.ai_router_local_or_hosted
     MAX_LOAD=0 uv run --locked python -m models.ai_router_local_or_hosted   # every turn hosted
-    CLASSIFIER=llamacpp uv run --locked python -m models.ai_router_local_or_hosted
+    CLASSIFIER=llamacpp uv run --locked --extra llamacpp python -m models.ai_router_local_or_hosted
 """
 
 from __future__ import annotations
@@ -45,7 +45,6 @@ from roomkit import (
     ChoiceQuestion,
     Classifier,
     InboundMessage,
-    LlamaCppClassifier,
     RoomKit,
     RouteRequest,
     TextContent,
@@ -54,9 +53,9 @@ from roomkit import (
 from roomkit.classifiers import Question, State, check_answers
 from roomkit.models import RetryPolicy
 from roomkit.providers.ai import AIContext, AIProvider, AIResponse, MockAIProvider, ProviderError
-from roomkit.providers.llamacpp import LlamaCppConfig
 
 from shared import setup_logging
+from shared.decisions import start_local_classifier
 
 logger = setup_logging("example.ai_router_local_or_hosted")
 
@@ -146,18 +145,21 @@ MESSAGES = [
 ]
 
 
-def make_classifier() -> Classifier:
+async def make_classifier() -> Classifier:
     if os.environ.get("CLASSIFIER") == "llamacpp":
-        model = os.environ.get("LLAMACPP_MODEL", "LiquidAI/d1-2B-GGUF:Q8_0")
-        return LlamaCppClassifier(LlamaCppConfig(model=model))
+        return await start_local_classifier()
     return RulesClassifier()
 
 
 async def main() -> None:
-    classifier = make_classifier()
-    if isinstance(classifier, LlamaCppClassifier):
-        logger.info("Starting the local decision model (the first run downloads it)...")
-        await classifier.start()
+    classifier = await make_classifier()
+    try:
+        await run_conversation(classifier)
+    finally:
+        await classifier.close()
+
+
+async def run_conversation(classifier: Classifier) -> None:
     # The local model is busy on its second request: the router hands that
     # generation to the hosted one.
     local = FlakyLocal(
@@ -187,11 +189,10 @@ async def main() -> None:
             )
     finally:
         await kit.close()
-        # The providers and the classifier are this script's: the channel's
+        # The providers are this script's: the channel's
         # close leaves what it was handed open (RFC §6.4).
         await local.close()
         await hosted.close()
-        await classifier.close()
 
 
 if __name__ == "__main__":

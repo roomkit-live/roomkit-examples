@@ -29,12 +29,12 @@ the turn's notes say it.
 The classifier is chosen by ``CLASSIFIER``:
 
 - ``mock`` (default): answers scripted from a run on Jev, no key needed;
-- ``jev``: TypeSafe's Jev, calibrated (``pip install roomkit[typesafe]``,
+- ``jev``: TypeSafe's Jev, calibrated (``--extra providers``,
   ``TYPESAFE_API_KEY``);
 - ``openai``: OpenAI's Decisions API on ``gpt-6-luna``, with probabilities
-  (``pip install roomkit[openai]``, ``OPENAI_API_KEY``);
+  (``--extra providers``, ``OPENAI_API_KEY``);
 - ``gemini``: Gemini's Decisions API on ``gemini-decision-1``, calibrated
-  (``pip install roomkit[gemini]``, ``GEMINI_API_KEY``);
+  (``--extra providers``, ``GEMINI_API_KEY``);
 - ``anthropic``: Claude Haiku under a JSON schema (``ANTHROPIC_API_KEY``),
   with probabilities 0 or 1; a generation takes about a second, so the channel
   waits up to 5 s for a decision rather than its default 2 s.
@@ -42,8 +42,8 @@ The classifier is chosen by ``CLASSIFIER``:
 Nova's own answers come from a scripted model.
 
 Run with:
-    uv run --locked --extra typesafe python -m conferencing.speaking_judgments
-    CLASSIFIER=jev TYPESAFE_API_KEY=... uv run --locked --extra typesafe python -m conferencing.speaking_judgments
+    uv run --locked python -m conferencing.speaking_judgments
+    CLASSIFIER=jev TYPESAFE_API_KEY=... uv run --locked --extra providers python -m conferencing.speaking_judgments
 """
 
 from __future__ import annotations
@@ -56,14 +56,10 @@ from roomkit import (
     ChannelCategory,
     Classifier,
     ClassifierSpeakPolicy,
-    GeminiClassifier,
     HookExecution,
     HookTrigger,
     InboundMessage,
-    JevClassifier,
-    LLMClassifier,
     MockClassifier,
-    OpenAIClassifier,
     RoomKit,
     SMSChannel,
     SpeakDecisionEvent,
@@ -72,8 +68,9 @@ from roomkit import (
 from roomkit.providers.ai import MockAIProvider
 from roomkit.providers.sms import MockSMSProvider
 
-from shared import require_env, setup_logging
+from shared import setup_logging
 from shared.chat import ChatClients, with_chat_clients
+from shared.decisions import hosted_classifier
 
 logger = setup_logging("example.speaking_judgments")
 
@@ -112,21 +109,7 @@ LANGUAGES = {"English": "Answer in English only."}
 
 
 def make_classifier(clients: ChatClients, kind: str) -> Classifier:
-    if kind == "jev":
-        return JevClassifier(require_env("TYPESAFE_API_KEY")["TYPESAFE_API_KEY"])
-    if kind == "openai":
-        return OpenAIClassifier(require_env("OPENAI_API_KEY")["OPENAI_API_KEY"])
-    if kind == "gemini":
-        return GeminiClassifier(require_env("GEMINI_API_KEY")["GEMINI_API_KEY"])
-    if kind == "anthropic":
-        from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
-
-        key = require_env("ANTHROPIC_API_KEY")["ANTHROPIC_API_KEY"]
-        config = AnthropicConfig(
-            base_url=os.getenv("ANTHROPIC_BASE_URL") or None, api_key=key, model="claude-haiku-5-5"
-        )
-        return LLMClassifier(clients.own(Anthropic(config)))
-    return MockClassifier(SCRIPT)
+    return hosted_classifier(kind, clients) or MockClassifier(SCRIPT)
 
 
 @with_chat_clients

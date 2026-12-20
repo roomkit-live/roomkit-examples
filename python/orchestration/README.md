@@ -18,7 +18,7 @@ extra software and arguments before running an example.
 | [discussion_acp](discussion_acp.py) | Claude Code takes part in a discussion, over ACP (RFC §6.4, §19.7.5) | `uv run --locked --extra acp --extra console python -m orchestration.discussion_acp` |
 | [discussion_background](discussion_background.py) | Talking and working: long work runs as a task, off the floor (RFC §19.7.5 rule 19) | `uv run --locked python -m orchestration.discussion_background` |
 | [discussion_console](discussion_console.py) | Talk with a team of agents from a full-screen terminal: Discussion + DiscussionConsole | `uv run --locked --extra console --extra providers python -m orchestration.discussion_console` |
-| [discussion_dispatch](discussion_dispatch.py) | Who takes a message that names nobody: a discussion's dispatch policy (RFC §19.7.5 rule 18) | `uv run --locked --extra typesafe python -m orchestration.discussion_dispatch` |
+| [discussion_dispatch](discussion_dispatch.py) | Who takes a message that names nobody: a discussion's dispatch policy (RFC §19.7.5 rule 18) | `uv run --locked python -m orchestration.discussion_dispatch` |
 | [discussion_group_chat](discussion_group_chat.py) | A group chat of agents and a person: the Discussion strategy | `uv run --locked python -m orchestration.discussion_group_chat` |
 | [discussion_two_workers](discussion_two_workers.py) | One discussion served by two worker processes (RFC §19.7.5 rule 16) | `uv run --locked python -m orchestration.discussion_two_workers` |
 | [orchestration_approval_loop](orchestration_approval_loop.py) | Loop orchestration strategy example | `uv run --locked python -m orchestration.orchestration_approval_loop` |

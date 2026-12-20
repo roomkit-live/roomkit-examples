@@ -21,13 +21,13 @@ fires no ``ON_THOUGHT``.
 
 ``CLASSIFIER`` (``mock``, ``jev``) chooses the policy's judgments and ``THINKER``
 (``mock``, ``anthropic``) the thinker's model; the defaults need no key. With
-``jev``: ``pip install roomkit[typesafe]`` and ``TYPESAFE_API_KEY``; with
+``jev``: ``--extra providers`` and ``TYPESAFE_API_KEY``; with
 ``anthropic``: ``ANTHROPIC_API_KEY``. Nova's own answers come from a scripted
 model.
 
 Run with:
-    uv run --locked --extra typesafe python -m conferencing.thinking_while_listening
-    CLASSIFIER=jev THINKER=anthropic uv run --locked --extra providers --extra typesafe python -m conferencing.thinking_while_listening
+    uv run --locked python -m conferencing.thinking_while_listening
+    CLASSIFIER=jev THINKER=anthropic uv run --locked --extra providers python -m conferencing.thinking_while_listening
 """
 
 from __future__ import annotations
@@ -43,7 +43,6 @@ from roomkit import (
     HookExecution,
     HookTrigger,
     InboundMessage,
-    JevClassifier,
     LLMThinker,
     MockClassifier,
     MockThinker,
@@ -60,6 +59,7 @@ from roomkit.providers.sms import MockSMSProvider
 
 from shared import require_env, setup_logging
 from shared.chat import ChatClients, with_chat_clients
+from shared.decisions import jev_classifier
 
 logger = setup_logging("example.thinking_while_listening")
 
@@ -91,7 +91,7 @@ JUDGMENTS = [
 
 def make_classifier() -> Classifier:
     if os.environ.get("CLASSIFIER", "mock") == "jev":
-        return JevClassifier(require_env("TYPESAFE_API_KEY")["TYPESAFE_API_KEY"])
+        return jev_classifier()
     return MockClassifier(JUDGMENTS)
 
 

@@ -18,28 +18,28 @@ The classifier is chosen by ``CLASSIFIER``:
 
 - ``mock`` (default): answers scripted from a run on Jev, no key needed;
 - ``jev``: TypeSafe's Jev, calibrated probabilities, ~150 ms a call
-  (``pip install roomkit[typesafe]``, ``TYPESAFE_API_KEY``);
+  (``--extra providers``, ``TYPESAFE_API_KEY``);
 - ``openai``: OpenAI's Decisions API on ``gpt-6-luna``, probabilities, ~150-450 ms
-  a call (``pip install roomkit[openai]``, ``OPENAI_API_KEY``);
+  a call (``--extra providers``, ``OPENAI_API_KEY``);
 - ``gemini``: Gemini's Decisions API on ``gemini-decision-1``, calibrated
-  probabilities, ~250-450 ms a call (``pip install roomkit[gemini]``,
+  probabilities, ~250-450 ms a call (``--extra providers``,
   ``GEMINI_API_KEY``);
 - ``anthropic``: Claude Haiku answering under a JSON schema, every probability 0
   or 1 (``ANTHROPIC_API_KEY``);
 - ``system-one``: any server with a System One API, an Ollama, a LiteLLM proxy,
-  a llama-server or vLLM (``pip install roomkit[typesafe]``, ``SYSTEM_ONE_URL``
+  a llama-server or vLLM (``--extra providers``, ``SYSTEM_ONE_URL``
   and ``SYSTEM_ONE_MODEL``, and ``SYSTEM_ONE_API_KEY`` when the server needs one);
 - ``llamacpp``: a decision model RoomKit runs itself through llama.cpp, LiquidAI
-  d1 by default (``pip install roomkit[typesafe]``; ``LLAMACPP_MODEL`` for
+  d1 by default (``--extra llamacpp`` with ``LLAMACPP_MODEL`` for
   another; the first run downloads llama.cpp and the model).
 
 Run with:
-    uv run --locked --extra typesafe python -m agents.classifier_judgments
-    CLASSIFIER=jev TYPESAFE_API_KEY=... uv run --locked --extra typesafe python -m agents.classifier_judgments
-    CLASSIFIER=gemini GEMINI_API_KEY=... uv run --locked --extra typesafe python -m agents.classifier_judgments
+    uv run --locked python -m agents.classifier_judgments
+    CLASSIFIER=jev TYPESAFE_API_KEY=... uv run --locked --extra providers python -m agents.classifier_judgments
+    CLASSIFIER=gemini GEMINI_API_KEY=... uv run --locked --extra providers python -m agents.classifier_judgments
     CLASSIFIER=system-one SYSTEM_ONE_URL=http://localhost:11434 SYSTEM_ONE_MODEL=d3:2b \
-        uv run --locked --extra typesafe python -m agents.classifier_judgments
-    CLASSIFIER=llamacpp uv run --locked --extra typesafe python -m agents.classifier_judgments
+        uv run --locked --extra providers python -m agents.classifier_judgments
+    CLASSIFIER=llamacpp uv run --locked --extra llamacpp python -m agents.classifier_judgments
 """
 
 from __future__ import annotations
@@ -53,20 +53,14 @@ from roomkit import (
     ChoiceAnswer,
     ChoiceQuestion,
     Classifier,
-    GeminiClassifier,
-    JevClassifier,
-    LlamaCppClassifier,
-    LLMClassifier,
     MockClassifier,
-    OpenAIClassifier,
     ScoreQuestion,
-    SystemOneClassifier,
     YesNoQuestion,
 )
-from roomkit.providers.llamacpp import LlamaCppConfig
 
 from shared import require_env, setup_logging
 from shared.chat import ChatClients, with_chat_clients
+from shared.decisions import hosted_classifier, start_local_classifier
 
 logger = setup_logging("example.classifier_judgments")
 
@@ -122,23 +116,11 @@ def decide(answers: Answers) -> tuple[str, str]:
     return "silent", "not hers" if addressee == "person" else "nothing asked"
 
 
-def make_classifier(clients: ChatClients) -> Classifier:
+async def make_classifier(clients: ChatClients) -> Classifier:
     kind = os.environ.get("CLASSIFIER", "mock")
-    if kind == "jev":
-        return JevClassifier(require_env("TYPESAFE_API_KEY")["TYPESAFE_API_KEY"])
-    if kind == "openai":
-        return OpenAIClassifier(require_env("OPENAI_API_KEY")["OPENAI_API_KEY"])
-    if kind == "gemini":
-        return GeminiClassifier(require_env("GEMINI_API_KEY")["GEMINI_API_KEY"])
-    if kind == "anthropic":
-        from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
-
-        key = require_env("ANTHROPIC_API_KEY")["ANTHROPIC_API_KEY"]
-        config = AnthropicConfig(
-            base_url=os.getenv("ANTHROPIC_BASE_URL") or None, api_key=key, model="claude-haiku-5-5"
-        )
-        return LLMClassifier(clients.own(Anthropic(config)))
     if kind == "system-one":
+        from roomkit_providers.classifiers.system_one import SystemOneClassifier
+
         server = require_env("SYSTEM_ONE_URL", "SYSTEM_ONE_MODEL")
         return SystemOneClassifier(
             server["SYSTEM_ONE_URL"],
@@ -146,9 +128,8 @@ def make_classifier(clients: ChatClients) -> Classifier:
             api_key=os.environ.get("SYSTEM_ONE_API_KEY"),
         )
     if kind == "llamacpp":
-        model = os.environ.get("LLAMACPP_MODEL", "LiquidAI/d1-2B-GGUF:Q8_0")
-        return LlamaCppClassifier(LlamaCppConfig(model=model))
-    return MockClassifier(SCRIPT)
+        return await start_local_classifier()
+    return hosted_classifier(kind, clients) or MockClassifier(SCRIPT)
 
 
 def describe(answers: Answers) -> str:
@@ -163,11 +144,8 @@ def describe(answers: Answers) -> str:
 
 @with_chat_clients
 async def main(clients: ChatClients) -> None:
-    classifier = make_classifier(clients)
+    classifier = await make_classifier(clients)
     try:
-        if isinstance(classifier, LlamaCppClassifier):
-            logger.info("Starting the local decision model (the first run downloads it)...")
-            await classifier.start()
         await judge_each_turn(classifier)
     finally:
         await classifier.close()

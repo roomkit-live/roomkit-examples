@@ -14,7 +14,7 @@ conflicts = [
 ]
 
 [tool.uv.sources]
-roomkit = { git = "https://github.com/roomkit-live/roomkit.git", rev = "7d3257aecf3cc3fc0ea4cf7ca3c96c226fdf4a85" }
+roomkit = { git = "https://github.com/roomkit-live/roomkit.git", rev = "bd54d3ad3d6b5fc638dce994428a45c60c738d61" }
 roomkit-tools = { git = "https://github.com/roomkit-live/roomkit-tools.git", rev = "12dfebb7efa81f451e04f7756df70b08a05afefd" }
 
 [dependency-groups]
@@ -50,7 +50,7 @@ gradium = ["roomkit[gradium]"]
 kimi = ["roomkit-providers>=0.3.1"]
 litellm = ["roomkit-providers>=0.3.1"]
 livekit = ["roomkit[livekit]"]
-llamacpp = ["roomkit[llamacpp]", "roomkit-providers>=0.3.1"]
+llamacpp = ["roomkit-providers>=0.3.1"]
 local-audio = ["roomkit[local-audio]"]
 local-video = ["roomkit[local-video]"]
 mcp = ["roomkit[mcp]"]
@@ -88,7 +88,7 @@ sip = ["roomkit[sip]"]
 smart-turn = ["roomkit[smart-turn]"]
 teams = ["roomkit-providers>=0.3.1", "aiohttp>=3.9"]
 telegram = ["roomkit-providers>=0.3.1"]
-typesafe = ["roomkit[typesafe]"]
+typesafe = ["roomkit-providers>=0.3.1"]
 video = ["roomkit[video]"]
 video-overlay = ["roomkit[video-overlay]"]
 vllm = ["roomkit-providers>=0.3.1"]

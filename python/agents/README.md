@@ -25,7 +25,7 @@ extra software and arguments before running an example.
 | [ai_turn_budget](ai_turn_budget.py) | AI Turn Budget — cap what one agent turn may spend | `uv run --locked --extra providers python -m agents.ai_turn_budget` |
 | [ai_turn_config](ai_turn_config.py) | Per-turn AI configuration with config_provider | `uv run --locked python -m agents.ai_turn_config` |
 | [answering_some_people](answering_some_people.py) | An agent that listens to everyone in the room but answers only some people | `uv run --locked python -m agents.answering_some_people` |
-| [classifier_judgments](classifier_judgments.py) | Narrow judgments composed in code: a classifier decides whether Nova speaks | `uv run --locked --extra typesafe python -m agents.classifier_judgments` |
+| [classifier_judgments](classifier_judgments.py) | Narrow judgments composed in code: a classifier decides whether Nova speaks | `uv run --locked python -m agents.classifier_judgments` |
 | [declared_agent](declared_agent.py) | The room's owner holds an agent by its declaration alone (RFC §10.6.2) | `uv run --locked python -m agents.declared_agent` |
 | [memory_provider](memory_provider.py) | Memory provider example — custom AI context construction | `uv run --locked python -m agents.memory_provider` |
 | [regenerate_answer](regenerate_answer.py) | Regenerate the agent's last answer | `uv run --locked python -m agents.regenerate_answer` |

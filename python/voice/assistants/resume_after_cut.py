@@ -23,6 +23,7 @@ judges on Jev; the default mock answers as Jev did.
 
 Run with:
     uv run --locked python -m voice.assistants.resume_after_cut
+    CLASSIFIER=jev uv run --locked --extra providers python -m voice.assistants.resume_after_cut
 """
 
 from __future__ import annotations
@@ -43,7 +44,6 @@ from roomkit import (
     HookResult,
     HookTrigger,
     InboundMessage,
-    JevClassifier,
     MockClassifier,
     RoomEvent,
     RoomKit,
@@ -57,7 +57,8 @@ from roomkit.providers.ai import MockAIProvider
 from roomkit.providers.sms import MockSMSProvider
 from roomkit.voice.backends import MockVoiceBackend
 
-from shared import require_env, setup_logging
+from shared import setup_logging
+from shared.decisions import jev_classifier
 
 logger = setup_logging("example.resume_after_cut")
 
@@ -72,7 +73,7 @@ JUDGMENTS = [
 
 def make_classifier() -> Classifier:
     if os.environ.get("CLASSIFIER", "mock") == "jev":
-        return JevClassifier(require_env("TYPESAFE_API_KEY")["TYPESAFE_API_KEY"])
+        return jev_classifier()
     return MockClassifier(JUDGMENTS)
 
 
