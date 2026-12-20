@@ -1,34 +1,14 @@
-"""Discover the models each AI provider supports.
+"""Compare the model catalogs shipped with roomkit-providers.
 
-Every ``AIProvider`` exposes two entry points, and they answer different
-questions:
+Run from the Python examples directory with:
+    uv run --locked --extra providers python -m models.list_models
 
-- ``list_models()`` — **discovery**. A live query against the provider's API,
-  so it is always current and reflects your own account: entitlements,
-  regional availability, whichever weights someone pulled onto a local server.
-  Falls back to the offline list for providers without a models endpoint.
-- ``available_models()`` — what RoomKit knows *without* a network call (a
-  classmethod: no API key, no network, no provider SDK). It exists because
-  ``context_window`` is a sync property — history trimming needs a number
-  before any request goes out and cannot await one. A lineup turns over faster
-  than a release cycle, so treat this as offline metadata, never as the
-  authoritative list of what a provider offers.
+With OPENAI_API_KEY and OPENROUTER_API_KEY unset, this example makes no
+network requests. It reads model metadata and prices from available_models()
+and estimates the cost of a sample turn using ModelPricing.cost_for().
 
-Each entry also carries the vendor's list price (``ModelInfo.pricing``), so
-pricing a turn needs no second table: ``pricing.cost_for(response.usage)``
-answers directly. Keeping the rates beside the ids is what stops the two
-drifting — a rate sheet maintained elsewhere silently bills a newly added
-model at zero.
-
-Azure, LiteLLM and vLLM have no offline catalog: their model names are your
-deployment's or your server's, so only ``list_models()`` against your own
-endpoint can answer for them.
-
-Run with:
-    uv run --locked python -m models.list_models
-
-Set OPENAI_API_KEY to also see a live ``list_models()`` call against OpenAI, or
-OPENROUTER_API_KEY to list every model OpenRouter exposes (300+).
+Set either key to also call list_models() for that account. Live availability
+can differ from the installed catalog, which reflects the package version.
 """
 
 from __future__ import annotations
@@ -37,36 +17,36 @@ import asyncio
 import os
 
 from roomkit.providers.ai import ModelInfo, ModelPricing
-from roomkit.providers.anthropic import AnthropicAIProvider
-from roomkit.providers.cerebras import CerebrasAIProvider
-from roomkit.providers.deepseek import DeepSeekAIProvider
-from roomkit.providers.gemini import GeminiAIProvider
-from roomkit.providers.kimi import KimiAIProvider
-from roomkit.providers.meta import MetaAIProvider
-from roomkit.providers.minimax import MiniMaxAIProvider
-from roomkit.providers.mistral import MistralAIProvider
-from roomkit.providers.ollama import OllamaAIProvider
-from roomkit.providers.openai import OpenAIAIProvider
-from roomkit.providers.openrouter import OpenRouterAIProvider
-from roomkit.providers.polargrid import PolarGridAIProvider
-from roomkit.providers.qwen import QwenAIProvider
-from roomkit.providers.xai import XAIAIProvider
+from roomkit_providers.llm.anthropic import Anthropic
+from roomkit_providers.llm.cerebras import Cerebras
+from roomkit_providers.llm.deepseek import DeepSeek
+from roomkit_providers.llm.gemini import Gemini
+from roomkit_providers.llm.kimi import Kimi
+from roomkit_providers.llm.meta import Meta
+from roomkit_providers.llm.minimax import MiniMax
+from roomkit_providers.llm.mistral import Mistral
+from roomkit_providers.llm.ollama import Ollama
+from roomkit_providers.llm.openai import OpenAI, OpenAIConfig
+from roomkit_providers.llm.openrouter import OpenRouter, OpenRouterConfig
+from roomkit_providers.llm.polargrid import PolarGrid
+from roomkit_providers.llm.qwen import Qwen
+from roomkit_providers.llm.xai import XAI
 
 CURATED_PROVIDERS = {
-    "Cerebras": CerebrasAIProvider,
-    "Anthropic": AnthropicAIProvider,
-    "OpenAI": OpenAIAIProvider,
-    "OpenRouter": OpenRouterAIProvider,
-    "Gemini": GeminiAIProvider,
-    "Mistral": MistralAIProvider,
-    "xAI": XAIAIProvider,
-    "DeepSeek": DeepSeekAIProvider,
-    "MiniMax": MiniMaxAIProvider,
-    "Kimi": KimiAIProvider,
-    "Qwen": QwenAIProvider,
-    "Meta": MetaAIProvider,
-    "Ollama": OllamaAIProvider,
-    "PolarGrid": PolarGridAIProvider,
+    "Cerebras": Cerebras,
+    "Anthropic": Anthropic,
+    "OpenAI": OpenAI,
+    "OpenRouter": OpenRouter,
+    "Gemini": Gemini,
+    "Mistral": Mistral,
+    "xAI": XAI,
+    "DeepSeek": DeepSeek,
+    "MiniMax": MiniMax,
+    "Kimi": Kimi,
+    "Qwen": Qwen,
+    "Meta": Meta,
+    "Ollama": Ollama,
+    "PolarGrid": PolarGrid,
 }
 
 
@@ -102,13 +82,7 @@ def show_curated_catalogs() -> None:
 
 
 def show_what_a_turn_costs() -> None:
-    """Price a real turn's usage from the catalog — no key, no network.
-
-    The counters are the ones a provider reports in ``AIResponse.usage``, and
-    the cached prefix is deliberately separate from fresh input: at Anthropic's
-    rates it is a tenth the price, so folding the two together overstates the
-    bill by an order of magnitude on a long conversation.
-    """
+    """Price cached input separately from fresh input at the installed rates."""
     usage = {
         "input_tokens": 12_693,
         "output_tokens": 20,
@@ -116,12 +90,13 @@ def show_what_a_turn_costs() -> None:
     }
     print(f"\nWhat one turn costs — usage {usage}")
     for provider_cls, model_id in (
-        (GeminiAIProvider, "gemini-3.8-flash"),
-        (AnthropicAIProvider, "claude-opus-5"),
-        (OpenAIAIProvider, "gpt-6.2-sol"),
+        (Gemini, "gemini-3.8-flash"),
+        (Anthropic, "claude-opus-5"),
+        (OpenAI, "gpt-6.2-sol"),
     ):
-        entry = next(m for m in provider_cls.available_models() if m.id == model_id)
-        if entry.pricing is None:
+        entry = next((m for m in provider_cls.available_models() if m.id == model_id), None)
+        if entry is None or entry.pricing is None:
+            print(f"  {model_id:<32} no published rate in this catalog")
             continue
         cost = entry.pricing.cost_for(usage)
         print(
@@ -137,9 +112,7 @@ async def show_live_openai() -> None:
         print("\n(set OPENAI_API_KEY to see a live list_models() call)")
         return
 
-    from roomkit.providers.openai import OpenAIConfig
-
-    provider = OpenAIAIProvider(OpenAIConfig(api_key=api_key, model="gpt-6.2-sol"))
+    provider = OpenAI(OpenAIConfig(api_key=api_key, model="gpt-6.2-sol"))
     try:
         live = await provider.list_models()
         print(f"\nOpenAI live — {len(live)} models reported by the API")
@@ -156,9 +129,7 @@ async def show_live_openrouter() -> None:
         print("\n(set OPENROUTER_API_KEY to list every model OpenRouter exposes)")
         return
 
-    from roomkit.providers.openrouter import OpenRouterConfig
-
-    provider = OpenRouterAIProvider(OpenRouterConfig(api_key=api_key, model="openai/gpt-5.6-sol"))
+    provider = OpenRouter(OpenRouterConfig(api_key=api_key, model="openai/gpt-5.6-sol"))
     try:
         live = await provider.list_models()
         print(f"\nOpenRouter live — {len(live)} models reported by the API")

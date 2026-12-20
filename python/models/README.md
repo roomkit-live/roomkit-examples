@@ -14,7 +14,7 @@ extra software and arguments before running an example.
 | [deepseek_ai](deepseek_ai.py) | Interactive DeepSeek CLI — chat with a DeepSeek model through the full pipeline | `uv run --locked --extra deepseek python -m models.deepseek_ai` |
 | [gemini_vertex_ai](gemini_vertex_ai.py) | Gemini on Vertex AI example — regional endpoint, no data retention | `uv run --locked --extra gemini python -m models.gemini_vertex_ai` |
 | [kimi_ai](kimi_ai.py) | Kimi with a tool: a round's reasoning goes back to the model, on Kimi's API or on a server of your own | `uv run --locked --extra kimi python -m models.kimi_ai` |
-| [list_models](list_models.py) | Discover the models each AI provider supports | `uv run --locked python -m models.list_models` |
+| [list_models](list_models.py) | Compare native catalogs and optional live model lists | `uv run --locked --extra providers python -m models.list_models` |
 | [litellm_ai](litellm_ai.py) | Interactive LiteLLM proxy CLI — chat through your AI gateway's models | `uv run --locked --extra litellm python -m models.litellm_ai` |
 | [meta_ai](meta_ai.py) | Interactive Meta Muse CLI — chat with Spark, Wonder or Ember through the pipeline | `uv run --locked --extra meta python -m models.meta_ai` |
 | [minimax_ai](minimax_ai.py) | MiniMax with a tool: a round's reasoning goes back to the model, on MiniMax's API or on a server of your own | `uv run --locked --extra minimax python -m models.minimax_ai` |
