@@ -1,10 +1,7 @@
 """Buzz bot example — a RoomKit agent on a Buzz (Nostr) relay.
 
-One ``buzzkit.BuzzClient`` is owned by the source (inbound: NIP-42 auth +
-real-time subscribe) and reused by the provider for outbound sends — one Nostr
-identity, both directions.
+The native relay and provider share one Nostr identity and connection.
 
-Demonstrates the buzzkit surface:
 - **Threaded echo** — the reply carries ``channel_data.thread_id`` (the NIP-10
   thread root), so it lands in the sender's thread instead of top-level.
 - **Reactions** — every inbound message gets a 👀 reaction; reactions from
@@ -20,7 +17,7 @@ Setup:
     the channel UUID.
 
 Requires:
-    pip install roomkit[buzz]  (buzzkit>=0.3.0)
+    pip install roomkit "roomkit-providers>=0.2.0"
 
 Run with:
     BUZZ_RELAY_URL=wss://your-community.communities.buzz.xyz \
@@ -38,25 +35,12 @@ Environment variables:
 from __future__ import annotations
 
 import asyncio
-import time
 
-from roomkit import (
-    BuzzChannel,
-    ChannelType,
-    EventSource,
-    HookExecution,
-    HookResult,
-    HookTrigger,
-    RoomContext,
-    RoomEvent,
-    RoomKit,
-    TextContent,
-)
-from roomkit.models import ChannelData
-from roomkit.providers.buzz import BuzzConfig, BuzzProvider
-from roomkit.sources import BuzzRelaySource
+from roomkit import RoomKit
+from roomkit_providers.buzz.relay import BuzzConfig, BuzzRelay
 
 from shared import require_env, run_until_stopped, setup_logging
+from shared.buzz_echo import register_echo
 
 logger = setup_logging("buzz_bot")
 
@@ -70,73 +54,27 @@ async def main() -> None:
     # ``on_event`` receives reaction add/remove dicts out of band; providing it
     # widens the subscription to kinds 9 + 7 + 5.
     def on_relay_event(data: dict) -> None:
-        logger.info("Reaction %s by %s: %s", data["action"], data["user_id"][:8], data)
+        logger.info("Reaction %s", data["action"])
 
     config = BuzzConfig(relay_url=env["BUZZ_RELAY_URL"], private_key=env["BUZZ_PRIVATE_KEY"])
-    source = BuzzRelaySource(
+    source = BuzzRelay(
         config,
         channel_id=channel_id,
         relay_channel_id=relay_channel_id,
         on_event=on_relay_event,
     )
-    provider = BuzzProvider(source)
 
     kit = RoomKit()
-    kit.register_channel(BuzzChannel(channel_id, provider=provider))
-    await kit.create_room(room_id="buzz-echo")
-    # A Buzz channel is a group conversation: every member's message belongs
-    # to this room (a group binding, RFC §10.4).
-    await kit.attach_channel(
-        "buzz-echo", channel_id, group=True, metadata={"buzz_channel_id": relay_channel_id}
-    )
-
-    started_at = int(time.time())
-
-    # --- Echo hook — threaded reply + reaction in the same Buzz channel ------
-    # The source drops the agent's own events, so echoing never loops.
-    @kit.hook(HookTrigger.AFTER_BROADCAST, execution=HookExecution.ASYNC, name="echo_reply")
-    async def echo_reply(event: RoomEvent, ctx: RoomContext) -> HookResult:
-        # The relay replays recent channel history on every subscribe; only
-        # answer live traffic, not messages that predate this process.
-        if int(event.metadata.get("nostr_created_at") or 0) < started_at:
-            return HookResult.allow()
-        buzz_channel = event.metadata.get("buzz_channel_id") or relay_channel_id
-        content = event.content
-        if isinstance(content, TextContent):
-            logger.info("[%s] %s", event.source.participant_id, content.body)
-            # React to the message, then echo INTO its thread: the thread root
-            # is the inbound message's existing thread (channel_data.thread_id)
-            # or the message itself when it was top-level.
-            nostr_id = event.source.external_id
-            if nostr_id:
-                await provider.send_reaction(nostr_id, "👀")
-            thread_root = (event.channel_data.thread_id or nostr_id) if nostr_id else None
-            await provider.send(
-                _reply(f"echo: {content.body}", thread_root=thread_root), to=buzz_channel
-            )
-        return HookResult.allow()
-
-    # --- Attach and run ------------------------------------------------------
-    await kit.attach_source(channel_id, source, auto_restart=True)
-
-    logger.info("Buzz source attached (channel=%s relay_channel=%s)", channel_id, relay_channel_id)
-    logger.info("Waiting for messages... Press Ctrl+C to stop.")
-
+    try:
+        await register_echo(
+            kit, source, room_id="buzz-echo", relay_channel_id=relay_channel_id, react=True
+        )
+        await kit.attach_source(channel_id, source, auto_restart=True)
+        logger.info("Buzz source attached. Press Ctrl+C to stop.")
+    except BaseException:
+        await kit.close()
+        raise
     await run_until_stopped(kit)
-
-
-def _reply(text: str, *, thread_root: str | None = None) -> RoomEvent:
-    """Build a minimal outbound RoomEvent carrying ``text``.
-
-    ``thread_root`` (a Nostr event id) threads the message under that root —
-    the provider reads ``channel_data.thread_id``, same as Discord/Teams.
-    """
-    return RoomEvent(
-        room_id="buzz-echo",
-        source=EventSource(channel_id="buzz-main", channel_type=ChannelType.BUZZ),
-        content=TextContent(body=text),
-        channel_data=ChannelData(thread_id=thread_root),
-    )
 
 
 if __name__ == "__main__":

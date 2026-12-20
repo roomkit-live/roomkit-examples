@@ -5785,6 +5785,7 @@ azure-speech = [
 ]
 buzz = [
     { name = "roomkit", extra = ["buzz"] },
+    { name = "roomkit-providers" },
 ]
 cerebras = [
     { name = "roomkit", extra = ["cerebras"] },
@@ -6073,6 +6074,7 @@ requires-dist = [
     { name = "roomkit", extras = ["whatsapp-personal"], marker = "extra == 'whatsapp-personal'", git = "https://github.com/roomkit-live/roomkit.git?rev=74e0cda0e573a3608c38653695c04ebb9174b1bc" },
     { name = "roomkit", extras = ["xai"], marker = "extra == 'xai'", git = "https://github.com/roomkit-live/roomkit.git?rev=74e0cda0e573a3608c38653695c04ebb9174b1bc" },
     { name = "roomkit", extras = ["yolo"], marker = "extra == 'yolo'", git = "https://github.com/roomkit-live/roomkit.git?rev=74e0cda0e573a3608c38653695c04ebb9174b1bc" },
+    { name = "roomkit-providers", marker = "extra == 'buzz'", git = "https://github.com/roomkit-live/roomkit-providers.git?rev=c3e39bf78dcf56e2a79d95244814e557388297db" },
     { name = "roomkit-providers", marker = "extra == 'discord'", git = "https://github.com/roomkit-live/roomkit-providers.git?rev=c3e39bf78dcf56e2a79d95244814e557388297db" },
     { name = "roomkit-providers", marker = "extra == 'providers'", git = "https://github.com/roomkit-live/roomkit-providers.git?rev=c3e39bf78dcf56e2a79d95244814e557388297db" },
     { name = "roomkit-providers", marker = "extra == 'teams'", git = "https://github.com/roomkit-live/roomkit-providers.git?rev=c3e39bf78dcf56e2a79d95244814e557388297db" },

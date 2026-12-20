@@ -32,8 +32,8 @@ SendGrid or `ELASTIC_EMAIL_API_KEY` for Elastic Email.
 | Source | Scenario | Launch command |
 | --- | --- | --- |
 | [async_sms_notification](async_sms_notification.py) | Async SMS notification during a voice conversation | `uv run --locked python -m messaging.async_sms_notification` |
-| [buzz_agent](buzz_agent.py) | A first-class Buzz agent, powered by RoomKit's BuzzAgent runner | `uv run --locked --extra buzz python -m messaging.buzz_agent` |
-| [buzz_bot](buzz_bot.py) | Buzz bot example — a RoomKit agent on a Buzz (Nostr) relay | `uv run --locked --extra buzz python -m messaging.buzz_bot` |
+| [buzz_agent](buzz_agent.py) | Native Buzz relay with owner shutdown and an inactivity limit | `uv run --locked --extra buzz python -m messaging.buzz_agent` |
+| [buzz_bot](buzz_bot.py) | Threaded replies and reactions on the native Buzz relay | `uv run --locked --extra buzz python -m messaging.buzz_bot` |
 | [cancel_delivery](cancel_delivery.py) | Cancel a suspended tool, drain it, and continue using the same RoomKit | `uv run --locked python -m messaging.cancel_delivery` |
 | [cancel_delivery_by_key](cancel_delivery_by_key.py) | Cancel one of two tasks running in the same room, by a key of your own | `uv run --locked python -m messaging.cancel_delivery_by_key` |
 | [composite_messages](composite_messages.py) | Composite (multi-part) messages | `uv run --locked python -m messaging.composite_messages` |

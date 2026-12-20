@@ -22,7 +22,7 @@ uses, so this very script is deployable by a bash one-liner, a systemd unit,
 or a container entrypoint.
 
 Requires:
-    pip install roomkit[buzz]  (buzzkit>=0.3.0)
+    pip install roomkit "roomkit-providers>=0.2.0"
 
 Run with:
     BUZZ_RELAY_URL=wss://your-community.communities.buzz.xyz \
@@ -49,25 +49,13 @@ from __future__ import annotations
 import asyncio
 import os
 import sys
-import time
 
-from roomkit import (
-    BuzzChannel,
-    ChannelType,
-    EventSource,
-    HookExecution,
-    HookResult,
-    HookTrigger,
-    RoomContext,
-    RoomEvent,
-    RoomKit,
-    TextContent,
-)
-from roomkit.models import ChannelData
-from roomkit.providers.buzz import BuzzAgent, BuzzConfig, BuzzProvider
-from roomkit.sources import BuzzRelaySource
+from roomkit import RoomKit
+from roomkit.providers.buzz import BuzzAgent
+from roomkit_providers.buzz.relay import BuzzConfig, BuzzRelay
 
 from shared import require_env, setup_logging
+from shared.buzz_echo import register_echo
 
 logger = setup_logging("buzz_agent")
 
@@ -80,41 +68,10 @@ async def main() -> int:
     # Identity from the reserved triplet (BUZZ_PRIVATE_KEY / BUZZ_RELAY_URL /
     # BUZZ_AUTH_TAG) — fail-closed: no key, no agent.
     config = BuzzConfig.from_env()
-    source = BuzzRelaySource(config, channel_id, relay_channel_id=relay_channel_id)
-    provider = BuzzProvider(source)
+    source = BuzzRelay(config, channel_id, relay_channel_id=relay_channel_id)
 
-    # --- App wiring: rooms, channels, brains — all yours -------------------
     kit = RoomKit()
-    kit.register_channel(BuzzChannel(channel_id, provider=provider))
-    await kit.create_room(room_id="buzz-agent")
-    # A Buzz channel is a group conversation: every member's message belongs
-    # to this room (a group binding, RFC §10.4).
-    await kit.attach_channel(
-        "buzz-agent", channel_id, group=True, metadata={"buzz_channel_id": relay_channel_id}
-    )
-
-    started_at = int(time.time())
-
-    @kit.hook(HookTrigger.AFTER_BROADCAST, execution=HookExecution.ASYNC, name="echo_reply")
-    async def echo_reply(event: RoomEvent, ctx: RoomContext) -> HookResult:
-        # The relay replays recent channel history on every subscribe; only
-        # answer live traffic, not messages that predate this process.
-        if int(event.metadata.get("nostr_created_at") or 0) < started_at:
-            return HookResult.allow()
-        content = event.content
-        if isinstance(content, TextContent):
-            nostr_id = event.source.external_id
-            thread_root = (event.channel_data.thread_id or nostr_id) if nostr_id else None
-            await provider.send(
-                RoomEvent(
-                    room_id="buzz-agent",
-                    source=EventSource(channel_id=channel_id, channel_type=ChannelType.BUZZ),
-                    content=TextContent(body=f"echo: {content.body}"),
-                    channel_data=ChannelData(thread_id=thread_root),
-                ),
-                to=event.metadata.get("buzz_channel_id") or relay_channel_id,
-            )
-        return HookResult.allow()
+    await register_echo(kit, source, room_id="buzz-agent", relay_channel_id=relay_channel_id)
 
     # --- Lifecycle: the agent's, not yours ----------------------------------
     agent = BuzzAgent(
