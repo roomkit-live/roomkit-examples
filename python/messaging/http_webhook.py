@@ -1,34 +1,45 @@
-"""HTTP webhook example — receive and send messages via generic HTTP.
+"""Route an HTTP webhook into RoomKit and reply to its sender.
 
-Offline demo: a sample inbound HTTP payload is parsed into the room, then an
-agent's reply is delivered back to the sender through the HTTP channel.
-``MockHTTPProvider`` records that send instead of POSTing it, so no URL is
-needed and nothing leaves the machine. For a real endpoint, swap the
-provider::
+Run offline with the native parser and the SDK's recording mock:
 
-    from roomkit.providers.http import HTTPProviderConfig, WebhookHTTPProvider
+    uv run --locked --extra providers python -m messaging.http_webhook
 
-    provider = WebhookHTTPProvider(HTTPProviderConfig(webhook_url="https://example.com/hook"))
-
-Run with:
-    uv run --locked python -m messaging.http_webhook
+To post one sample reply to your own public endpoint, set
+HTTP_WEBHOOK_URL and optionally HTTP_WEBHOOK_SECRET, then add --send.
+A real inbound endpoint must authenticate requests before parsing them.
 """
 
 from __future__ import annotations
 
+import argparse
 import asyncio
+import os
 
 from roomkit import InboundMessage, RoomKit, TextContent, WebSocketChannel
 from roomkit.channels import HTTPChannel
-from roomkit.providers.http import MockHTTPProvider, parse_http_webhook
+from roomkit.providers.http import HTTPProvider, MockHTTPProvider
+from roomkit_providers.http.webhook import HTTPProviderConfig, WebhookHTTP, parse_http_webhook
 
 
-async def main() -> None:
-    # --- Provider ------------------------------------------------------------
-    provider = MockHTTPProvider()
-
-    # --- RoomKit setup -------------------------------------------------------
+async def main(*, send: bool = False) -> None:
+    provider: HTTPProvider
+    if send:
+        config = HTTPProviderConfig(
+            webhook_url=os.environ["HTTP_WEBHOOK_URL"],
+            secret=os.environ.get("HTTP_WEBHOOK_SECRET"),
+        )
+        provider = WebhookHTTP(config)
+    else:
+        provider = MockHTTPProvider()
     kit = RoomKit()
+    try:
+        await exchange(kit, provider)
+    finally:
+        await kit.close()
+
+
+async def exchange(kit: RoomKit, provider: HTTPProvider) -> None:
+    """Route one inbound body and the agent's response through the room."""
     http_channel = HTTPChannel("http-main", provider=provider)
     ws = WebSocketChannel("ws-agent")
     kit.register_channel(http_channel)
@@ -66,8 +77,9 @@ async def main() -> None:
     )
     outcome = reply.delivery_results.get("http-main")
     print(f"\nReply delivered on http-main: {outcome.status if outcome else 'not delivered'}")
-    for sent in provider.sent:
-        print(f"  HTTP send to={sent['to']}: {sent['event'].content.body}")
+    if isinstance(provider, MockHTTPProvider):
+        for sent in provider.sent:
+            print(f"  HTTP send to={sent['to']}: {sent['event'].content.body}")
 
     # --- Show conversation history -------------------------------------------
     events = await kit.store.list_events("demo-room")
@@ -75,9 +87,11 @@ async def main() -> None:
     for ev in events:
         print(f"  [{ev.source.channel_id}] {ev.content.body}")  # type: ignore[union-attr]
 
-    await kit.close()
-    print("\nDone.")
-
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--send", action="store_true", help="Post one reply to HTTP_WEBHOOK_URL.")
+    args = parser.parse_args()
+    if args.send and not os.environ.get("HTTP_WEBHOOK_URL"):
+        parser.error("--send requires HTTP_WEBHOOK_URL")
+    asyncio.run(main(send=args.send))

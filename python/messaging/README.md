@@ -18,6 +18,8 @@ credentials. Without it, set `TELEGRAM_BOT_TOKEN` to read from a real bot.
 Only set `TELEGRAM_WEBHOOK_URL` and `TELEGRAM_WEBHOOK_SECRET` on a test bot.
 That mode replaces the current webhook and removes the new webhook on success.
 
+The HTTP demo parses a sample webhook with the native provider and records the reply offline. To post one sample reply, set `HTTP_WEBHOOK_URL` to your public endpoint and pass `--send`. Set `HTTP_WEBHOOK_SECRET` to sign the JSON body.
+
 The RCS demo sends two requests to a server on your own machine using
 synthetic credentials. Twilio receives an RCS-only destination and confirms
 acceptance. The simulated Telnyx response reports an SMS fallback. The current
@@ -41,7 +43,7 @@ SendGrid or `ELASTIC_EMAIL_API_KEY` for Elastic Email.
 | [edit_delete_messages](edit_delete_messages.py) | Message editing and deletion | `uv run --locked python -m messaging.edit_delete_messages` |
 | [elasticemail](elasticemail.py) | Elastic Email example — send an email through Elastic Email | `uv run --locked --extra providers python -m messaging.elasticemail` |
 | [facebook_messenger](facebook_messenger.py) | Verify a Messenger webhook and deliver a reply on loopback | `uv run --locked --extra providers python -m messaging.facebook_messenger` |
-| [http_webhook](http_webhook.py) | HTTP webhook example — receive and send messages via generic HTTP | `uv run --locked python -m messaging.http_webhook` |
+| [http_webhook](http_webhook.py) | HTTP webhook example — receive and send messages via generic HTTP | `uv run --locked --extra providers python -m messaging.http_webhook` |
 | [location_sharing](location_sharing.py) | Location sharing between channels | `uv run --locked python -m messaging.location_sharing` |
 | [message_threading](message_threading.py) | Message threading (flat two-level, Slack/Teams style) | `uv run --locked python -m messaging.message_threading` |
 | [multichannel_bridge](multichannel_bridge.py) | Multi-channel bridge — the unified conversation demo | `uv run --locked python -m messaging.multichannel_bridge` |
