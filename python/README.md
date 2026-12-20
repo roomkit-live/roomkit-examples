@@ -1,7 +1,7 @@
 # Python examples
 
 Run commands from `roomkit-examples/python/` with Python 3.12+ and
-[uv](https://docs.astral.sh/uv/). The lockfile selects [RoomKit 74e0cda0](https://github.com/roomkit-live/roomkit/commit/74e0cda0e573a3608c38653695c04ebb9174b1bc).
+[uv](https://docs.astral.sh/uv/). The lockfile selects [RoomKit 08fb6dc0](https://github.com/roomkit-live/roomkit/commit/08fb6dc0c1cffeceef4f442ae722352d1cdf187d).
 Start with one of these local examples. They require no credentials or devices.
 
 ```sh
@@ -35,12 +35,20 @@ real desktop. Run only the commands for the features you want to try.
 
 ## Tools and Providers
 
-The `tools` and `providers` extras build the pinned Python bindings from
-source on first use. Tools requires Rust 1.94+. Providers requires Rust 1.95+
-on Linux or 1.98+ on Apple Silicon. Install the native build tools listed in
-[Tools](https://github.com/roomkit-live/roomkit-tools/blob/main/guide/installation.md)
-and [Providers](https://github.com/roomkit-live/roomkit-providers/blob/main/CONTRIBUTING.md).
-The examples share the same Python environment definition as the SDK.
+The `providers` extra installs [RoomKit Providers 0.3.0](https://pypi.org/project/roomkit-providers/0.3.0/)
+from PyPI. Wheels are available for CPython 3.12+ on Linux x86-64 (glibc 2.34+)
+and macOS 26+ on Apple Silicon. For other targets, check the
+[build requirements](https://github.com/roomkit-live/roomkit-providers/blob/v0.3.0/CONTRIBUTING.md#development-environment)
+before installing from source. To read the catalogue offline, unset
+`OPENAI_API_KEY` and `OPENROUTER_API_KEY` first.
+
+```sh
+uv run --locked --extra providers python -m models.list_models
+```
+
+The `tools` extra still builds its pinned bindings from source. See the
+[Tools installation guide](https://github.com/roomkit-live/roomkit-tools/blob/main/guide/installation.md)
+for Rust 1.94+ and the other prerequisites.
 
 - [Read a file with Tools](tools/README.md#roomkit-tools)
 - [Stream Amazon Ergo via Bedrock or Vercel](models/README.md#amazon-ergo)

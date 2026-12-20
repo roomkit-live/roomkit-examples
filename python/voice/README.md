@@ -99,7 +99,7 @@ extra software and arguments before running an example.
 
 Start the [ZONOS3 Mini server](https://github.com/Zyphra/ZONOS3-Mini) and open
 [Voice Studio](http://127.0.0.1:1919/studio). Run from `roomkit-examples/python/`.
-The first run builds the native extension from the pinned provider revision.
+The first run installs the [published provider package](../README.md#tools-and-providers).
 
 ```sh
 uv run --locked --extra providers python -m voice.providers.zonos_tts --voice Gaspard --text "Bonjour, je suis votre assistant virtuel."
