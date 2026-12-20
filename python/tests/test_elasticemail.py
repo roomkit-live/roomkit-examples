@@ -14,9 +14,13 @@ from roomkit import RoomKit
 
 @pytest.mark.skipif(find_spec("roomkit_providers") is None, reason="requires --extra providers")
 @pytest.mark.parametrize("accepted", [True, False])
-async def test_elasticemail_delivery(accepted: bool, capsys: pytest.CaptureFixture[str]) -> None:
+async def test_elasticemail_delivery(
+    accepted: bool, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
     from messaging.elasticemail import ElasticEmailConfig, send_email
 
+    monkeypatch.setenv("NO_PROXY", "127.0.0.1")
+    monkeypatch.setenv("no_proxy", "127.0.0.1")
     requests = []
 
     async def receive(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
