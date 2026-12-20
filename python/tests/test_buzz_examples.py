@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import secrets
 import time
 from importlib.util import find_spec
@@ -25,6 +26,8 @@ async def test_live_threaded_echo(
     from roomkit.providers.ai import ProviderError
     from roomkit_providers.buzz.relay import Buzz, BuzzRelay, parse_buzz_event
 
+    bridge_logger = logging.getLogger("roomkit.providers.buzz")
+    caplog.set_level(logging.WARNING, logger=bridge_logger.name)
     channel = str(uuid4())
     monkeypatch.setenv("BUZZ_RELAY_URL", "ws://127.0.0.1:1")
     monkeypatch.setenv("BUZZ_PRIVATE_KEY", secrets.token_hex(32))
@@ -45,6 +48,7 @@ async def test_live_threaded_echo(
         assert isinstance(source, BuzzRelay)
         assert source.channel_id == channel_id == "buzz-main"
         assert auto_restart
+        bridge_logger.warning("private bridge response")
         now = int(time.time())
         for key, target, timestamp in [
             ("a", channel, 1),
@@ -84,6 +88,8 @@ async def test_live_threaded_echo(
     else:
         await buzz_bot.main()
 
+    assert bridge_logger.level == logging.WARNING
+    assert "private bridge response" not in caplog.text
     assert [
         (call.args[0].content.body, call.args[0].channel_data.thread_id, call.kwargs["to"])
         for call in send.await_args_list

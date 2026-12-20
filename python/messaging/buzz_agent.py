@@ -55,7 +55,7 @@ from roomkit.providers.buzz import BuzzAgent
 from roomkit_providers.buzz.relay import BuzzConfig, BuzzRelay
 
 from shared import require_env, setup_logging
-from shared.buzz_echo import register_echo
+from shared.buzz_echo import quiet_bridge_logs, register_echo
 
 logger = setup_logging("buzz_agent")
 
@@ -79,7 +79,8 @@ async def main() -> int:
         [source],
         exit_after_inactivity=float(os.environ.get("BUZZ_EXIT_AFTER_INACTIVITY", "0")) or None,
     )
-    cause = await agent.run()  # blocks: owner !shutdown / SIGTERM / inactivity
+    with quiet_bridge_logs():
+        cause = await agent.run()  # blocks: owner !shutdown / SIGTERM / inactivity
     logger.info("Agent stopped: %s", cause)
     return 0  # every intentional path exits clean — supervisors must not restart it
 

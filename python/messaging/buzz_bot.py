@@ -40,7 +40,7 @@ from roomkit import RoomKit
 from roomkit_providers.buzz.relay import BuzzConfig, BuzzRelay
 
 from shared import require_env, run_until_stopped, setup_logging
-from shared.buzz_echo import register_echo
+from shared.buzz_echo import quiet_bridge_logs, register_echo
 
 logger = setup_logging("buzz_bot")
 
@@ -65,16 +65,17 @@ async def main() -> None:
     )
 
     kit = RoomKit()
-    try:
-        await register_echo(
-            kit, source, room_id="buzz-echo", relay_channel_id=relay_channel_id, react=True
-        )
-        await kit.attach_source(channel_id, source, auto_restart=True)
-        logger.info("Buzz source attached. Press Ctrl+C to stop.")
-    except BaseException:
-        await kit.close()
-        raise
-    await run_until_stopped(kit)
+    with quiet_bridge_logs():
+        try:
+            await register_echo(
+                kit, source, room_id="buzz-echo", relay_channel_id=relay_channel_id, react=True
+            )
+            await kit.attach_source(channel_id, source, auto_restart=True)
+            logger.info("Buzz source attached. Press Ctrl+C to stop.")
+        except BaseException:
+            await kit.close()
+            raise
+        await run_until_stopped(kit)
 
 
 if __name__ == "__main__":

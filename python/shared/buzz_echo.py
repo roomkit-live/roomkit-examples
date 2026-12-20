@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import logging
 import time
-from collections.abc import Awaitable
+from collections.abc import Awaitable, Iterator
+from contextlib import contextmanager
 
 from roomkit import (
     BuzzChannel,
@@ -24,6 +25,18 @@ from roomkit.providers.ai import ProviderError
 from roomkit_providers.buzz.relay import Buzz, BuzzRelay
 
 logger = logging.getLogger(__name__)
+
+
+@contextmanager
+def quiet_bridge_logs() -> Iterator[None]:
+    """The provider may include the HTTP response body in a warning."""
+    bridge = logging.getLogger("roomkit.providers.buzz")
+    previous = bridge.level
+    bridge.setLevel(max(logging.ERROR, bridge.getEffectiveLevel()))
+    try:
+        yield
+    finally:
+        bridge.setLevel(previous)
 
 
 async def _deliver(action: str, delivery: Awaitable[ProviderResult]) -> None:
