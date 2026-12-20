@@ -20,7 +20,7 @@ real desktop. Run only the commands for the features you want to try.
 | Topic | Programs | What you can try |
 | --- | ---: | --- |
 | [Rooms and hooks](rooms/README.md) | 20 | Create rooms, moderate messages and manage membership. |
-| [Messaging](messaging/README.md) | 32 | Connect SMS, chat applications and other messaging channels. |
+| [Messaging](messaging/README.md) | 33 | Connect SMS, chat applications and other messaging channels. |
 | [Agents](agents/README.md) | 26 | Build agents, steer turns and manage memory. |
 | [Orchestration](orchestration/README.md) | 38 | Coordinate specialists, handoffs and external agents. |
 | [Models](models/README.md) | 27 | Choose a provider and configure model requests. |

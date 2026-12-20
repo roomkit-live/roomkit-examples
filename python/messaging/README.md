@@ -5,6 +5,10 @@ Connect SMS, chat applications and other messaging channels. [All Python example
 Run from `roomkit-examples/python/`. Check the source for credentials, devices,
 extra software and arguments before running an example.
 
+The email examples each send one real message. Set `EMAIL_FROM` to a verified
+sender and `EMAIL_TO` to the intended recipient. Set `SENDGRID_API_KEY` for
+SendGrid or `ELASTIC_EMAIL_API_KEY` for Elastic Email.
+
 | Source | Scenario | Launch command |
 | --- | --- | --- |
 | [async_sms_notification](async_sms_notification.py) | Async SMS notification during a voice conversation | `uv run --locked python -m messaging.async_sms_notification` |
@@ -27,6 +31,7 @@ extra software and arguments before running an example.
 | [read_receipts](read_receipts.py) | Read receipts and delivery tracking | `uv run --locked python -m messaging.read_receipts` |
 | [rich_content_buttons](rich_content_buttons.py) | Rich content with buttons, cards, and quick replies | `uv run --locked python -m messaging.rich_content_buttons` |
 | [shared_sms_number](shared_sms_number.py) | One SMS number, many customers: each conversation stays its own | `uv run --locked python -m messaging.shared_sms_number` |
+| [sendgrid](sendgrid.py) | Send one real email with SendGrid and check its message ID | `uv run --locked --extra providers python -m messaging.sendgrid` |
 | [sms_and_agents](sms_and_agents.py) | A colleague on SMS in the same Room as your coding agent | `uv run --locked --extra console python -m messaging.sms_and_agents` |
 | [teams_bot](teams_bot.py) | Microsoft Teams bot example — receive and echo messages via Bot Framework | `uv run --locked --extra teams python -m messaging.teams_bot` |
 | [teams_echo](teams_echo.py) | Microsoft Teams echo bot — minimal example using MockTeamsProvider | `uv run --locked python -m messaging.teams_echo` |
