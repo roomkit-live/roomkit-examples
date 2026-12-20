@@ -290,3 +290,48 @@ async def test_media_setup_failure_releases_room_and_client(
         await demo.main("mock")
     room_closed.assert_awaited_once()
     provider_closed.assert_awaited_once()
+
+
+async def test_microphone_setup_failure_closes_the_room_first(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from roomkit import AIChannel, WebSocketChannel
+    from roomkit.providers.ai import MockAIProvider
+    from voice.assistants import voice_gemini as demo
+
+    monkeypatch.setenv("GEMINI_API_KEY", "local-example")
+    for name in (
+        "GOOGLE_GENAI_USE_ENTERPRISE",
+        "GOOGLE_GENAI_USE_VERTEXAI",
+        "GOOGLE_GEMINI_BASE_URL",
+    ):
+        monkeypatch.delenv(name, raising=False)
+    kit = demo.RoomKit()
+    close = kit.close
+    attach = kit.attach_channel
+    order = []
+
+    async def attach_channel(room_id, channel_id, **kwargs):
+        if channel_id == "voice":
+            raise RuntimeError("microphone unavailable")
+        return await attach(room_id, channel_id, **kwargs)
+
+    async def close_room():
+        await close()
+        order.append("room")
+
+    def channels(clients, key, audio):
+        provider = MockAIProvider()
+        monkeypatch.setattr(
+            provider, "close", AsyncMock(side_effect=lambda: order.append("client"))
+        )
+        return WebSocketChannel("voice"), AIChannel("ai", provider=clients.own(provider))
+
+    monkeypatch.setattr(kit, "attach_channel", attach_channel)
+    monkeypatch.setattr(kit, "close", close_room)
+    monkeypatch.setattr(demo, "RoomKit", lambda: kit)
+    monkeypatch.setattr(demo, "LocalAudioBackend", lambda **kw: None)
+    monkeypatch.setattr(demo, "build_channels", channels)
+    with pytest.raises(RuntimeError, match="microphone unavailable"):
+        await demo.main()
+    assert order == ["room", "client"]

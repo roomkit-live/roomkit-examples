@@ -47,7 +47,7 @@ from roomkit.voice.pipeline import AudioPipelineConfig, SherpaOnnxVADConfig, She
 from roomkit.voice.stt import DeepgramConfig, DeepgramSTTProvider
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
-from shared import require_local_models, run_until_stopped, setup_logging
+from shared import require_local_models, setup_logging, wait_for_stop
 from shared.chat import ChatClients, with_chat_clients
 from shared.env import require_env
 
@@ -215,6 +215,7 @@ async def main(clients: ChatClients) -> None:
     # --- Kit + overlays --------------------------------------------------
 
     kit = RoomKit()
+    clients.close_kit_first(kit)
 
     subtitle_mgr = SubtitleManager(
         kit,
@@ -289,7 +290,7 @@ async def main(clients: ChatClients) -> None:
         await asyncio.to_thread(server.shutdown)
         server.server_close()
 
-    await run_until_stopped(kit, cleanup=cleanup)
+    await wait_for_stop(cleanup=cleanup)
 
 
 if __name__ == "__main__":

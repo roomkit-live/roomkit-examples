@@ -68,9 +68,9 @@ from roomkit_providers.llm.gemini import Gemini, GeminiConfig
 from shared import (
     require_env,
     require_local_models,
-    run_until_stopped,
     setup_console,
     setup_logging,
+    wait_for_stop,
 )
 from shared.chat import ChatClients, check_google_route, with_chat_clients
 
@@ -109,6 +109,7 @@ async def main(clients: ChatClients) -> None:
     env = require_env("GEMINI_API_KEY", "DEEPGRAM_API_KEY", "ELEVENLABS_API_KEY")
 
     kit = RoomKit(delivery_strategy=WaitForIdle())
+    clients.close_kit_first(kit)
 
     # --- SIP backend ---------------------------------------------------------
 
@@ -330,7 +331,7 @@ async def main(clients: ChatClients) -> None:
             await console_cleanup()
         await _cleanup()
 
-    await run_until_stopped(kit, cleanup=_full_cleanup)
+    await wait_for_stop(cleanup=_full_cleanup)
 
 
 if __name__ == "__main__":

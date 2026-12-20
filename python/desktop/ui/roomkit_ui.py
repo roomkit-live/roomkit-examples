@@ -49,7 +49,7 @@ from roomkit import (
     UnservedToolCallError,
     WebSocketChannel,
 )
-from roomkit.providers.ai import AIResponse, AIToolCall, MockAIProvider
+from roomkit.providers.ai import AIProvider, AIResponse, AIToolCall, MockAIProvider
 from roomkit_tools import DismissUi, InvalidInputError, ShowUi, UiSession, UpdateUi
 
 PROMPT = "Propose-moi deux balades à Québec."
@@ -679,7 +679,7 @@ class View(QDialog):
         )
 
 
-async def main(args):
+async def main(args: argparse.Namespace) -> None:
     model = provider(args.live)
     try:
         await run_ui(args, model)
@@ -687,7 +687,7 @@ async def main(args):
         await model.close()
 
 
-async def run_ui(args, model):
+async def run_ui(args: argparse.Namespace, model: AIProvider) -> None:
     session = UiSession(uuid4().hex)
     tools = [Screen(ShowUi(session)), Screen(UpdateUi(session)), DismissUi(session)]
     agent = Agent(

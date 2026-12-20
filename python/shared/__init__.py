@@ -18,7 +18,7 @@ from .bench import IncomingScenarioBackend
 from .console import console_enabled, setup_console
 from .env import auto_select_provider, env_bool, os_info, require_env, voice_language
 from .hooks import enable_voice_debug, log_tool_call
-from .lifecycle import run_until_stopped
+from .lifecycle import run_until_stopped, wait_for_stop
 from .log import setup_logging
 from .models import require_local_models
 from .tools import WebSearchTool
@@ -45,6 +45,7 @@ __all__ = [
     "require_env",
     "require_local_models",
     "run_until_stopped",
+    "wait_for_stop",
     "setup_console",
     "setup_logging",
     "voice_language",

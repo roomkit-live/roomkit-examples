@@ -48,7 +48,7 @@ from roomkit.voice.stt import DeepgramConfig, DeepgramSTTProvider
 from roomkit.voice.tts import ElevenLabsConfig, ElevenLabsTTSProvider
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
-from shared import require_env, run_until_stopped, setup_console, setup_logging
+from shared import require_env, setup_console, setup_logging, wait_for_stop
 from shared.chat import ChatClients, with_chat_clients
 
 logger = setup_logging("voice_expressive")
@@ -77,6 +77,7 @@ async def main(clients: ChatClients) -> None:
     env = require_env("ANTHROPIC_API_KEY", "DEEPGRAM_API_KEY", "ELEVENLABS_API_KEY")
 
     kit = RoomKit()
+    clients.close_kit_first(kit)
     console_cleanup = setup_console(kit)
 
     # --- AI (Claude) ----------------------------------------------------------
@@ -140,7 +141,7 @@ async def main(clients: ChatClients) -> None:
     logger.info("ElevenLabs model: %s", tts_config.model_id)
 
     # Wait for Ctrl+C
-    await run_until_stopped(kit, cleanup=console_cleanup)
+    await wait_for_stop(cleanup=console_cleanup)
 
 
 if __name__ == "__main__":

@@ -82,9 +82,9 @@ from roomkit_providers.llm.vllm import VLLM, VLLMConfig
 from shared import (
     require_env,
     require_local_models,
-    run_until_stopped,
     setup_console,
     setup_logging,
+    wait_for_stop,
 )
 from shared.chat import ChatClients, with_chat_clients
 
@@ -99,6 +99,7 @@ async def main(clients: ChatClients) -> None:
     env = require_env("REF_AUDIO", "REF_TEXT", "LLM_MODEL")
 
     kit = RoomKit()
+    clients.close_kit_first(kit)
     console_cleanup = setup_console(kit)
 
     sample_rate = 16000
@@ -241,7 +242,7 @@ async def main(clients: ChatClients) -> None:
     logger.info("")
 
     # --- Keep running until Ctrl+C --------------------------------------------
-    await run_until_stopped(kit, cleanup=console_cleanup)
+    await wait_for_stop(cleanup=console_cleanup)
 
 
 if __name__ == "__main__":

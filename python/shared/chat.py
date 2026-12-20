@@ -8,6 +8,7 @@ from contextlib import AsyncExitStack
 from functools import wraps
 from typing import Concatenate
 
+from roomkit import RoomKit
 from roomkit.providers.ai import AIProvider
 
 
@@ -28,9 +29,14 @@ def check_google_route(*, vertex: bool = False) -> None:
 class ChatClients:
     """Own the chat clients created by one run. A channel may share a client."""
 
-    def __init__(self, stack: AsyncExitStack) -> None:
+    def __init__(self, stack: AsyncExitStack, kits: AsyncExitStack) -> None:
+        self._kits = kits
         self._stack = stack
         self._registered: set[int] = set()
+
+    def close_kit_first(self, kit: RoomKit) -> None:
+        """Register shutdown before setup can fail, even before creating a client."""
+        self._kits.push_async_callback(kit.close)
 
     def own[C: AIProvider](self, client: C) -> C:
         # The bound callback keeps the client alive until the stack unwinds.
@@ -47,8 +53,8 @@ def with_chat_clients[**P, T](
 
     @wraps(run)
     async def scoped(*args: P.args, **kwargs: P.kwargs) -> T:
-        async with AsyncExitStack() as stack:
-            return await run(ChatClients(stack), *args, **kwargs)
+        async with AsyncExitStack() as stack, AsyncExitStack() as kits:
+            return await run(ChatClients(stack, kits), *args, **kwargs)
 
     return scoped
 

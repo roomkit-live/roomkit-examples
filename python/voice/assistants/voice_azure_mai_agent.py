@@ -71,10 +71,10 @@ from shared import (
     build_pipeline,
     build_vad,
     require_env,
-    run_until_stopped,
     setup_console,
     setup_logging,
     voice_language,
+    wait_for_stop,
 )
 from shared.chat import ChatClients, with_chat_clients
 
@@ -171,6 +171,7 @@ async def main(clients: ChatClients) -> None:
     )
 
     kit = RoomKit()
+    clients.close_kit_first(kit)
     console_cleanup = setup_console(kit)
     kit.register_channel(voice)
     kit.register_channel(ai)
@@ -195,7 +196,7 @@ async def main(clients: ChatClients) -> None:
     logger.info("Press Ctrl+C to stop.")
     logger.info("")
 
-    await run_until_stopped(kit, cleanup=console_cleanup)
+    await wait_for_stop(cleanup=console_cleanup)
 
 
 if __name__ == "__main__":

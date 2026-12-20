@@ -7,6 +7,7 @@ import asyncio
 import json
 import os
 import sys
+from typing import TYPE_CHECKING
 from uuid import uuid4
 
 import qasync
@@ -21,10 +22,13 @@ from roomkit import (
     TextContent,
     WebSocketChannel,
 )
-from roomkit.providers.ai import AIResponse, AIToolCall, MockAIProvider
+from roomkit.providers.ai import AIProvider, AIResponse, AIToolCall, MockAIProvider
 from roomkit_tools import UiSession
 from roomkit_ui import provider
 from travel.pages import SYSTEM, WELCOME, TravelTool, response
+
+if TYPE_CHECKING:
+    from travel.view import TravelView
 
 
 async def connect(kit, tool, model, show):
@@ -174,7 +178,7 @@ async def exercise(view):
         view.accept()
 
 
-async def conversation(args, view):
+async def conversation(args: argparse.Namespace, view: TravelView) -> None:
     model = TestModel() if args.test else provider(True)
     try:
         await run_guide(args, view, model)
@@ -182,7 +186,7 @@ async def conversation(args, view):
         await model.close()
 
 
-async def run_guide(args, view, model):
+async def run_guide(args: argparse.Namespace, view: TravelView, model: AIProvider) -> None:
     session = UiSession(uuid4().hex)
     tool = TravelTool(session)
 
@@ -229,7 +233,7 @@ async def run_guide(args, view, model):
                 answer = f"Reprends ma réponse et appelle update_ui pour la suite. {answer}"
 
 
-async def main(args):
+async def main(args: argparse.Namespace) -> None:
     if args.gemini or args.test_gemini:
         from travel.duplex import run
 

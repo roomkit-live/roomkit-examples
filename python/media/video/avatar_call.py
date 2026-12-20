@@ -76,7 +76,7 @@ from roomkit.voice.stt import DeepgramConfig, DeepgramSTTProvider
 from roomkit.voice.tts import ElevenLabsConfig, ElevenLabsTTSProvider
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
-from shared import env_bool, require_env, run_until_stopped, setup_logging, voice_language
+from shared import env_bool, require_env, setup_logging, voice_language, wait_for_stop
 from shared.chat import ChatClients, with_chat_clients
 
 logger = setup_logging("avatar_call")
@@ -146,6 +146,7 @@ async def main(clients: ChatClients) -> None:
     anthropic_key = env["ANTHROPIC_API_KEY"]
 
     kit = RoomKit()
+    clients.close_kit_first(kit)
 
     # --- STT: Deepgram ----------------------------------------------------------
     deepgram_model = os.environ.get("DEEPGRAM_MODEL", "nova-2")
@@ -300,7 +301,7 @@ async def main(clients: ChatClients) -> None:
         await avatar.stop()
         await backend.close()
 
-    await run_until_stopped(kit, cleanup=cleanup)
+    await wait_for_stop(cleanup=cleanup)
 
 
 if __name__ == "__main__":

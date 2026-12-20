@@ -131,10 +131,10 @@ from shared import (
     build_denoiser,
     env_bool,
     require_env,
-    run_until_stopped,
     setup_console,
     setup_logging,
     voice_language,
+    wait_for_stop,
 )
 from shared.chat import ChatClients, with_chat_clients
 
@@ -180,6 +180,7 @@ async def main(clients: ChatClients) -> None:
     env = require_env("ANTHROPIC_API_KEY", "DEEPGRAM_API_KEY", "ELEVENLABS_API_KEY")
 
     kit = RoomKit()
+    clients.close_kit_first(kit)
     console_cleanup = setup_console(kit)
 
     # --- Audio settings -------------------------------------------------------
@@ -451,7 +452,7 @@ async def main(clients: ChatClients) -> None:
         if recording_config is not None:
             logger.info("Recordings saved to: %s", recording_config.storage)
 
-    await run_until_stopped(kit, cleanup=cleanup)
+    await wait_for_stop(cleanup=cleanup)
 
 
 if __name__ == "__main__":

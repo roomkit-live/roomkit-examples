@@ -24,8 +24,15 @@ async def run_until_stopped(
 
         await run_until_stopped(kit, cleanup=my_teardown)
     """
+    try:
+        await wait_for_stop(cleanup=cleanup)
+    finally:
+        await kit.close()
+
+
+async def wait_for_stop(*, cleanup: Callable[[], Awaitable[None]] | None = None) -> None:
+    """Wait for a signal when the caller already owns the kit's cleanup."""
     async with AsyncExitStack() as stack:
-        stack.push_async_callback(kit.close)
         if cleanup is not None:
             stack.push_async_callback(cleanup)
         stop = asyncio.Event()
@@ -35,4 +42,3 @@ async def run_until_stopped(
             stack.callback(loop.remove_signal_handler, sig)
         await stop.wait()
         logger.info("Stopping...")
-    logger.info("Done.")

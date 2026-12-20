@@ -17,7 +17,9 @@ run `models.gemini_vertex_ai` with the Google Cloud project configured.
 The application owns a chat client and can share it between channels.
 Close it after the room shuts down. Examples with several clients use
 `@with_chat_clients` from [shared.chat](../shared/chat.py) and register each
-client with `clients.own(...)`. A client passed into a tool demo's `run()`
+client with `clients.own(...)`. Voice examples call `clients.close_kit_first(kit)`
+as soon as they create the kit, so even a microphone setup failure shuts
+down the room before releasing the client. A client passed into a tool demo's `run()`
 remains the caller's responsibility.
 
 For a local check without credentials, run these from `python/`.

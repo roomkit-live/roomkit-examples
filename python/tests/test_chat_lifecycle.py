@@ -9,6 +9,7 @@ import pytest
 from roomkit.providers.ai import MockAIProvider
 
 from shared.chat import ChatClients, check_google_route, run_with_client, with_chat_clients
+from shared.lifecycle import run_until_stopped, wait_for_stop
 
 
 async def test_concurrent_runs_release_only_their_own_clients() -> None:
@@ -81,8 +82,6 @@ def test_google_routing(monkeypatch: pytest.MonkeyPatch) -> None:
 async def test_voice_shutdown_always_closes_the_kit(
     monkeypatch: pytest.MonkeyPatch, failed: bool
 ) -> None:
-    from shared.lifecycle import run_until_stopped
-
     kit = AsyncMock()
     cleanup = AsyncMock(side_effect=RuntimeError("console failed") if failed else None)
     loop = asyncio.get_running_loop()
@@ -95,3 +94,28 @@ async def test_voice_shutdown_always_closes_the_kit(
         await task
     cleanup.assert_awaited_once()
     kit.close.assert_awaited_once()
+
+
+async def test_voice_session_stops_before_releasing_clients(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    order = []
+    loop = asyncio.get_running_loop()
+    monkeypatch.setattr(loop, "add_signal_handler", lambda _, stop: loop.call_soon(stop))
+    monkeypatch.setattr(loop, "remove_signal_handler", lambda _: True)
+
+    @with_chat_clients
+    async def voice(clients: ChatClients) -> None:
+        early = AsyncMock(spec=MockAIProvider)
+        early.close.side_effect = lambda: order.append("early")
+        clients.own(early)
+        room = AsyncMock()
+        room.close.side_effect = lambda: order.append("room")
+        clients.close_kit_first(room)
+        late = AsyncMock(spec=MockAIProvider)
+        late.close.side_effect = lambda: order.append("late")
+        clients.own(late)
+        await wait_for_stop(cleanup=AsyncMock(side_effect=lambda: order.append("console")))
+
+    await voice()
+    assert order == ["console", "room", "late", "early"]

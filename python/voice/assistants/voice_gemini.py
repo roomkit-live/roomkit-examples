@@ -52,7 +52,7 @@ from roomkit.voice.stt import GeminiTranscribeConfig, GeminiTranscribeProvider
 from roomkit.voice.tts import GeminiTTSConfig, GeminiTTSProvider
 from roomkit_providers.llm.gemini import Gemini, GeminiConfig
 
-from shared import require_env, run_until_stopped, setup_logging, voice_language
+from shared import require_env, setup_logging, voice_language, wait_for_stop
 from shared.chat import ChatClients, check_google_route, with_chat_clients
 
 logger = setup_logging("roomkit.examples.voice_gemini")
@@ -118,6 +118,7 @@ async def main(clients: ChatClients) -> None:
     env = require_env("GEMINI_API_KEY")
 
     kit = RoomKit()
+    clients.close_kit_first(kit)
     backend = LocalAudioBackend(
         # Capture at the rate the recogniser documents, play at the rate the
         # TTS answers: no resampling anywhere.
@@ -145,7 +146,7 @@ async def main(clients: ChatClients) -> None:
     await kit.attach_channel(ROOM_ID, "voice")
 
     logger.info("Speak into your microphone, then pause. Ctrl+C to stop.")
-    await run_until_stopped(kit)
+    await wait_for_stop()
 
 
 if __name__ == "__main__":

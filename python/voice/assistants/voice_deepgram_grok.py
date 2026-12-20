@@ -64,10 +64,10 @@ from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 from shared import (
     env_bool,
     require_env,
-    run_until_stopped,
     setup_console,
     setup_logging,
     voice_language,
+    wait_for_stop,
 )
 from shared.chat import ChatClients, with_chat_clients
 
@@ -101,6 +101,7 @@ async def main(clients: ChatClients) -> None:
     logger.info("Backend: LocalAudio (%dHz, WebRTC AEC)", sample_rate)
 
     kit = RoomKit()
+    clients.close_kit_first(kit)
     console_cleanup = setup_console(kit)
 
     # --- Pipeline config ------------------------------------------------------
@@ -242,7 +243,7 @@ async def main(clients: ChatClients) -> None:
     logger.info("")
 
     # --- Keep running until Ctrl+C --------------------------------------------
-    await run_until_stopped(kit, cleanup=console_cleanup)
+    await wait_for_stop(cleanup=console_cleanup)
 
 
 if __name__ == "__main__":

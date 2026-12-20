@@ -58,7 +58,7 @@ from contextlib import AsyncExitStack, asynccontextmanager
 from pathlib import Path
 from typing import Any
 
-from shared import require_env, run_until_stopped, setup_console, setup_logging
+from shared import require_env, setup_console, setup_logging, wait_for_stop
 
 logger = setup_logging("voice_multibackend_bridge")
 
@@ -401,6 +401,7 @@ async def main() -> None:
     async with AsyncExitStack() as stack:
         stack.push_async_callback(claude.close)
         stack.push_async_callback(stop_analyses)
+        stack.push_async_callback(kit.close)
         await serve()
 
 
@@ -421,7 +422,7 @@ async def serve() -> None:
         await serve_task
 
     # Stop the server and both voice backends before draining the analyses.
-    await run_until_stopped(kit, cleanup=cleanup)
+    await wait_for_stop(cleanup=cleanup)
 
 
 if __name__ == "__main__":

@@ -51,7 +51,7 @@ from roomkit.voice.pipeline import AudioPipelineConfig
 from roomkit.voice.pipeline.aec import WebRTCAECProvider
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
-from shared import require_env, run_until_stopped, setup_console, setup_logging
+from shared import require_env, setup_console, setup_logging, wait_for_stop
 from shared.chat import ChatClients, with_chat_clients
 
 logger = setup_logging("voice_parallel")
@@ -149,6 +149,7 @@ async def main(clients: ChatClients) -> None:
             async_delivery=True,
         ),
     )
+    clients.close_kit_first(kit)
 
     # --- Voice channel -------------------------------------------------------
 
@@ -219,7 +220,7 @@ async def main(clients: ChatClients) -> None:
             await console_cleanup()
         await _cleanup()
 
-    await run_until_stopped(kit, cleanup=_full_cleanup)
+    await wait_for_stop(cleanup=_full_cleanup)
 
 
 if __name__ == "__main__":
