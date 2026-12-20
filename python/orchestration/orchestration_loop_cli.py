@@ -17,6 +17,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import os
 
 from roomkit import (
     Agent,
@@ -33,6 +34,7 @@ from roomkit.memory import SlidingWindowMemory
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 from shared import require_env, setup_logging
+from shared.chat import ChatClients, with_chat_clients
 
 setup_logging("loop_cli")
 logging.getLogger("roomkit").setLevel(logging.WARNING)
@@ -48,10 +50,12 @@ def _approves(body: str) -> bool:
     return isinstance(verdict, dict) and verdict.get("approved") is True
 
 
-async def main() -> None:
+@with_chat_clients
+async def main(clients: ChatClients) -> None:
     env = require_env("ANTHROPIC_API_KEY")
 
     haiku_config = AnthropicConfig(
+        base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
         api_key=env["ANTHROPIC_API_KEY"],
         model="claude-haiku-5-5",
     )
@@ -60,7 +64,7 @@ async def main() -> None:
 
     writer = Agent(
         "agent-writer",
-        provider=Anthropic(haiku_config),
+        provider=clients.own(Anthropic(haiku_config)),
         role="Technical writer",
         system_prompt=(
             "You write technical content. On your first attempt, write "
@@ -74,7 +78,7 @@ async def main() -> None:
 
     quality = Agent(
         "agent-quality",
-        provider=Anthropic(haiku_config),
+        provider=clients.own(Anthropic(haiku_config)),
         role="Quality reviewer",
         system_prompt=(
             "You review content for overall quality and clarity. "
@@ -86,7 +90,7 @@ async def main() -> None:
 
     accuracy = Agent(
         "agent-accuracy",
-        provider=Anthropic(haiku_config),
+        provider=clients.own(Anthropic(haiku_config)),
         role="Accuracy reviewer",
         system_prompt=(
             "You review content for factual accuracy. "
@@ -98,7 +102,7 @@ async def main() -> None:
 
     style = Agent(
         "agent-style",
-        provider=Anthropic(haiku_config),
+        provider=clients.own(Anthropic(haiku_config)),
         role="Style reviewer",
         system_prompt=(
             "You review content for writing style and tone. "

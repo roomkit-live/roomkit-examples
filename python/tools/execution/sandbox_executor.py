@@ -45,6 +45,7 @@ from roomkit.sandbox import SANDBOX_TOOL_SCHEMAS
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 from shared import log_tool_call, require_env
+from shared.chat import ChatClients, with_chat_clients
 
 # Only the tools _build_command implements: announcing write, edit or delete
 # would let the model call tools that do nothing.
@@ -145,7 +146,8 @@ async def main() -> None:
         await run(env["ANTHROPIC_API_KEY"], workdir)
 
 
-async def run(api_key: str, workdir: str) -> None:
+@with_chat_clients
+async def run(clients: ChatClients, api_key: str, workdir: str) -> None:
     # --- Create the executor: commands start in workdir, on this host ---
     sandbox = LocalSandboxExecutor(workdir=workdir)
 
@@ -155,7 +157,15 @@ async def run(api_key: str, workdir: str) -> None:
     cli = CLIChannel("cli")
     ai = AIChannel(
         "ai-assistant",
-        provider=Anthropic(AnthropicConfig(api_key=api_key, model="claude-opus-5")),
+        provider=clients.own(
+            Anthropic(
+                AnthropicConfig(
+                    base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
+                    api_key=api_key,
+                    model="claude-opus-5",
+                )
+            )
+        ),
         system_prompt=(
             "You are a helpful developer assistant with shell access to a scratch "
             "directory on the user's machine. You can read files, search code, run "

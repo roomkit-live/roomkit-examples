@@ -53,6 +53,7 @@ from roomkit.voice.tts import GeminiTTSConfig, GeminiTTSProvider
 from roomkit_providers.llm.gemini import Gemini, GeminiConfig
 
 from shared import require_env, run_until_stopped, setup_logging, voice_language
+from shared.chat import ChatClients, check_google_route, with_chat_clients
 
 logger = setup_logging("roomkit.examples.voice_gemini")
 
@@ -76,7 +77,9 @@ Example: "Oh, that one got me <laugh> Okay, [whispers] here is the secret..."
 """
 
 
-def build_channels(api_key: str, backend: VoiceBackend) -> tuple[VoiceChannel, AIChannel]:
+def build_channels(
+    clients: ChatClients, api_key: str, backend: VoiceBackend
+) -> tuple[VoiceChannel, AIChannel]:
     """The two channels of the room: the voice, and the model behind it."""
     language = voice_language(None)
 
@@ -95,19 +98,23 @@ def build_channels(api_key: str, backend: VoiceBackend) -> tuple[VoiceChannel, A
     # before the TTS ever saw them.
     voice = VoiceChannel("voice", stt=stt, tts=tts, backend=backend)
 
+    check_google_route()
     ai = AIChannel(
         "ai",
-        provider=Gemini(
-            # "low" is the lowest thinking level 3.8 Flash takes: a voice reply
-            # is not worth seconds of reasoning.
-            GeminiConfig(api_key=api_key, model="gemini-3.8-flash", thinking_level="low")
+        provider=clients.own(
+            Gemini(
+                # "low" is the lowest thinking level 3.8 Flash takes: a voice reply
+                # is not worth seconds of reasoning.
+                GeminiConfig(api_key=api_key, model="gemini-3.8-flash", thinking_level="low")
+            )
         ),
         system_prompt=SYSTEM_PROMPT,
     )
     return voice, ai
 
 
-async def main() -> None:
+@with_chat_clients
+async def main(clients: ChatClients) -> None:
     env = require_env("GEMINI_API_KEY")
 
     kit = RoomKit()
@@ -117,7 +124,7 @@ async def main() -> None:
         input_sample_rate=16000,  # Gemini Transcribe takes 16 kHz
         output_sample_rate=24000,  # Gemini TTS speaks 24 kHz
     )
-    voice, ai = build_channels(env["GEMINI_API_KEY"], backend)
+    voice, ai = build_channels(clients, env["GEMINI_API_KEY"], backend)
     kit.register_channel(voice)
     kit.register_channel(ai)
 

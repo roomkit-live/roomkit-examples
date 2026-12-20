@@ -21,6 +21,7 @@ Run with:
 from __future__ import annotations
 
 import asyncio
+import os
 from pathlib import Path
 
 from roomkit import (
@@ -34,11 +35,13 @@ from roomkit.skills import SkillRegistry
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 from shared import log_tool_call, require_env
+from shared.chat import ChatClients, with_chat_clients
 
 SKILLS_DIR = Path(__file__).resolve().parent / "resources"
 
 
-async def main() -> None:
+@with_chat_clients
+async def main(clients: ChatClients) -> None:
     env = require_env("ANTHROPIC_API_KEY")
 
     # --- Discover skills from tools/skills/resources/ ---
@@ -54,11 +57,14 @@ async def main() -> None:
     cli = CLIChannel("cli")
     ai = AIChannel(
         "ai-assistant",
-        provider=Anthropic(
-            AnthropicConfig(
-                api_key=env["ANTHROPIC_API_KEY"],
-                model="claude-opus-5",
-                max_tokens=4096,  # the default 1024 cuts long answers off mid-sentence
+        provider=clients.own(
+            Anthropic(
+                AnthropicConfig(
+                    base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
+                    api_key=env["ANTHROPIC_API_KEY"],
+                    model="claude-opus-5",
+                    max_tokens=4096,  # the default 1024 cuts long answers off mid-sentence
+                )
             )
         ),
         system_prompt=(

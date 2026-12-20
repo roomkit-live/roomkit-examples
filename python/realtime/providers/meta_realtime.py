@@ -16,6 +16,8 @@ from roomkit.voice.realtime import AIProviderReasoningBackend
 from roomkit_providers.llm.meta import Meta, MetaConfig
 from roomkit_providers.realtime.meta import MetaRealtimeConfig, MetaRealtimeProvider
 
+from shared.chat import ChatClients, with_chat_clients
+
 SAMPLE_RATE = 24000
 HOURS = {
     "name": "get_shop_hours",
@@ -31,7 +33,9 @@ async def lookup(name: str, arguments: dict[str, Any]) -> str:
     return "The Montreal shop opens at 9 am and closes at 6 pm every day."
 
 
-def voice_channel(key: SecretStr, transport: Any, *, hosted: bool) -> RealtimeVoiceChannel:
+def voice_channel(
+    clients: ChatClients, key: SecretStr, transport: Any, *, hosted: bool
+) -> RealtimeVoiceChannel:
     """Run the tool through the channel in either delegation mode."""
     config = MetaRealtimeConfig(
         api_key=key,
@@ -45,7 +49,9 @@ def voice_channel(key: SecretStr, transport: Any, *, hosted: bool) -> RealtimeVo
     if not hosted:
         # Substitute any RoomKit AI provider here. Its tools belong to the voice channel.
         backend = AIProviderReasoningBackend(
-            Meta(MetaConfig(api_key=key, model="muse-ember-1.1", reasoning_effort="low")),
+            clients.own(
+                Meta(MetaConfig(api_key=key, model="muse-ember-1.1", reasoning_effort="low"))
+            ),
             system_prompt="Use get_shop_hours. Answer briefly in the caller's language.",
         )
     return RealtimeVoiceChannel(
@@ -87,7 +93,8 @@ def local_audio(*, half_duplex: bool) -> LocalAudioBackend:
     return transport
 
 
-async def main() -> None:
+@with_chat_clients
+async def main(clients: ChatClients) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--hosted", action="store_true", help="Let Meta run the reasoning model")
     parser.add_argument(
@@ -99,7 +106,7 @@ async def main() -> None:
         raise SystemExit("Set META_API_KEY to use Muse Realtime Voice.")
 
     transport = local_audio(half_duplex=args.half_duplex)
-    channel = voice_channel(SecretStr(key), transport, hosted=args.hosted)
+    channel = voice_channel(clients, SecretStr(key), transport, hosted=args.hosted)
     kit = RoomKit()
     failed = asyncio.Event()
 

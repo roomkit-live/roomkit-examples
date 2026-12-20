@@ -54,6 +54,8 @@ from roomkit_tools import (
 )
 from roomkit_tools.roomkit_agents import AgentConfig, RoomKitAgentBackend
 
+from shared.chat import ChatClients, with_chat_clients
+
 ROOM = "agents-demo"
 SOURCE = '''def shipping_fee(subtotal: int) -> int:
     """Shipping is free for orders of 50 units or more."""
@@ -382,7 +384,10 @@ class ParallelScenario:
         return {"tasks": list(final.values()), "message": self.message, "marker": self.marker}
 
 
-async def run(root, *, dynamic=False, live=False, chat=False, held=False, parallel=False):
+@with_chat_clients
+async def run(
+    clients: ChatClients, root, *, dynamic=False, live=False, chat=False, held=False, parallel=False
+):
     (root / "shipping.py").write_text(SOURCE)
     scope = AgentScope(ROOM, "assistant")
     worker_calls, resolutions, replies, pauses, handoffs = [], [], [], [], []
@@ -443,7 +448,7 @@ async def run(root, *, dynamic=False, live=False, chat=False, held=False, parall
             kit.register_channel(
                 AIChannel(
                     "assistant",
-                    provider=live_provider() if live or chat else ScriptedSpeaker(),
+                    provider=clients.own(live_provider()) if live or chat else ScriptedSpeaker(),
                     tools=tools,
                     system_prompt=(
                         "You are the principal assistant. For source analysis, actually call "

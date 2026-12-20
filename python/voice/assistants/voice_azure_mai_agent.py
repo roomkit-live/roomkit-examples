@@ -76,6 +76,7 @@ from shared import (
     setup_logging,
     voice_language,
 )
+from shared.chat import ChatClients, with_chat_clients
 
 logger = setup_logging("voice_azure_mai_agent")
 
@@ -85,7 +86,8 @@ SAMPLE_RATE = 16000
 OUTPUT_RATE = 24000
 
 
-async def main() -> None:
+@with_chat_clients
+async def main(clients: ChatClients) -> None:
     env = require_env(
         "ANTHROPIC_API_KEY", "AZURE_SPEECH_KEY", "AZURE_SPEECH_REGION", "AZURE_MAI_ENDPOINT"
     )
@@ -152,11 +154,14 @@ async def main() -> None:
     )
     ai = AIChannel(
         "ai",
-        provider=Anthropic(
-            AnthropicConfig(
-                api_key=env["ANTHROPIC_API_KEY"],
-                model="claude-haiku-5-5",
-                max_tokens=300,
+        provider=clients.own(
+            Anthropic(
+                AnthropicConfig(
+                    base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
+                    api_key=env["ANTHROPIC_API_KEY"],
+                    model="claude-haiku-5-5",
+                    max_tokens=300,
+                )
             )
         ),
         system_prompt=(

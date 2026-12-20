@@ -23,14 +23,17 @@ Run with:
 from __future__ import annotations
 
 import asyncio
+import os
 
 from roomkit import AIChannel, ChannelCategory, CLIChannel, HookTrigger, RoomKit
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 from shared import log_tool_call, require_env
+from shared.chat import ChatClients, with_chat_clients
 
 
-async def main() -> None:
+@with_chat_clients
+async def main(clients: ChatClients) -> None:
     env = require_env("ANTHROPIC_API_KEY")
 
     # Create a Docker-based sandbox executor
@@ -52,8 +55,14 @@ async def main() -> None:
     cli = CLIChannel("cli")
     ai = AIChannel(
         "ai-assistant",
-        provider=Anthropic(
-            AnthropicConfig(api_key=env["ANTHROPIC_API_KEY"], model="claude-opus-5")
+        provider=clients.own(
+            Anthropic(
+                AnthropicConfig(
+                    base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
+                    api_key=env["ANTHROPIC_API_KEY"],
+                    model="claude-opus-5",
+                )
+            )
         ),
         system_prompt=(
             "You are a helpful developer assistant with a sandboxed environment. "

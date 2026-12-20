@@ -21,12 +21,14 @@ Requires the console extra and an Anthropic key:
 from __future__ import annotations
 
 import asyncio
+import os
 
 from roomkit import Agent, Discussion, RoomKit, WebSocketChannel
 from roomkit.console import DiscussionConsole
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 from shared import require_env
+from shared.chat import ChatClients, with_chat_clients
 
 ROOM = "team-room"
 
@@ -49,13 +51,20 @@ TEAM = {
 }
 
 
-async def main() -> None:
+@with_chat_clients
+async def main(clients: ChatClients) -> None:
     env = require_env("ANTHROPIC_API_KEY")
     agents = [
         Agent(
             handle,
-            provider=Anthropic(
-                AnthropicConfig(api_key=env["ANTHROPIC_API_KEY"], model="claude-sonnet-5-5")
+            provider=clients.own(
+                Anthropic(
+                    AnthropicConfig(
+                        base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
+                        api_key=env["ANTHROPIC_API_KEY"],
+                        model="claude-sonnet-5-5",
+                    )
+                )
             ),
             role=role,
             description=description,

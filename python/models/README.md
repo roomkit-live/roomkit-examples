@@ -8,7 +8,17 @@ extra software and arguments before running an example.
 Chat examples use `roomkit_providers.llm` and the `providers` extra. The
 named extras still work for existing commands. In examples that combine chat
 with vision or speech, keep the additional extras listed in the example.
-Set the endpoint explicitly when using a gateway.
+The OpenAI and Anthropic chat examples read `OPENAI_BASE_URL` and
+`ANTHROPIC_BASE_URL` unless they specify their own endpoint. Only use trusted
+gateways, which receive the API key and conversation. The Google demos stop
+before sending a request if a custom gateway would be ignored. For Vertex,
+run `models.gemini_vertex_ai` with the Google Cloud project configured.
+
+The application owns a chat client and can share it between channels.
+Close it after the room shuts down. Examples with several clients use
+`@with_chat_clients` from [shared.chat](../shared/chat.py) and register each
+client with `clients.own(...)`. A client passed into a tool demo's `run()`
+remains the caller's responsibility.
 
 For a local check without credentials, run these from `python/`.
 

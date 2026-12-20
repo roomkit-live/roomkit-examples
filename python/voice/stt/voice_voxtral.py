@@ -65,6 +65,7 @@ from shared import (
     setup_logging,
     voice_language,
 )
+from shared.chat import ChatClients, with_chat_clients
 
 logger = setup_logging("voice_voxtral")
 
@@ -85,7 +86,8 @@ def turn_detection() -> VoxtralTurnDetection:
     return VoxtralTurnDetection()
 
 
-async def main() -> None:
+@with_chat_clients
+async def main(clients: ChatClients) -> None:
     env = require_env("MISTRAL_API_KEY")
     api_key = env["MISTRAL_API_KEY"]
 
@@ -134,13 +136,15 @@ async def main() -> None:
     )
     ai = AIChannel(
         "ai",
-        provider=Mistral(
-            MistralConfig(
-                api_key=api_key,
-                model=os.environ.get("MODEL", "mistral-small-latest"),
-                max_tokens=300,
-                # A reasoning trace would come before every spoken answer.
-                reasoning_effort="none",
+        provider=clients.own(
+            Mistral(
+                MistralConfig(
+                    api_key=api_key,
+                    model=os.environ.get("MODEL", "mistral-small-latest"),
+                    max_tokens=300,
+                    # A reasoning trace would come before every spoken answer.
+                    reasoning_effort="none",
+                )
             )
         ),
         system_prompt=(

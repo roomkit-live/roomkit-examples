@@ -71,11 +71,13 @@ from shared import (
     setup_console,
     setup_logging,
 )
+from shared.chat import ChatClients, with_chat_clients
 
 logger = setup_logging("voice_parakeet_tdt")
 
 
-async def main() -> None:
+@with_chat_clients
+async def main(clients: ChatClients) -> None:
     vad_model = f"{os.environ.get('VAD_MODEL_TYPE', 'ten')}-vad"
     denoise = os.environ.get("DENOISE", "0") == "1"
     require_local_models(
@@ -143,12 +145,14 @@ async def main() -> None:
     tts = SherpaOnnxTTSProvider(tts_config)
 
     # --- LLM (local via OpenAI-compatible API) --------------------------------
-    ai_provider = VLLM(
-        VLLMConfig(
-            model=env["LLM_MODEL"],
-            base_url=os.environ.get("LLM_BASE_URL", "http://localhost:11434/v1"),
-            api_key=os.environ.get("LLM_API_KEY", "none"),
-            max_tokens=int(os.environ.get("LLM_MAX_TOKENS", "256")),
+    ai_provider = clients.own(
+        VLLM(
+            VLLMConfig(
+                model=env["LLM_MODEL"],
+                base_url=os.environ.get("LLM_BASE_URL", "http://localhost:11434/v1"),
+                api_key=os.environ.get("LLM_API_KEY", "none"),
+                max_tokens=int(os.environ.get("LLM_MAX_TOKENS", "256")),
+            )
         )
     )
     logger.info("LLM: %s", env["LLM_MODEL"])

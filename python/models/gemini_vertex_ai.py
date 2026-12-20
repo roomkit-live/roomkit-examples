@@ -41,6 +41,7 @@ from roomkit import (
 from roomkit_providers.llm.vertex import GeminiVertex, GeminiVertexConfig
 
 from shared import require_env
+from shared.chat import check_google_route
 
 
 def parse_labels(raw: str) -> dict[str, str] | None:
@@ -60,6 +61,7 @@ async def main() -> None:
     env = require_env("GOOGLE_CLOUD_PROJECT")
     labels = parse_labels(os.environ.get("GEMINI_VERTEX_LABELS", ""))
 
+    check_google_route(vertex=True)
     provider = GeminiVertex(
         GeminiVertexConfig(
             project=env["GOOGLE_CLOUD_PROJECT"],
@@ -96,7 +98,9 @@ async def main() -> None:
 
         await kit.create_room(room_id="vertex-demo")
         await kit.attach_channel("vertex-demo", "ws-user")
-        await kit.attach_channel("vertex-demo", "ai-assistant", category=ChannelCategory.INTELLIGENCE)
+        await kit.attach_channel(
+            "vertex-demo", "ai-assistant", category=ChannelCategory.INTELLIGENCE
+        )
 
         result = await kit.process_inbound(
             InboundMessage(

@@ -41,6 +41,7 @@ Delete the VM and its workspace:
 from __future__ import annotations
 
 import asyncio
+import os
 import re
 import sys
 from importlib.metadata import PackageNotFoundError, version
@@ -49,6 +50,7 @@ from roomkit import AIChannel, ChannelCategory, CLIChannel, HookTrigger, RoomKit
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 from shared import log_tool_call, require_env
+from shared.chat import ChatClients, with_chat_clients
 
 SESSION_ID = "example-smolbsd-sandbox"
 
@@ -80,7 +82,8 @@ async def cleanup(backend) -> None:
             print(f"Deleted VM {info.container_id} and its workspace.")
 
 
-async def main() -> None:
+@with_chat_clients
+async def main(clients: ChatClients) -> None:
     require_sandbox()
     from roomkit_sandbox import ContainerSandboxExecutor
     from roomkit_sandbox.commands import NativeCommandBuilder
@@ -106,8 +109,14 @@ async def main() -> None:
     cli = CLIChannel("cli")
     ai = AIChannel(
         "ai-assistant",
-        provider=Anthropic(
-            AnthropicConfig(api_key=env["ANTHROPIC_API_KEY"], model="claude-opus-5")
+        provider=clients.own(
+            Anthropic(
+                AnthropicConfig(
+                    base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
+                    api_key=env["ANTHROPIC_API_KEY"],
+                    model="claude-opus-5",
+                )
+            )
         ),
         system_prompt=(
             "You are a helpful developer assistant with a sandboxed environment: "

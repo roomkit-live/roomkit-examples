@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
 
 from roomkit import (
     Agent,
@@ -31,16 +32,19 @@ from roomkit.memory import SlidingWindowMemory
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 from shared import require_env, setup_logging
+from shared.chat import ChatClients, with_chat_clients
 
 setup_logging("parallel_tasks")
 logging.getLogger("roomkit").setLevel(logging.WARNING)
 logging.getLogger("roomkit.tasks").setLevel(logging.DEBUG)
 
 
-async def main() -> None:
+@with_chat_clients
+async def main(clients: ChatClients) -> None:
     env = require_env("ANTHROPIC_API_KEY")
 
     haiku_config = AnthropicConfig(
+        base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
         api_key=env["ANTHROPIC_API_KEY"],
         model="claude-haiku-5-5",
     )
@@ -49,7 +53,7 @@ async def main() -> None:
 
     supervisor = Agent(
         "agent-supervisor",
-        provider=Anthropic(haiku_config),
+        provider=clients.own(Anthropic(haiku_config)),
         role="Project supervisor",
         system_prompt="You coordinate analysis. Present a combined summary to the user.",
         memory=SlidingWindowMemory(max_events=50),
@@ -57,7 +61,7 @@ async def main() -> None:
 
     technical = Agent(
         "agent-technical",
-        provider=Anthropic(haiku_config),
+        provider=clients.own(Anthropic(haiku_config)),
         role="Technical analyst",
         system_prompt=(
             "You are a technical analyst. Analyze the given topic: "
@@ -70,7 +74,7 @@ async def main() -> None:
 
     business = Agent(
         "agent-business",
-        provider=Anthropic(haiku_config),
+        provider=clients.own(Anthropic(haiku_config)),
         role="Business analyst",
         system_prompt=(
             "You are a business analyst. Analyze the given topic: "

@@ -122,6 +122,7 @@ vision = OpenAIVisionProvider(
 # --- AI ---
 ai_provider = Anthropic(
     AnthropicConfig(
+        base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
         api_key=env["ANTHROPIC_API_KEY"],
         model="claude-opus-5",
         max_tokens=256,
@@ -182,17 +183,22 @@ async def on_speech_start(session, ctx):
 # --- FastAPI app ---
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    mount_fastrtc_av(
-        app,
-        backend,
-        path="/av",
-        session_factory=session_factory,
-        allow_anonymous=True,  # local demo; pass auth= in production
-    )
-    logger.info("FastRTC A/V backend ready at /av")
-    logger.info("Open http://localhost:8000 for the browser client")
-    yield
-    await kit.close()
+    try:
+        mount_fastrtc_av(
+            app,
+            backend,
+            path="/av",
+            session_factory=session_factory,
+            allow_anonymous=True,  # local demo; pass auth= in production
+        )
+        logger.info("FastRTC A/V backend ready at /av")
+        logger.info("Open http://localhost:8000 for the browser client")
+        yield
+    finally:
+        try:
+            await kit.close()
+        finally:
+            await ai_provider.close()
 
 
 app = FastAPI(lifespan=lifespan)

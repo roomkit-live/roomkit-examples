@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
 
 from roomkit import (
     Agent,
@@ -32,15 +33,18 @@ from roomkit.orchestration import HandoffMemoryProvider
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 from shared import require_env, setup_logging
+from shared.chat import ChatClients, with_chat_clients
 
 setup_logging("pipeline_cli")
 logging.getLogger("roomkit").setLevel(logging.WARNING)
 
 
-async def main() -> None:
+@with_chat_clients
+async def main(clients: ChatClients) -> None:
     env = require_env("ANTHROPIC_API_KEY")
 
     haiku_config = AnthropicConfig(
+        base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
         api_key=env["ANTHROPIC_API_KEY"],
         model="claude-haiku-5-5",
     )
@@ -49,7 +53,7 @@ async def main() -> None:
 
     triage = Agent(
         "agent-triage",
-        provider=Anthropic(haiku_config),
+        provider=clients.own(Anthropic(haiku_config)),
         role="Triage receptionist",
         description="Routes incoming requests to the right specialist",
         system_prompt=(
@@ -62,7 +66,7 @@ async def main() -> None:
 
     handler = Agent(
         "agent-handler",
-        provider=Anthropic(haiku_config),
+        provider=clients.own(Anthropic(haiku_config)),
         role="Request handler",
         description="Handles and investigates customer requests",
         system_prompt=(
@@ -75,7 +79,7 @@ async def main() -> None:
 
     resolver = Agent(
         "agent-resolver",
-        provider=Anthropic(haiku_config),
+        provider=clients.own(Anthropic(haiku_config)),
         role="Resolution specialist",
         description="Confirms resolution and closes requests",
         system_prompt=(

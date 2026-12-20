@@ -7,6 +7,7 @@ Run with:
 from __future__ import annotations
 
 import asyncio
+import os
 import sys
 from contextlib import AsyncExitStack
 
@@ -28,7 +29,11 @@ async def main() -> None:
     # --- Configuration -------------------------------------------------------
     env = require_env("OPENAI_API_KEY")
 
-    config = OpenAIConfig(api_key=env["OPENAI_API_KEY"], model="gpt-6.2-sol")
+    config = OpenAIConfig(
+        base_url=os.getenv("OPENAI_BASE_URL") or None,
+        api_key=env["OPENAI_API_KEY"],
+        model="gpt-6.2-sol",
+    )
     provider = OpenAI(config)
 
     # --- RoomKit setup -------------------------------------------------------

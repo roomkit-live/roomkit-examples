@@ -52,6 +52,8 @@ from roomkit import (
 from roomkit.providers.ai import AIResponse, AIToolCall, MockAIProvider
 from roomkit_tools import DismissUi, InvalidInputError, ShowUi, UiSession, UpdateUi
 
+from shared.chat import ChatClients, with_chat_clients
+
 PROMPT = "Propose-moi deux balades à Québec."
 SYSTEM = """Compose a native interactive interface in the user's language.
 Start with show_ui. Each screen has a short title and components in display
@@ -679,12 +681,13 @@ class View(QDialog):
         )
 
 
-async def main(args):
+@with_chat_clients
+async def main(clients: ChatClients, args):
     session = UiSession(uuid4().hex)
     tools = [Screen(ShowUi(session)), Screen(UpdateUi(session)), DismissUi(session)]
     agent = Agent(
         "agent",
-        provider=provider(args.live),
+        provider=clients.own(provider(args.live)),
         tools=tools,
         system_prompt=SYSTEM,
         temperature=0.35,

@@ -29,6 +29,8 @@ from roomkit.channels import StreamChunk, StreamMessage
 from roomkit.providers.ai import AITool
 from roomkit_providers.llm.openai import OpenAI, OpenAIConfig
 
+from shared.chat import ChatClients, with_chat_clients
+
 ANSWER = ["Your order ", "left ", "this morning."]
 
 
@@ -74,7 +76,8 @@ async def lookup_order(name: str, arguments: dict[str, Any]) -> str:
     return json.dumps({"number": arguments["number"], "status": "left this morning"})
 
 
-async def main() -> None:
+@with_chat_clients
+async def main(clients: ChatClients) -> None:
     server = await asyncio.start_server(stand_in, "127.0.0.1", 0)
     port = server.sockets[0].getsockname()[1]
     config = OpenAIConfig(
@@ -106,7 +109,7 @@ async def main() -> None:
     try:
         assistant = AIChannel(
             "assistant",
-            provider=OpenAI(config),
+            provider=clients.own(OpenAI(config)),
             system_prompt="You answer in one sentence.",
             tools=[order],
             tool_handler=lookup_order,

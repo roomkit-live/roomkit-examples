@@ -181,7 +181,12 @@ kit.register_channel(voice)
 # directly, nothing enters the room), and the summary once the room empties
 # (an AI channel attached for that one turn).
 claude = Anthropic(
-    AnthropicConfig(api_key=ANTHROPIC_API_KEY, model=CLAUDE_MODEL, max_tokens=1024)
+    AnthropicConfig(
+        base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
+        api_key=ANTHROPIC_API_KEY,
+        model=CLAUDE_MODEL,
+        max_tokens=1024,
+    )
 )
 summarizer = AIChannel("ai-summarizer", provider=claude, system_prompt=SUMMARY_PROMPT)
 kit.register_channel(summarizer)
@@ -401,7 +406,10 @@ async def main() -> None:
         await serve_task
 
     # kit.close() closes the voice channel, which closes both backends.
-    await run_until_stopped(kit, cleanup=cleanup)
+    try:
+        await run_until_stopped(kit, cleanup=cleanup)
+    finally:
+        await claude.close()
 
 
 if __name__ == "__main__":

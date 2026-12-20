@@ -73,6 +73,7 @@ from roomkit.providers.ai import MockAIProvider
 from roomkit.providers.sms import MockSMSProvider
 
 from shared import require_env, setup_logging
+from shared.chat import ChatClients, with_chat_clients
 
 logger = setup_logging("example.speaking_judgments")
 
@@ -110,7 +111,7 @@ LANGUAGES = {"English": "Answer in English only."}
 """One line per language Nova answers in, each written in its own language."""
 
 
-def make_classifier(kind: str) -> Classifier:
+def make_classifier(clients: ChatClients, kind: str) -> Classifier:
     if kind == "jev":
         return JevClassifier(require_env("TYPESAFE_API_KEY")["TYPESAFE_API_KEY"])
     if kind == "openai":
@@ -121,15 +122,18 @@ def make_classifier(kind: str) -> Classifier:
         from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
         key = require_env("ANTHROPIC_API_KEY")["ANTHROPIC_API_KEY"]
-        config = AnthropicConfig(api_key=key, model="claude-haiku-5-5")
-        return LLMClassifier(Anthropic(config))
+        config = AnthropicConfig(
+            base_url=os.getenv("ANTHROPIC_BASE_URL") or None, api_key=key, model="claude-haiku-5-5"
+        )
+        return LLMClassifier(clients.own(Anthropic(config)))
     return MockClassifier(SCRIPT)
 
 
-async def main() -> None:
+@with_chat_clients
+async def main(clients: ChatClients) -> None:
     kit = RoomKit()
     kind = os.environ.get("CLASSIFIER", "mock")
-    classifier = make_classifier(kind)
+    classifier = make_classifier(clients, kind)
     nova = AIChannel(
         "nova",
         provider=MockAIProvider(

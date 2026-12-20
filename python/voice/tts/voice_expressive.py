@@ -49,6 +49,7 @@ from roomkit.voice.tts import ElevenLabsConfig, ElevenLabsTTSProvider
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 from shared import require_env, run_until_stopped, setup_console, setup_logging
+from shared.chat import ChatClients, with_chat_clients
 
 logger = setup_logging("voice_expressive")
 
@@ -71,7 +72,8 @@ the emotional context — not every sentence needs one.
 """
 
 
-async def main() -> None:
+@with_chat_clients
+async def main(clients: ChatClients) -> None:
     env = require_env("ANTHROPIC_API_KEY", "DEEPGRAM_API_KEY", "ELEVENLABS_API_KEY")
 
     kit = RoomKit()
@@ -80,10 +82,13 @@ async def main() -> None:
     # --- AI (Claude) ----------------------------------------------------------
     ai = AIChannel(
         "ai",
-        provider=Anthropic(
-            AnthropicConfig(
-                api_key=env["ANTHROPIC_API_KEY"],
-                model="claude-opus-5",
+        provider=clients.own(
+            Anthropic(
+                AnthropicConfig(
+                    base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
+                    api_key=env["ANTHROPIC_API_KEY"],
+                    model="claude-opus-5",
+                )
             )
         ),
         system_prompt=SYSTEM_PROMPT,

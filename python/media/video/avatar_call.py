@@ -77,6 +77,7 @@ from roomkit.voice.tts import ElevenLabsConfig, ElevenLabsTTSProvider
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 from shared import env_bool, require_env, run_until_stopped, setup_logging, voice_language
+from shared.chat import ChatClients, with_chat_clients
 
 logger = setup_logging("avatar_call")
 
@@ -114,7 +115,8 @@ def _reference_image(image: str | None, width: int, height: int) -> tuple[bytes,
     return buf.getvalue(), "placeholder (blue)"
 
 
-async def main() -> None:
+@with_chat_clients
+async def main(clients: ChatClients) -> None:
     parser = argparse.ArgumentParser(description="Avatar Video Call Demo")
     parser.add_argument("--avatar-url", default=None, help="Avatar service URL")
     parser.add_argument(
@@ -172,11 +174,14 @@ async def main() -> None:
     # --- AI: Claude -------------------------------------------------------------
     # A fast model: replies are one or two spoken sentences (256 tokens).
     ai_model = os.environ.get("AI_MODEL", "claude-haiku-5-5")
-    ai_provider = Anthropic(
-        AnthropicConfig(
-            api_key=anthropic_key,
-            model=ai_model,
-            max_tokens=256,
+    ai_provider = clients.own(
+        Anthropic(
+            AnthropicConfig(
+                base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
+                api_key=anthropic_key,
+                model=ai_model,
+                max_tokens=256,
+            )
         )
     )
 

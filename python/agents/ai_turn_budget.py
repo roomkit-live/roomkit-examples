@@ -18,6 +18,7 @@ Run with:
 from __future__ import annotations
 
 import asyncio
+import os
 from typing import Any
 
 from roomkit import (
@@ -36,6 +37,7 @@ from roomkit.providers.ai import AITool
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 from shared import require_env, setup_logging
+from shared.chat import ChatClients, with_chat_clients
 
 logger = setup_logging("ai_turn_budget")
 
@@ -51,22 +53,31 @@ async def lookup_order(_name: str, arguments: dict[str, Any]) -> str:
     return f'{{"id": "{order}", "status": "shipped", "total": 42.0}}'
 
 
-def assistant(api_key: str) -> AIChannel:
+def assistant(clients: ChatClients, api_key: str) -> AIChannel:
     """The agent, each of its turns capped at 2 cents."""
     return AIChannel(
         "ai-assistant",
-        provider=Anthropic(AnthropicConfig(api_key=api_key, model="claude-sonnet-5")),
+        provider=clients.own(
+            Anthropic(
+                AnthropicConfig(
+                    base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
+                    api_key=api_key,
+                    model="claude-sonnet-5",
+                )
+            )
+        ),
         tools=[LOOKUP],
         tool_handler=lookup_order,
         turn_budget_usd=0.02,  # this turn may cost at most 2 cents
     )
 
 
-async def main() -> None:
+@with_chat_clients
+async def main(clients: ChatClients) -> None:
     env = require_env("ANTHROPIC_API_KEY")
     kit = RoomKit()
     kit.register_channel(WebSocketChannel("ws-user"))
-    kit.register_channel(assistant(env["ANTHROPIC_API_KEY"]))
+    kit.register_channel(assistant(clients, env["ANTHROPIC_API_KEY"]))
 
     @kit.hook(HookTrigger.ON_AI_RESPONSE, execution=HookExecution.ASYNC, name="budget")
     async def on_response(event: AIResponseEvent, ctx: RoomContext) -> None:

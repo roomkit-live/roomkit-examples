@@ -73,6 +73,7 @@ from roomkit.models import MediaContent
 from roomkit.providers.ai import AIResponse, AIToolCall, MockAIProvider
 
 from shared import setup_logging
+from shared.chat import ChatClients, with_chat_clients
 
 ROOM_ID = "studio"
 OUTPUT_DIR = Path(
@@ -212,7 +213,13 @@ def build_ai_provider() -> Any:
     if api_key := os.environ.get("ANTHROPIC_API_KEY"):
         from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
-        return Anthropic(AnthropicConfig(api_key=api_key, model="claude-haiku-5-5"))
+        return Anthropic(
+            AnthropicConfig(
+                base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
+                api_key=api_key,
+                model="claude-haiku-5-5",
+            )
+        )
     return MockAIProvider(
         ai_responses=[
             AIResponse(
@@ -231,7 +238,8 @@ def build_ai_provider() -> Any:
     )
 
 
-async def main() -> None:
+@with_chat_clients
+async def main(clients: ChatClients) -> None:
     setup_logging("image_generation", level=logging.WARNING)
 
     kit = RoomKit()
@@ -243,7 +251,7 @@ async def main() -> None:
     draw = DrawTool(kit, images, room_id=ROOM_ID)
     ai = AIChannel(
         "artist",
-        provider=build_ai_provider(),
+        provider=clients.own(build_ai_provider()),
         system_prompt=(
             "You are an illustrator. When asked for an image, call the "
             "generate_image tool with a rich, precise description."

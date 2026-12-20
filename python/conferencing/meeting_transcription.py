@@ -67,6 +67,7 @@ from roomkit.voice.tts import GeminiTTSConfig, GeminiTTSProvider
 from roomkit_providers.llm.gemini import Gemini, GeminiConfig
 
 from shared import pcm_from_wav_url, require_env, wav_bytes
+from shared.chat import ChatClients, check_google_route, with_chat_clients
 
 ROOM_ID = "meeting-room"
 STT_MODEL = os.environ.get("GEMINI_STT_MODEL", "gemini-3.8-flash")
@@ -119,7 +120,8 @@ def print_transcript(transcript: GeminiTranscript) -> None:
         print(f"  {start:6.1f}s  speaker {turn.speaker}: {turn.text}")
 
 
-async def main() -> None:
+@with_chat_clients
+async def main(clients: ChatClients) -> None:
     env = require_env("GEMINI_API_KEY")
     api_key = env["GEMINI_API_KEY"]
 
@@ -128,9 +130,10 @@ async def main() -> None:
     # --- The room that will hold the minutes ---------------------------------
     kit = RoomKit()
     ws = WebSocketChannel("ws-user")
+    check_google_route()
     ai = AIChannel(
         "scribe",
-        provider=Gemini(GeminiConfig(api_key=api_key, model="gemini-3.8-flash")),
+        provider=clients.own(Gemini(GeminiConfig(api_key=api_key, model="gemini-3.8-flash"))),
         system_prompt=MINUTES_PROMPT,
     )
     kit.register_channel(ws)

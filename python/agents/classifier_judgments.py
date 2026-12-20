@@ -66,6 +66,7 @@ from roomkit import (
 from roomkit.providers.llamacpp import LlamaCppConfig
 
 from shared import require_env, setup_logging
+from shared.chat import ChatClients, with_chat_clients
 
 logger = setup_logging("example.classifier_judgments")
 
@@ -121,7 +122,7 @@ def decide(answers: Answers) -> tuple[str, str]:
     return "silent", "not hers" if addressee == "person" else "nothing asked"
 
 
-def make_classifier() -> Classifier:
+def make_classifier(clients: ChatClients) -> Classifier:
     kind = os.environ.get("CLASSIFIER", "mock")
     if kind == "jev":
         return JevClassifier(require_env("TYPESAFE_API_KEY")["TYPESAFE_API_KEY"])
@@ -133,8 +134,10 @@ def make_classifier() -> Classifier:
         from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
         key = require_env("ANTHROPIC_API_KEY")["ANTHROPIC_API_KEY"]
-        config = AnthropicConfig(api_key=key, model="claude-haiku-5-5")
-        return LLMClassifier(Anthropic(config))
+        config = AnthropicConfig(
+            base_url=os.getenv("ANTHROPIC_BASE_URL") or None, api_key=key, model="claude-haiku-5-5"
+        )
+        return LLMClassifier(clients.own(Anthropic(config)))
     if kind == "system-one":
         server = require_env("SYSTEM_ONE_URL", "SYSTEM_ONE_MODEL")
         return SystemOneClassifier(
@@ -158,8 +161,9 @@ def describe(answers: Answers) -> str:
     )
 
 
-async def main() -> None:
-    classifier = make_classifier()
+@with_chat_clients
+async def main(clients: ChatClients) -> None:
+    classifier = make_classifier(clients)
     try:
         if isinstance(classifier, LlamaCppClassifier):
             logger.info("Starting the local decision model (the first run downloads it)...")

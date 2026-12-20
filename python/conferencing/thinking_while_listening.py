@@ -59,6 +59,7 @@ from roomkit.providers.ai import MockAIProvider
 from roomkit.providers.sms import MockSMSProvider
 
 from shared import require_env, setup_logging
+from shared.chat import ChatClients, with_chat_clients
 
 logger = setup_logging("example.thinking_while_listening")
 
@@ -94,13 +95,15 @@ def make_classifier() -> Classifier:
     return MockClassifier(JUDGMENTS)
 
 
-def make_thinker() -> Thinker:
+def make_thinker(clients: ChatClients) -> Thinker:
     if os.environ.get("THINKER", "mock") == "anthropic":
         from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
         key = require_env("ANTHROPIC_API_KEY")["ANTHROPIC_API_KEY"]
-        config = AnthropicConfig(api_key=key, model="claude-haiku-5-5")
-        return LLMThinker(Anthropic(config))
+        config = AnthropicConfig(
+            base_url=os.getenv("ANTHROPIC_BASE_URL") or None, api_key=key, model="claude-haiku-5-5"
+        )
+        return LLMThinker(clients.own(Anthropic(config)))
     return MockThinker([PRICE], delay=0.4)  # about what Claude Haiku takes
 
 
@@ -119,10 +122,11 @@ def decision_line(event: SpeakDecisionEvent) -> str:
     return f"  → {decision.mode} ({decision.reason}, {event.duration_ms} ms{again}) {judged}"
 
 
-async def main() -> None:
+@with_chat_clients
+async def main(clients: ChatClients) -> None:
     kit = RoomKit()
     classifier = make_classifier()
-    thinker = make_thinker()
+    thinker = make_thinker(clients)
     nova = AIChannel(
         "nova",
         provider=MockAIProvider(

@@ -18,6 +18,7 @@ Run with:
 from __future__ import annotations
 
 import asyncio
+import os
 from contextlib import AsyncExitStack
 
 from roomkit import (
@@ -141,13 +142,23 @@ async def main() -> None:
 
     async with AsyncExitStack() as stack:
         # Main provider for generation
-        main_provider = Anthropic(AnthropicConfig(api_key=api_key, model="claude-opus-5"))
+        main_provider = Anthropic(
+            AnthropicConfig(
+                base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
+                api_key=api_key,
+                model="claude-opus-5",
+            )
+        )
 
         stack.push_async_callback(main_provider.close)
 
         # Lightweight provider for summarization (Haiku — fast and cheap)
         summary_provider = Anthropic(
-            AnthropicConfig(api_key=api_key, model="claude-haiku-5-5")
+            AnthropicConfig(
+                base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
+                api_key=api_key,
+                model="claude-haiku-5-5",
+            )
         )
 
         stack.push_async_callback(summary_provider.close)
@@ -185,7 +196,9 @@ async def main() -> None:
 
         await kit.create_room(room_id="memory-room")
         await kit.attach_channel("memory-room", "cli")
-        await kit.attach_channel("memory-room", "ai-assistant", category=ChannelCategory.INTELLIGENCE)
+        await kit.attach_channel(
+            "memory-room", "ai-assistant", category=ChannelCategory.INTELLIGENCE
+        )
 
         await cli.run(
             kit,

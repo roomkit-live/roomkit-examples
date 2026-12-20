@@ -42,6 +42,8 @@ from roomkit_tools import (
 )
 from roomkit_tools.search import ExaSearch, OllamaSearch, OpenAISearch
 
+from shared.chat import run_with_client
+
 PAGE = (
     "<html><head><title>Shipping guide</title></head><body>"
     "<h1>Shipping policy</h1><p>Shipping is free for orders of "
@@ -417,7 +419,7 @@ def cli(argv=None):
     if args.service == "fixture-openai":
         print("Local Responses fixture; no request to OpenAI")
     try:
-        asyncio.run(run(provider, args.service))
+        asyncio.run(run_with_client(provider, run(provider, args.service)))
     except SearchVerificationError as error:
         parser.exit(1, f"Verification failed: {error}\n")
 

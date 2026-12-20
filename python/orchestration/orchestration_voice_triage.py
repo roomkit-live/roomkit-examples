@@ -72,6 +72,7 @@ from shared import (
     setup_console,
     setup_logging,
 )
+from shared.chat import ChatClients, check_google_route, with_chat_clients
 
 logger = setup_logging("voice_triage")
 logging.getLogger("roomkit.event_router").setLevel(logging.ERROR)
@@ -101,7 +102,8 @@ pipeline = ConversationPipeline(
 )
 
 
-async def main() -> None:
+@with_chat_clients
+async def main(clients: ChatClients) -> None:
     require_local_models("ten-vad")
     env = require_env("GEMINI_API_KEY", "DEEPGRAM_API_KEY", "ELEVENLABS_API_KEY")
 
@@ -160,6 +162,7 @@ async def main() -> None:
 
     # --- AI agents -----------------------------------------------------------
 
+    check_google_route()
     gemini_config = GeminiConfig(
         api_key=env["GEMINI_API_KEY"],
         model=os.environ.get("GEMINI_MODEL", "gemini-3.8-flash"),
@@ -169,7 +172,7 @@ async def main() -> None:
 
     triage = Agent(
         "agent-triage",
-        provider=Gemini(gemini_config),
+        provider=clients.own(Gemini(gemini_config)),
         role="Triage receptionist",
         description="Routes callers to the right financial specialist",
         voice=VOICE_TRIAGE,
@@ -195,7 +198,7 @@ async def main() -> None:
 
     advisor = Agent(
         "agent-advisor",
-        provider=Gemini(gemini_config),
+        provider=clients.own(Gemini(gemini_config)),
         role="Portfolio advisor",
         description="Provides financial and investment advice",
         voice=VOICE_ADVISOR,
@@ -216,7 +219,7 @@ async def main() -> None:
 
     insurance = Agent(
         "agent-insurance",
-        provider=Gemini(gemini_config),
+        provider=clients.own(Gemini(gemini_config)),
         role="Insurance data specialist",
         description="Looks up client insurance policy details",
         system_prompt=(

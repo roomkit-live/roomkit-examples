@@ -69,11 +69,13 @@ from shared import (
     setup_logging,
     voice_language,
 )
+from shared.chat import ChatClients, with_chat_clients
 
 logger = setup_logging("voice_deepgram_grok")
 
 
-async def main() -> None:
+@with_chat_clients
+async def main(clients: ChatClients) -> None:
     env = require_env("ANTHROPIC_API_KEY", "DEEPGRAM_API_KEY", "XAI_API_KEY")
 
     # --- Audio settings -------------------------------------------------------
@@ -133,11 +135,14 @@ async def main() -> None:
     logger.info("TTS: Grok (voice=%s, lang=%s, %dHz PCM)", grok_voice, language, sample_rate)
 
     # --- Claude Haiku AI ------------------------------------------------------
-    ai_provider = Anthropic(
-        AnthropicConfig(
-            api_key=env["ANTHROPIC_API_KEY"],
-            model="claude-haiku-5-5",
-            max_tokens=256,
+    ai_provider = clients.own(
+        Anthropic(
+            AnthropicConfig(
+                base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
+                api_key=env["ANTHROPIC_API_KEY"],
+                model="claude-haiku-5-5",
+                max_tokens=256,
+            )
         )
     )
     logger.info("AI: Claude Haiku (claude-haiku-5-5)")

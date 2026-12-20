@@ -136,6 +136,7 @@ from shared import (
     setup_logging,
     voice_language,
 )
+from shared.chat import ChatClients, with_chat_clients
 
 logger = setup_logging("voice_cloud")
 
@@ -174,7 +175,8 @@ def build_recording() -> tuple[WavFileRecorder | None, RecordingConfig | None]:
     return WavFileRecorder(), config
 
 
-async def main() -> None:
+@with_chat_clients
+async def main(clients: ChatClients) -> None:
     env = require_env("ANTHROPIC_API_KEY", "DEEPGRAM_API_KEY", "ELEVENLABS_API_KEY")
 
     kit = RoomKit()
@@ -332,11 +334,14 @@ async def main() -> None:
     logger.info("TTS: ElevenLabs (voice=%s, format=%s)", voice_id, tts_format)
 
     # --- Claude AI ------------------------------------------------------------
-    ai_provider = Anthropic(
-        AnthropicConfig(
-            api_key=env["ANTHROPIC_API_KEY"],
-            model="claude-opus-5",
-            max_tokens=256,
+    ai_provider = clients.own(
+        Anthropic(
+            AnthropicConfig(
+                base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
+                api_key=env["ANTHROPIC_API_KEY"],
+                model="claude-opus-5",
+                max_tokens=256,
+            )
         )
     )
     logger.info("AI: Claude (claude-opus-5)")

@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
 from contextlib import AsyncExitStack
 
 from roomkit import (
@@ -49,11 +50,13 @@ async def main() -> None:
     env = require_env("ANTHROPIC_API_KEY")
 
     haiku_config = AnthropicConfig(
+        base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
         api_key=env["ANTHROPIC_API_KEY"],
         model="claude-haiku-5-5",
     )
 
     async with AsyncExitStack() as stack:
+
         def client() -> Anthropic:
             provider = Anthropic(haiku_config)
             stack.push_async_callback(provider.close)

@@ -89,6 +89,7 @@ from shared import (
     setup_console,
     setup_logging,
 )
+from shared.chat import ChatClients, with_chat_clients
 
 logger = setup_logging("sip_local_agent")
 
@@ -135,7 +136,8 @@ CHANNEL_MODES = {
 }
 
 
-async def main() -> None:
+@with_chat_clients
+async def main(clients: ChatClients) -> None:
     require_env("LLM_MODEL")
     stt_model = os.environ.get("STT_MODEL", "zipformer-en-kroko-2025-08-06")
     tts_model = os.environ.get("TTS_MODEL", "vits-piper-en_US-amy-low")
@@ -253,12 +255,14 @@ async def main() -> None:
     # --- LLM (local via OpenAI-compatible API) ---------------------------
     llm_model = os.environ["LLM_MODEL"]
     llm_base_url = os.environ.get("LLM_BASE_URL", "http://localhost:11434/v1")
-    ai_provider = VLLM(
-        VLLMConfig(
-            model=llm_model,
-            base_url=llm_base_url,
-            api_key=os.environ.get("LLM_API_KEY", "none"),
-            max_tokens=int(os.environ.get("LLM_MAX_TOKENS", "256")),
+    ai_provider = clients.own(
+        VLLM(
+            VLLMConfig(
+                model=llm_model,
+                base_url=llm_base_url,
+                api_key=os.environ.get("LLM_API_KEY", "none"),
+                max_tokens=int(os.environ.get("LLM_MAX_TOKENS", "256")),
+            )
         )
     )
     logger.info("LLM: %s (%s)", llm_model, llm_base_url)

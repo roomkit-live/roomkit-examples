@@ -73,6 +73,7 @@ from shared import (
     setup_console,
     setup_logging,
 )
+from shared.chat import ChatClients, with_chat_clients
 
 logger = setup_logging("realtime_voice_local_openai_live_backend")
 
@@ -172,7 +173,8 @@ async def handle_tool(name: str, arguments: dict) -> str:
     return json.dumps({"error": f"Unknown tool: {name}"})
 
 
-async def main() -> None:
+@with_chat_clients
+async def main(clients: ChatClients) -> None:
     env = require_env("OPENAI_API_KEY", "ANTHROPIC_API_KEY")
 
     kit = RoomKit()
@@ -183,10 +185,13 @@ async def main() -> None:
     # --- The backend: a Claude agent, its tools the voice channel's ---
     reasoner = Agent(
         "flight-desk",
-        provider=Anthropic(
-            AnthropicConfig(
-                api_key=env["ANTHROPIC_API_KEY"],
-                model=os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-5"),
+        provider=clients.own(
+            Anthropic(
+                AnthropicConfig(
+                    base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
+                    api_key=env["ANTHROPIC_API_KEY"],
+                    model=os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-5"),
+                )
             )
         ),
         system_prompt=BACKEND_INSTRUCTIONS,

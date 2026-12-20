@@ -49,6 +49,7 @@ from roomkit.delivery import RedisDeliveryBackend
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 from shared import require_env, setup_logging
+from shared.chat import ChatClients, with_chat_clients
 
 try:
     import redis.asyncio as aioredis
@@ -92,18 +93,20 @@ async def wait_for_empty_stream(backend: RedisDeliveryBackend, timeout: float = 
             await asyncio.sleep(0.05)
 
 
-async def main() -> None:
+@with_chat_clients
+async def main(clients: ChatClients) -> None:
     env = require_env("ANTHROPIC_API_KEY")
     client = await connect_redis(os.environ.get("REDIS_URL", "redis://localhost:6379"))
 
     config = AnthropicConfig(
+        base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
         api_key=env["ANTHROPIC_API_KEY"],
         model="claude-haiku-5-5",
     )
 
     assistant = Agent(
         "agent-assistant",
-        provider=Anthropic(config),
+        provider=clients.own(Anthropic(config)),
         role="Assistant",
         system_prompt=(
             "You receive background job results. Tell the user about each one in one sentence."

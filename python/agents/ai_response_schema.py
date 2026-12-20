@@ -39,6 +39,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import os
 
 from roomkit import (
     AIChannel,
@@ -62,6 +63,7 @@ from roomkit.video import (
 )
 
 from shared import require_env
+from shared.chat import check_google_route
 
 TRIAGE_SCHEMA = {
     "type": "object",
@@ -116,19 +118,30 @@ def build_provider(name: str) -> AIProvider:
         from roomkit_providers.llm.gemini import Gemini, GeminiConfig
 
         env = require_env("GEMINI_API_KEY")
+        check_google_route()
         return Gemini(GeminiConfig(api_key=env["GEMINI_API_KEY"]))
     if name == "anthropic":
         from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
         env = require_env("ANTHROPIC_API_KEY")
         return Anthropic(
-            AnthropicConfig(api_key=env["ANTHROPIC_API_KEY"], model="claude-opus-5")
+            AnthropicConfig(
+                base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
+                api_key=env["ANTHROPIC_API_KEY"],
+                model="claude-opus-5",
+            )
         )
     if name == "openai":
         from roomkit_providers.llm.openai import OpenAI, OpenAIConfig
 
         env = require_env("OPENAI_API_KEY")
-        return OpenAI(OpenAIConfig(api_key=env["OPENAI_API_KEY"], model="gpt-6.2-sol"))
+        return OpenAI(
+            OpenAIConfig(
+                base_url=os.getenv("OPENAI_BASE_URL") or None,
+                api_key=env["OPENAI_API_KEY"],
+                model="gpt-6.2-sol",
+            )
+        )
     if name == "ollama":
         from roomkit_providers.llm.ollama import Ollama, OllamaConfig
 

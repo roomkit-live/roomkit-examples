@@ -107,7 +107,11 @@ async def show_live_openai() -> None:
         print("\n(set OPENAI_API_KEY to see a live list_models() call)")
         return
 
-    provider = OpenAI(OpenAIConfig(api_key=api_key, model="gpt-6.2-sol"))
+    provider = OpenAI(
+        OpenAIConfig(
+            base_url=os.getenv("OPENAI_BASE_URL") or None, api_key=api_key, model="gpt-6.2-sol"
+        )
+    )
     try:
         live = await provider.list_models()
         print(f"\nOpenAI live — {len(live)} models reported by the API")

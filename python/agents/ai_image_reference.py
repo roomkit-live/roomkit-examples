@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import os
 import struct
 import zlib
 
@@ -40,6 +41,7 @@ from roomkit.models import CompositeContent, MediaContent
 from roomkit.providers.ai import AIImagePart, AIProvider, MockAIProvider
 
 from shared import require_env, setup_logging
+from shared.chat import ChatClients, with_chat_clients
 
 logger = setup_logging("ai_image_reference")
 
@@ -83,7 +85,11 @@ def provider_for(name: str) -> AIProvider:
 
         env = require_env("ANTHROPIC_API_KEY")
         return Anthropic(
-            AnthropicConfig(api_key=env["ANTHROPIC_API_KEY"], model="claude-haiku-5-5")
+            AnthropicConfig(
+                base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
+                api_key=env["ANTHROPIC_API_KEY"],
+                model="claude-haiku-5-5",
+            )
         )
     return MockAIProvider(responses=["It is red.", "Square."], vision=True)
 
@@ -142,9 +148,10 @@ async def report_store(kit: RoomKit) -> None:
     logger.info("The store keeps the reference alone: %s", urls)
 
 
-async def main(provider_name: str) -> None:
+@with_chat_clients
+async def main(clients: ChatClients, provider_name: str) -> None:
     storage = PrivateStorage()
-    provider = provider_for(provider_name)
+    provider = clients.own(provider_for(provider_name))
     kit = await build_kit(storage, provider)
     try:
         swatch = storage.put("room", "swatch-42", red_square_png())

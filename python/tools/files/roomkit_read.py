@@ -39,6 +39,8 @@ from roomkit_tools import (
     ReadTool,
 )
 
+from shared.chat import ChatClients, with_chat_clients
+
 
 def make_provider(live: bool) -> AIProvider:
     if live:
@@ -68,11 +70,12 @@ def make_provider(live: bool) -> AIProvider:
     )
 
 
-async def main(root: Path, live: bool) -> None:
+@with_chat_clients
+async def main(clients: ChatClients, root: Path, live: bool) -> None:
     # The host chooses the directory and the tool; the model supplies only arguments.
     agent = AIChannel(
         "agent",
-        provider=make_provider(live),
+        provider=clients.own(make_provider(live)),
         tools=[Read(await ReadTool.create(root, max_lines=20))],
         system_prompt="Use read to answer from notes.txt. Only report results actually returned.",
     )

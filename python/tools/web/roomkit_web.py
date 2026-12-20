@@ -34,6 +34,8 @@ from roomkit_tools import (
     WebFetchTool,
 )
 
+from shared.chat import run_with_client
+
 PAGE = (
     "<html><head><title>Shipping guide</title></head><body>"
     "<h1>Shipping policy</h1><p>Shipping is free for orders of "
@@ -199,7 +201,7 @@ def cli(argv=None):
             )
         )
     print("Live vLLM" if args.live else "Scripted model; real RoomKit and Rust HTTP requests")
-    asyncio.run(run(provider))
+    asyncio.run(run_with_client(provider, run(provider)))
 
 
 if __name__ == "__main__":

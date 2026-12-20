@@ -14,6 +14,8 @@ from zoneinfo import ZoneInfo
 from roomkit_tools import AutomationTool, ManageAutomations
 from roomkit_tools.automations import MemoryAutomationStore
 
+from shared.chat import ChatClients, with_chat_clients
+
 ZONE = "America/Toronto"
 FIXTURES = {
     "get_weather": "4 °C and rain",
@@ -91,7 +93,8 @@ async def guided(tool, store, interactive):
     print("Verified one briefing, one saved result and removal.")
 
 
-async def chat(tool, store):
+@with_chat_clients
+async def chat(clients: ChatClients, tool, store):
     from roomkit import (
         AIChannel,
         ChannelCategory,
@@ -104,13 +107,15 @@ async def chat(tool, store):
     )
     from roomkit_providers.llm.vllm import VLLM, VLLMConfig
 
-    provider = VLLM(
-        VLLMConfig(
-            base_url=os.environ["OPENAI_BASE_URL"],
-            model=os.environ["OPENAI_MODEL"],
-            api_key=os.getenv("OPENAI_API_KEY") or "none",
-            timeout=120,
-            max_tokens=2048,
+    provider = clients.own(
+        VLLM(
+            VLLMConfig(
+                base_url=os.environ["OPENAI_BASE_URL"],
+                model=os.environ["OPENAI_MODEL"],
+                api_key=os.getenv("OPENAI_API_KEY") or "none",
+                timeout=120,
+                max_tokens=2048,
+            )
         )
     )
     now = datetime.now(ZoneInfo(ZONE)).isoformat(timespec="minutes")

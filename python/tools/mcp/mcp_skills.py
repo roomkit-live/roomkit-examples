@@ -29,12 +29,14 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import os
 
 from roomkit import AIChannel, ChannelCategory, CLIChannel, HookTrigger, RoomKit
 from roomkit.skills import SkillRegistry
 from roomkit.tools import MCPToolProvider
 
 from shared import log_tool_call, require_env, setup_logging
+from shared.chat import ChatClients, with_chat_clients
 
 logger = setup_logging("mcp_skills")
 
@@ -56,7 +58,8 @@ async def inspect(registry: SkillRegistry, name: str) -> None:
         logger.info("Read %s: %d characters, matching its digest", files[0], len(text))
 
 
-async def chat(registry: SkillRegistry) -> None:
+@with_chat_clients
+async def chat(clients: ChatClients, registry: SkillRegistry) -> None:
     """A CLI conversation with an agent that activates served skills."""
     from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
@@ -65,9 +68,14 @@ async def chat(registry: SkillRegistry) -> None:
     cli = CLIChannel("cli")
     ai = AIChannel(
         "ai-assistant",
-        provider=Anthropic(
-            AnthropicConfig(
-                api_key=env["ANTHROPIC_API_KEY"], model="claude-opus-5", max_tokens=4096
+        provider=clients.own(
+            Anthropic(
+                AnthropicConfig(
+                    base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
+                    api_key=env["ANTHROPIC_API_KEY"],
+                    model="claude-opus-5",
+                    max_tokens=4096,
+                )
             )
         ),
         system_prompt=(

@@ -112,8 +112,12 @@ async def test_live_model_listing(
     show = getattr(demo, f"show_live_{label.lower()}")
     async with await asyncio.start_server(models, "127.0.0.1", 0) as server:
         port = server.sockets[0].getsockname()[1]
-        config = partial(getattr(demo, config_name), base_url=f"http://127.0.0.1:{port}/v1")
-        monkeypatch.setattr(demo, config_name, config)
+        base_url = f"http://127.0.0.1:{port}/v1"
+        if label == "OpenAI":
+            monkeypatch.setenv("OPENAI_BASE_URL", base_url)
+        else:
+            config = partial(getattr(demo, config_name), base_url=base_url)
+            monkeypatch.setattr(demo, config_name, config)
         if status == 403:
             with pytest.raises(ProviderError):
                 await asyncio.wait_for(show(), 5)

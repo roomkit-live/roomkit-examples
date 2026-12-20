@@ -25,7 +25,7 @@ async def test_anthropic_turn(
 ) -> None:
     from agents.providers.anthropic_agent import ANSWER, answers
     from models import anthropic_ai as demo
-    from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
+    from roomkit_providers.llm.anthropic import Anthropic
 
     assert demo.Anthropic is Anthropic
     received: list[tuple[bytes, Any]] = []
@@ -62,9 +62,7 @@ async def test_anthropic_turn(
     monkeypatch.setattr(Anthropic, "close", tracked_close)
     async with await asyncio.start_server(reply, "127.0.0.1", 0) as server:
         endpoint = f"http://127.0.0.1:{server.sockets[0].getsockname()[1]}"
-        monkeypatch.setattr(
-            demo, "AnthropicConfig", lambda **kw: AnthropicConfig(base_url=endpoint, **kw)
-        )
+        monkeypatch.setenv("ANTHROPIC_BASE_URL", endpoint)
         if status == 200:
             await asyncio.wait_for(demo.main(), 10)
         else:
@@ -197,3 +195,31 @@ def test_outbound_policy_covers_both_clients() -> None:
             assert kwargs.get("transport") == "PublicOnly(endpoint)"
             checked.add(call.func.id)
     assert checked == clients
+
+
+async def test_supervisor_releases_all_clients_after_the_room(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from orchestration import orchestration_supervisor_parallel_tasks as demo
+
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "local-example")
+    monkeypatch.setenv("ANTHROPIC_BASE_URL", "http://127.0.0.1:1")
+    monkeypatch.setattr(demo.CLIChannel, "run", AsyncMock())
+    order = []
+    close_room = demo.RoomKit.close
+    close_client = demo.Anthropic.close
+
+    async def room_closed(room):
+        await close_room(room)
+        order.append("room")
+
+    async def client_closed(client):
+        await close_client(client)
+        order.append(client)
+
+    monkeypatch.setattr(demo.RoomKit, "close", room_closed)
+    monkeypatch.setattr(demo.Anthropic, "close", client_closed)
+    await demo.main()
+    assert order[0] == "room"
+    assert len(order[1:]) == len({id(client) for client in order[1:]}) == 3
+    assert all(isinstance(client, demo.Anthropic) for client in order[1:])

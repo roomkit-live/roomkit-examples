@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import os
 import struct
 import zlib
 from contextlib import AsyncExitStack
@@ -91,7 +92,11 @@ def provider_for(name: str) -> AIProvider:
 
         env = require_env("ANTHROPIC_API_KEY")
         return Anthropic(
-            AnthropicConfig(api_key=env["ANTHROPIC_API_KEY"], model="claude-haiku-5-5")
+            AnthropicConfig(
+                base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
+                api_key=env["ANTHROPIC_API_KEY"],
+                model="claude-haiku-5-5",
+            )
         )
     return MockAIProvider(responses=["It is red.", "Square."], vision=True)
 

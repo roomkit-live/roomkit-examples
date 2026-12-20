@@ -58,6 +58,8 @@ from roomkit_tools import (
     Workspace,
 )
 
+from shared.chat import run_with_client
+
 SOURCE = '''def shipping_fee(subtotal: int) -> int:
     """Shipping is free for orders of 50 units or more."""
     if subtotal > 50:
@@ -414,7 +416,9 @@ def cli(argv: list[str] | None = None) -> None:
             "Live vLLM" if args.live or args.chat else "Scripted model; real RoomKit and Rust tools"
         )
         try:
-            asyncio.run(run(root, provider, chat=args.chat, verbose=args.verbose))
+            asyncio.run(
+                run_with_client(provider, run(root, provider, chat=args.chat, verbose=args.verbose))
+            )
         except RuntimeError as error:
             parser.exit(1, f"{error}\n")
 

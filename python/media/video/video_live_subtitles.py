@@ -48,6 +48,7 @@ from roomkit.voice.stt import DeepgramConfig, DeepgramSTTProvider
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 from shared import require_local_models, run_until_stopped, setup_logging
+from shared.chat import ChatClients, with_chat_clients
 from shared.env import require_env
 
 logger = setup_logging("subtitles")
@@ -158,7 +159,8 @@ class MJPEGFilter(VideoFilterProvider):
 # -- Main ------------------------------------------------------------------
 
 
-async def main() -> None:
+@with_chat_clients
+async def main(clients: ChatClients) -> None:
     require_local_models("ten-vad")
     env = require_env("DEEPGRAM_API_KEY", "ANTHROPIC_API_KEY")
     host = os.environ.get("MJPEG_HOST", "127.0.0.1")
@@ -172,10 +174,13 @@ async def main() -> None:
 
     # --- Translation (Claude Haiku) --------------------------------------
 
-    translator = Anthropic(
-        AnthropicConfig(
-            api_key=env["ANTHROPIC_API_KEY"],
-            model="claude-haiku-5-5",
+    translator = clients.own(
+        Anthropic(
+            AnthropicConfig(
+                base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
+                api_key=env["ANTHROPIC_API_KEY"],
+                model="claude-haiku-5-5",
+            )
         )
     )
 

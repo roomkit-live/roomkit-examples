@@ -7,6 +7,7 @@ Run with:
 from __future__ import annotations
 
 import asyncio
+import os
 import sys
 
 from roomkit import (
@@ -27,7 +28,11 @@ async def main() -> None:
     # --- Configuration -------------------------------------------------------
     env = require_env("ANTHROPIC_API_KEY")
 
-    config = AnthropicConfig(api_key=env["ANTHROPIC_API_KEY"], model="claude-opus-5")
+    config = AnthropicConfig(
+        base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
+        api_key=env["ANTHROPIC_API_KEY"],
+        model="claude-opus-5",
+    )
 
     # --- RoomKit setup -------------------------------------------------------
     provider = Anthropic(config)

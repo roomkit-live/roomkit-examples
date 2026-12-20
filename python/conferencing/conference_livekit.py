@@ -131,6 +131,8 @@ from roomkit.voice import AudioChunk
 from roomkit.voice.pipeline import AudioPipelineConfig, AudioPipelineContract
 from roomkit.voice.tts import TTSProvider
 
+from shared.chat import ChatClients, with_chat_clients
+
 URL = os.getenv("ROOMKIT_LIVEKIT_URL", "ws://127.0.0.1:7880")
 API_KEY = os.getenv("ROOMKIT_LIVEKIT_API_KEY", "devkey")
 API_SECRET = os.getenv("ROOMKIT_LIVEKIT_API_SECRET", "secret")
@@ -329,7 +331,7 @@ def build_realtime(notes: list[str]) -> Any | None:
     return None
 
 
-def build_ai(notes: list[str]) -> Any | None:
+def build_ai(clients: ChatClients, notes: list[str]) -> Any | None:
     """The real intelligence when its key is present, nothing otherwise.
 
     This is the whole STT -> LLM -> TTS wiring: registering the AIChannel *is*
@@ -354,8 +356,14 @@ def build_ai(notes: list[str]) -> Any | None:
     notes.append(f"AI: Anthropic {model} — speak to the meeting and the bot answers out loud")
     return AIChannel(
         "ai",
-        provider=Anthropic(
-            AnthropicConfig(api_key=os.environ["ANTHROPIC_API_KEY"], model=model)
+        provider=clients.own(
+            Anthropic(
+                AnthropicConfig(
+                    base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
+                    api_key=os.environ["ANTHROPIC_API_KEY"],
+                    model=model,
+                )
+            )
         ),
         system_prompt=(
             "You are the meeting's voice assistant. Answer briefly — one or two "
@@ -477,13 +485,14 @@ async def show_conference_state(kit: RoomKit, conference: ConferenceChannel, bac
     print("-" * 74)
 
 
-async def main() -> None:
+@with_chat_clients
+async def main(clients: ChatClients) -> None:
     logging.basicConfig(level=logging.INFO, format="%(levelname)-7s %(name)s: %(message)s")
 
     stt, tts, notes = build_providers()
     vad = build_vad(notes)
     realtime = build_realtime(notes)
-    ai = None if realtime is not None else build_ai(notes)
+    ai = None if realtime is not None else build_ai(clients, notes)
     if realtime is not None and os.getenv("ROOMKIT_ATTRIBUTION") != "1":
         # The provider owns the turn-taking; the per-track STT exists only for
         # the attributed transcript, and its per-utterance round trip stalls

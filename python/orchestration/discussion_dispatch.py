@@ -69,6 +69,7 @@ from roomkit import (
 from roomkit.providers.ai import AIResponse, MockAIProvider
 
 from shared import require_env, setup_logging
+from shared.chat import ChatClients, with_chat_clients
 
 logger = setup_logging("example.discussion_dispatch")
 # The room's own records of each silent turn, and each classifier request,
@@ -156,7 +157,7 @@ class Scripted(MockAIProvider):
         return AIResponse(content=answer)
 
 
-def make_classifier(kind: str) -> Classifier:
+def make_classifier(clients: ChatClients, kind: str) -> Classifier:
     if kind == "jev":
         return JevClassifier(require_env("TYPESAFE_API_KEY")["TYPESAFE_API_KEY"])
     if kind == "openai":
@@ -168,7 +169,15 @@ def make_classifier(kind: str) -> Classifier:
 
         key = require_env("ANTHROPIC_API_KEY")["ANTHROPIC_API_KEY"]
         return LLMClassifier(
-            Anthropic(AnthropicConfig(api_key=key, model="claude-haiku-5-5"))
+            clients.own(
+                Anthropic(
+                    AnthropicConfig(
+                        base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
+                        api_key=key,
+                        model="claude-haiku-5-5",
+                    )
+                )
+            )
         )
     return MockClassifier(JEV_RUN)
 
@@ -257,9 +266,10 @@ class Scene:
         return [e for e in events if e.index > index and e.source.channel_id in TEAM]
 
 
-async def main() -> None:
+@with_chat_clients
+async def main(clients: ChatClients) -> None:
     kind = os.environ.get("CLASSIFIER", "mock")
-    classifier = make_classifier(kind)
+    classifier = make_classifier(clients, kind)
     before = await Scene("Before: every agent takes every unaddressed message", None).run()
     policy = ClassifierDispatchPolicy(classifier)
     after = await Scene(f"After: a dispatch policy on the {kind} classifier", policy).run()

@@ -37,6 +37,8 @@ from roomkit_tools import (
     ShellTool,
 )
 
+from shared.chat import run_with_client
+
 MIDDLE = "\nBuild error: missing dependency\n"
 OFFSET = 65_536
 COMMAND = "printf run >> runs; cat build.log"
@@ -192,7 +194,7 @@ def cli(argv: list[str] | None = None) -> None:
         )
     with tempfile.TemporaryDirectory(prefix="roomkit-output-demo-") as directory:
         print("Live vLLM" if args.live else "Scripted model; real RoomKit and Rust output archives")
-        asyncio.run(run(Path(directory), provider))
+        asyncio.run(run_with_client(provider, run(Path(directory), provider)))
 
 
 if __name__ == "__main__":

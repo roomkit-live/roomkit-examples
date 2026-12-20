@@ -43,6 +43,7 @@ from roomkit.video.vision import (
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 from shared import require_env
+from shared.chat import ChatClients, with_chat_clients
 
 SYSTEM_PROMPT = """\
 You are a helpful assistant with access to the user's webcam.
@@ -56,7 +57,8 @@ Be concise and direct in your answers.\
 """
 
 
-async def main() -> None:
+@with_chat_clients
+async def main(clients: ChatClients) -> None:
     env = require_env("ANTHROPIC_API_KEY", "OPENAI_API_KEY")
     anthropic_key = env["ANTHROPIC_API_KEY"]
     openai_key = env["OPENAI_API_KEY"]
@@ -80,12 +82,15 @@ async def main() -> None:
     ws = WebSocketChannel("ws-user")
     ai = AIChannel(
         "ai-assistant",
-        provider=Anthropic(
-            AnthropicConfig(
-                api_key=anthropic_key,
-                model="claude-opus-5",
-                max_tokens=2048,
-            ),
+        provider=clients.own(
+            Anthropic(
+                AnthropicConfig(
+                    base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
+                    api_key=anthropic_key,
+                    model="claude-opus-5",
+                    max_tokens=2048,
+                ),
+            )
         ),
         system_prompt=SYSTEM_PROMPT,
         tools=[webcam_tool, list_tool],

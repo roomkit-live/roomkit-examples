@@ -38,6 +38,8 @@ from roomkit_tools import (
     PlanUpdateTool,
 )
 
+from shared.chat import ChatClients, with_chat_clients
+
 ROOM = "plans-demo"
 # What the model reads of a plan: a heading with its ID and revision, then a
 # line per step with its stable ID and status, and its description when the
@@ -145,7 +147,8 @@ def live_provider():
     )
 
 
-async def run(*, live=False):
+@with_chat_clients
+async def run(clients: ChatClients, *, live=False):
     store = MemoryPlanBackend()
     observed = []
     async with RoomKit() as kit:
@@ -167,7 +170,7 @@ async def run(*, live=False):
         kit.register_channel(
             AIChannel(
                 "assistant",
-                provider=live_provider() if live else ScriptedPlanner(),
+                provider=clients.own(live_provider()) if live else ScriptedPlanner(),
                 tools=[
                     PlanCreate(PlanCreateTool(store)),
                     PlanRead(PlanReadTool(store)),

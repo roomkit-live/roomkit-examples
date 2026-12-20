@@ -63,6 +63,7 @@ from roomkit.providers.ai import (
 from roomkit.turns import TurnExecutor, TurnTimeouts
 
 from shared import setup_logging
+from shared.chat import ChatClients, with_chat_clients
 
 try:
     from redis.asyncio import from_url
@@ -120,13 +121,19 @@ class ScriptedModel(AIProvider):
         yield StreamDone(finish_reason="stop")
 
 
-def build_agent(executor_id: str) -> Any:
+def build_agent(clients: ChatClients, executor_id: str) -> Any:
     """The executor's factory: the agent, with its live provider."""
     if os.environ.get("ANTHROPIC_API_KEY"):
         from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
-        provider: AIProvider = Anthropic(
-            AnthropicConfig(api_key=os.environ["ANTHROPIC_API_KEY"], model="claude-haiku-4-5")
+        provider: AIProvider = clients.own(
+            Anthropic(
+                AnthropicConfig(
+                    base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
+                    api_key=os.environ["ANTHROPIC_API_KEY"],
+                    model="claude-haiku-4-5",
+                )
+            )
         )
     else:
         provider = ScriptedModel(executor_id)
@@ -143,11 +150,12 @@ def build_agent(executor_id: str) -> Any:
     return build
 
 
-async def run_executor(url: str, prefix: str, executor_id: str) -> None:
+@with_chat_clients
+async def run_executor(clients: ChatClients, url: str, prefix: str, executor_id: str) -> None:
     """Serve the agent ``assistant`` until the owner says stop (or kills us)."""
     backend = RedisTurnBackend(url, key_prefix=prefix, timeouts=TIMEOUTS)
     executor = TurnExecutor(
-        build_agent(executor_id),
+        build_agent(clients, executor_id),
         hosts={"assistant"},
         executor_id=executor_id,
         timeouts=TIMEOUTS,

@@ -34,6 +34,8 @@ from roomkit_tools import (
     FileDocs,
 )
 
+from shared.chat import ChatClients, with_chat_clients
+
 ROOM = "documentation-demo"
 ROOT = Path(__file__).parent / "fixtures/documentation"
 QUESTION = (
@@ -137,7 +139,8 @@ def verify(events, before):
     print("Verified: searched sources were read at their listed revisions; sources unchanged.")
 
 
-async def run(*, live=False, chat=False):
+@with_chat_clients
+async def run(clients: ChatClients, *, live=False, chat=False):
     backend = FileDocs(ROOT, version="demo-v1")
     before = {path: path.read_bytes() for path in ROOT.glob("*.md")}
     observed = []
@@ -160,7 +163,7 @@ async def run(*, live=False, chat=False):
         kit.register_channel(
             AIChannel(
                 "assistant",
-                provider=live_provider() if live or chat else ScriptedReader(),
+                provider=clients.own(live_provider()) if live or chat else ScriptedReader(),
                 tools=[
                     DocsList(DocsListTool(backend)),
                     DocsSearch(DocsSearchTool(backend)),

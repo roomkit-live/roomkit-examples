@@ -47,6 +47,7 @@ import asyncio
 import os
 
 from shared import require_env, run_until_stopped, setup_console, setup_logging
+from shared.chat import ChatClients, with_chat_clients
 
 logger = setup_logging("voice_sip_bridge_summary")
 
@@ -89,7 +90,8 @@ def _caller_name(session) -> str:
     )
 
 
-async def main() -> None:
+@with_chat_clients
+async def main(clients: ChatClients) -> None:
     env = require_env("DEEPGRAM_API_KEY", "ANTHROPIC_API_KEY")
 
     kit = RoomKit()
@@ -130,11 +132,14 @@ async def main() -> None:
     # --- AI summarizer: registered once, attached only to summarize ----------
     ai = AIChannel(
         "ai-summarizer",
-        provider=Anthropic(
-            AnthropicConfig(
-                api_key=env["ANTHROPIC_API_KEY"],
-                model=CLAUDE_MODEL,
-                max_tokens=1024,
+        provider=clients.own(
+            Anthropic(
+                AnthropicConfig(
+                    base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
+                    api_key=env["ANTHROPIC_API_KEY"],
+                    model=CLAUDE_MODEL,
+                    max_tokens=1024,
+                )
             )
         ),
         system_prompt=(

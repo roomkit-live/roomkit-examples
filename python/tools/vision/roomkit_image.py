@@ -38,6 +38,8 @@ from roomkit_tools import (
     ViewImageTool,
 )
 
+from shared.chat import ChatClients, with_chat_clients
+
 
 def make_fixture(path):
     """Generate a deterministic PNG fixture using only the standard library."""
@@ -109,7 +111,8 @@ def live_provider():
     )
 
 
-async def run(root, *, live=False):
+@with_chat_clients
+async def run(clients: ChatClients, root, *, live=False):
     fixture = root / "sample.png"
     await asyncio.to_thread(make_fixture, fixture)
     original = fixture.read_bytes()
@@ -140,7 +143,7 @@ async def run(root, *, live=False):
         kit.register_channel(
             AIChannel(
                 "assistant",
-                provider=live_provider() if live else ScriptedVision(),
+                provider=clients.own(live_provider()) if live else ScriptedVision(),
                 tools=[ViewImage(await ViewImageTool.create(root, max_edge=600))],
                 system_prompt="Use view_image to inspect the actual pixels before answering.",
             )

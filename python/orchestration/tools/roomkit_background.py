@@ -43,6 +43,8 @@ from roomkit_tools import (
     Workspace,
 )
 
+from shared.chat import ChatClients, with_chat_clients
+
 ROOM = "background-demo"
 SOURCE = '''class ShippingService:
     def label(self, order_id: int) -> str:
@@ -841,6 +843,17 @@ def live_provider():
     )
 
 
+@with_chat_clients
+async def run_demo(clients: ChatClients, root, args):
+    speaker = worker = None
+    if args.live or args.chat:
+        speaker = clients.own(live_provider())
+        worker = clients.own(live_provider())
+    if args.chat:
+        return await interactive(root, speaker, worker, args.hold)
+    return await automatic(root, speaker, worker)
+
+
 def cli(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
@@ -859,14 +872,7 @@ def cli(argv=None):
         )
         print("Temporary project:", root)
         try:
-            speaker, worker = (
-                (live_provider(), live_provider()) if args.live or args.chat else (None, None)
-            )
-            asyncio.run(
-                interactive(root, speaker, worker, args.hold)
-                if args.chat
-                else automatic(root, speaker, worker)
-            )
+            asyncio.run(run_demo(root, args))
         except (RuntimeError, TimeoutError) as error:
             parser.exit(1, f"Background demo failed: {error or 'timed out'}\n")
 

@@ -43,6 +43,8 @@ from roomkit_tools import (
     Workspace,
 )
 
+from shared.chat import run_with_client
+
 SOURCE = '''class ShippingService:
     def label(self, order_id: int) -> str:
         return f"Order {order_id}"
@@ -321,7 +323,7 @@ def cli(argv=None):
     with tempfile.TemporaryDirectory(prefix="roomkit-outline-") as temporary:
         print("Temporary project:", temporary)
         try:
-            asyncio.run(run(Path(temporary), provider))
+            asyncio.run(run_with_client(provider, run(Path(temporary), provider)))
         except RuntimeError as error:
             parser.exit(1, f"{error}\n")
 

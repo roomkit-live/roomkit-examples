@@ -52,6 +52,7 @@ from roomkit.voice.pipeline.aec import WebRTCAECProvider
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 from shared import require_env, run_until_stopped, setup_console, setup_logging
+from shared.chat import ChatClients, with_chat_clients
 
 logger = setup_logging("voice_parallel")
 logging.getLogger("roomkit").setLevel(logging.WARNING)
@@ -59,7 +60,8 @@ logging.getLogger("roomkit.tasks").setLevel(logging.DEBUG)
 logging.getLogger("roomkit.orchestration.strategies.supervisor").setLevel(logging.DEBUG)
 
 
-async def main() -> None:
+@with_chat_clients
+async def main(clients: ChatClients) -> None:
     env = require_env("XAI_API_KEY", "ANTHROPIC_API_KEY")
 
     # --- Voice transport (local mic/speakers) --------------------------------
@@ -89,6 +91,7 @@ async def main() -> None:
     # --- Agents --------------------------------------------------------------
 
     haiku_config = AnthropicConfig(
+        base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
         api_key=env["ANTHROPIC_API_KEY"],
         model="claude-haiku-5-5",
     )
@@ -104,7 +107,7 @@ async def main() -> None:
     # Workers — text agents in child rooms
     technical = Agent(
         "agent-technical",
-        provider=Anthropic(haiku_config),
+        provider=clients.own(Anthropic(haiku_config)),
         role="Technical analyst",
         system_prompt=(
             "You are a technical analyst. Analyze the given topic: "
@@ -116,7 +119,7 @@ async def main() -> None:
 
     business = Agent(
         "agent-business",
-        provider=Anthropic(haiku_config),
+        provider=clients.own(Anthropic(haiku_config)),
         role="Business analyst",
         system_prompt=(
             "You are a business analyst. Analyze the given topic: "

@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
 
 from roomkit import (
     Agent,
@@ -32,6 +33,7 @@ from roomkit.memory import SlidingWindowMemory
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 from shared import require_env, setup_logging
+from shared.chat import ChatClients, with_chat_clients
 
 # Show task runner errors — important for debugging delegation
 setup_logging("content_workflow")
@@ -47,12 +49,14 @@ def _preview(text: str) -> str:
     return line if len(line) <= _PREVIEW_CHARS else f"{line[:_PREVIEW_CHARS]}…"
 
 
-async def main() -> None:
+@with_chat_clients
+async def main(clients: ChatClients) -> None:
     env = require_env("ANTHROPIC_API_KEY")
 
     # A whole article travels inside one submit_result call: the default
     # 1024-token budget cuts it off mid-argument.
     haiku_config = AnthropicConfig(
+        base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
         api_key=env["ANTHROPIC_API_KEY"],
         model="claude-haiku-5-5",
         max_tokens=4096,
@@ -62,7 +66,7 @@ async def main() -> None:
 
     coordinator = Agent(
         "agent-coordinator",
-        provider=Anthropic(haiku_config),
+        provider=clients.own(Anthropic(haiku_config)),
         role="Project coordinator",
         system_prompt=(
             "You coordinate content creation. Your researcher has no web access or "
@@ -76,7 +80,7 @@ async def main() -> None:
 
     researcher = Agent(
         "agent-researcher",
-        provider=Anthropic(haiku_config),
+        provider=clients.own(Anthropic(haiku_config)),
         role="Research analyst",
         system_prompt=(
             "You are a research analyst with no web access. From your own "
@@ -88,7 +92,7 @@ async def main() -> None:
 
     writer = Agent(
         "agent-writer",
-        provider=Anthropic(haiku_config),
+        provider=clients.own(Anthropic(haiku_config)),
         role="Content writer",
         system_prompt=(
             "You are a content writer. Write a clear, engaging article "

@@ -34,6 +34,8 @@ from roomkit_tools import (
 )
 from roomkit_tools.roomkit_agents import AgentConfig, RoomKitAgentBackend
 
+from shared.chat import ChatClients, with_chat_clients
+
 
 def call(name, arguments):
     return AIResponse(
@@ -59,7 +61,8 @@ def provider(live, responses):
     )
 
 
-async def main(root, *, live=False):
+@with_chat_clients
+async def main(clients: ChatClients, root, *, live=False):
     scope = AgentScope("demo", "assistant")
     reads = []
     async with RoomKit() as kit:
@@ -90,13 +93,19 @@ async def main(root, *, live=False):
         ) as agents:
             assistant = AIChannel(
                 "assistant",
-                provider=provider(
-                    live,
-                    [
-                        call("delegate_task", {"profile": "researcher", "task": "Read notes.txt"}),
-                        AIResponse(content="The researcher is working."),
-                        AIResponse(content="The researcher reports: the Sample project is ready."),
-                    ],
+                provider=clients.own(
+                    provider(
+                        live,
+                        [
+                            call(
+                                "delegate_task", {"profile": "researcher", "task": "Read notes.txt"}
+                            ),
+                            AIResponse(content="The researcher is working."),
+                            AIResponse(
+                                content="The researcher reports: the Sample project is ready."
+                            ),
+                        ],
+                    )
                 ),
                 tools=[DelegateTask(DelegateTaskTool(agents))],
                 system_prompt="Delegate the requested read to researcher. Acknowledge the launch "
