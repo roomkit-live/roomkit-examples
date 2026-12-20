@@ -28,7 +28,7 @@ Run with:
     BUZZ_RELAY_URL=wss://your-community.communities.buzz.xyz \
     BUZZ_PRIVATE_KEY=nsec1... \
     BUZZ_AUTH_TAG='["auth","<owner-pubkey>","","<sig>"]' \
-    BUZZ_CHANNEL_ID=<relay-channel-uuid> \
+    BUZZ_CHANNEL_ID='<relay-channel-uuid>' \
     uv run --locked --extra buzz python -m messaging.buzz_agent
 
 The auth tag is the owner's attestation over the agent's pubkey

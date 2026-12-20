@@ -1,9 +1,10 @@
-"""Share a native Buzz connection between a room and its echo hook."""
+"""Share a native Buzz identity between a room and its echo hook."""
 
 from __future__ import annotations
 
 import logging
 import time
+from collections.abc import Awaitable
 
 from roomkit import (
     BuzzChannel,
@@ -12,15 +13,29 @@ from roomkit import (
     HookExecution,
     HookResult,
     HookTrigger,
+    ProviderResult,
     RoomContext,
     RoomEvent,
     RoomKit,
     TextContent,
 )
 from roomkit.models import ChannelData
+from roomkit.providers.ai import ProviderError
 from roomkit_providers.buzz.relay import Buzz, BuzzRelay
 
 logger = logging.getLogger(__name__)
+
+
+async def _deliver(action: str, delivery: Awaitable[ProviderResult]) -> None:
+    """Keep an invalid bridge response from suppressing the next delivery."""
+    try:
+        if (await delivery).success:
+            return
+    except (ProviderError, ValueError):
+        # The bridge response can contain private data.
+        logger.warning("Buzz %s failed (invalid bridge response or provider error)", action)
+        return
+    logger.warning("Buzz %s failed", action)
 
 
 async def register_echo(
@@ -59,9 +74,7 @@ async def register_echo(
 
         message_id = event.source.external_id
         if react and message_id:
-            reaction = await provider.send_reaction(message_id, "👀")
-            if not reaction.success:
-                logger.warning("Buzz reaction failed")
+            await _deliver("reaction", provider.send_reaction(message_id, "👀"))
 
         reply = RoomEvent(
             room_id=room_id,
@@ -69,7 +82,5 @@ async def register_echo(
             content=TextContent(body=f"echo: {event.content.body}"),
             channel_data=ChannelData(thread_id=event.channel_data.thread_id or message_id),
         )
-        result = await provider.send(reply, to=relay_channel_id)
-        if not result.success:
-            logger.warning("Buzz echo failed")
+        await _deliver("echo", provider.send(reply, to=relay_channel_id))
         return HookResult.allow()

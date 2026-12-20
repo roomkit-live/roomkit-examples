@@ -1,6 +1,6 @@
 """Buzz bot example — a RoomKit agent on a Buzz (Nostr) relay.
 
-The native relay and provider share one Nostr identity and connection.
+The WebSocket listener and HTTP sender share one Nostr identity.
 
 - **Threaded echo** — the reply carries ``channel_data.thread_id`` (the NIP-10
   thread root), so it lands in the sender's thread instead of top-level.
@@ -22,7 +22,7 @@ Requires:
 Run with:
     BUZZ_RELAY_URL=wss://your-community.communities.buzz.xyz \
     BUZZ_PRIVATE_KEY=nsec1... \
-    BUZZ_CHANNEL_ID=<relay-channel-uuid> \
+    BUZZ_CHANNEL_ID='<relay-channel-uuid>' \
     uv run --locked --extra buzz python -m messaging.buzz_bot
 
 Environment variables:

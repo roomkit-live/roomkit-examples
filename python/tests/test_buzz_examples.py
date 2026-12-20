@@ -16,10 +16,13 @@ pytestmark = pytest.mark.skipif(
 )
 
 
-@pytest.mark.parametrize("agent", [False, True])
-async def test_live_threaded_echo(monkeypatch: pytest.MonkeyPatch, agent: bool) -> None:
+@pytest.mark.parametrize(("agent", "fail_first"), [(False, False), (False, True), (True, False)])
+async def test_live_threaded_echo(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture, agent: bool, fail_first: bool
+) -> None:
     from messaging import buzz_agent, buzz_bot
     from roomkit import ProviderResult, RoomKit
+    from roomkit.providers.ai import ProviderError
     from roomkit_providers.buzz.relay import Buzz, BuzzRelay, parse_buzz_event
 
     channel = str(uuid4())
@@ -30,6 +33,9 @@ async def test_live_threaded_echo(monkeypatch: pytest.MonkeyPatch, agent: bool) 
     monkeypatch.delenv("BUZZ_EXIT_AFTER_INACTIVITY", raising=False)
     send = AsyncMock(return_value=ProviderResult(success=True))
     react = AsyncMock(return_value=ProviderResult(success=True))
+    if fail_first:
+        react.side_effect = [ValueError("private reaction data"), react.return_value]
+        send.side_effect = [ProviderError("private delivery data"), send.return_value]
     monkeypatch.setattr(Buzz, "send", send)
     monkeypatch.setattr(Buzz, "send_reaction", react)
 
@@ -84,3 +90,8 @@ async def test_live_threaded_echo(monkeypatch: pytest.MonkeyPatch, agent: bool) 
     ] == [("echo: hello c", "c" * 64, channel), ("echo: hello d", "e" * 64, channel)]
     expected = [] if agent else [("c" * 64, "👀"), ("d" * 64, "👀")]
     assert [call.args for call in react.await_args_list] == expected
+    if fail_first:
+        assert "Buzz reaction failed" in caplog.text
+        assert "Buzz echo failed" in caplog.text
+        assert "private reaction data" not in caplog.text
+        assert "private delivery data" not in caplog.text
