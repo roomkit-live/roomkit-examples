@@ -23,10 +23,10 @@ real desktop. Run only the commands for the features you want to try.
 | [Messaging](messaging/README.md) | 35 | Connect SMS, chat applications and other messaging channels. |
 | [Agents](agents/README.md) | 26 | Build agents, steer turns and manage memory. |
 | [Orchestration](orchestration/README.md) | 38 | Coordinate specialists, handoffs and external agents. |
-| [Models](models/README.md) | 27 | Choose a provider and configure model requests. |
+| [Models](models/README.md) | 28 | Choose a provider and configure model requests. |
 | [Tools and skills](tools/README.md) | 45 | Run tools, serve MCP requests and expose skills. |
 | [Voice](voice/README.md) | 65 | Transcribe, synthesize and process audio. |
-| [Realtime voice](realtime/README.md) | 35 | Connect a live speech model to a voice channel. |
+| [Realtime voice](realtime/README.md) | 36 | Connect a live speech model to a voice channel. |
 | [Telephony](telephony/README.md) | 24 | Handle SIP calls and RTP media. |
 | [Conferencing](conferencing/README.md) | 16 | Manage meetings, participants and conference media. |
 | [Media](media/README.md) | 14 | Work with video, images and recordings. |
@@ -36,12 +36,15 @@ real desktop. Run only the commands for the features you want to try.
 ## Tools and Providers
 
 The `tools` and `providers` extras build the pinned Python bindings from
-source on first use. Install Rust 1.94+ and the native build tools listed in
+source on first use. Tools requires Rust 1.94+. Providers requires Rust 1.95+
+on Linux or 1.98+ on Apple Silicon. Install the native build tools listed in
 [Tools](https://github.com/roomkit-live/roomkit-tools/blob/main/guide/installation.md)
 and [Providers](https://github.com/roomkit-live/roomkit-providers/blob/main/CONTRIBUTING.md).
 The examples share the same Python environment definition as the SDK.
 
 - [Read a file with Tools](tools/README.md#roomkit-tools)
+- [Stream Amazon Ergo via Bedrock or Vercel](models/README.md#amazon-ergo)
+- [Talk to Amazon Nova Sonic](realtime/README.md#amazon-nova-sonic)
 - [Choose an AI provider](agents/README.md#roomkit-providers)
 - [Monitor both sides of a call](realtime/README.md#monitor-both-sides-of-a-call)
 - [Connect a voice model](realtime/README.md#roomkit-providers)

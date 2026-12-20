@@ -16,7 +16,7 @@ conflicts = [
 [tool.uv.sources]
 roomkit = { git = "https://github.com/roomkit-live/roomkit.git", rev = "d5551ab340fb926661b892a5595b1df490660911" }
 roomkit-tools = { git = "https://github.com/roomkit-live/roomkit-tools.git", rev = "12dfebb7efa81f451e04f7756df70b08a05afefd" }
-roomkit-providers = { git = "https://github.com/roomkit-live/roomkit-providers.git", rev = "0474161acd541036bbd92d06402a94b44d7e374b" }
+roomkit-providers = { git = "https://github.com/roomkit-live/roomkit-providers.git", rev = "8801a457321eb8eaa05cb6dec2c0fcb2ab363a89" }
 
 [dependency-groups]
 test = ["pytest>=8", "pytest-asyncio>=1", "websockets>=15", "numpy>=2"]

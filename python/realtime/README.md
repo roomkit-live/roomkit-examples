@@ -47,6 +47,32 @@ extra software and arguments before running an example.
 | [`audio_telemetry`](providers/audio_telemetry.py) | Send two simulated tracks or a Gemini Live call to [Monitor](#monitor-both-sides-of-a-call) | `uv run --locked --extra providers python -m realtime.providers.audio_telemetry` |
 | [`fish_realtime`](providers/fish_realtime.py) | Talk to Fish Audio with a headset and a demo order lookup | `uv run --locked --extra providers --extra local-audio --extra webrtc-aec python -m realtime.providers.fish_realtime` |
 | [`meta_realtime`](providers/meta_realtime.py) | Ask Muse about a demo shop using live voice | `uv run --locked --extra providers --extra local-audio --extra webrtc-aec python -m realtime.providers.meta_realtime` |
+| [`nova_sonic`](providers/nova_sonic.py) | [Talk to Amazon Nova 2.5 Sonic](#amazon-nova-sonic) and look up a box colour by voice | `uv run --locked --extra providers --extra local-audio python -m realtime.providers.nova_sonic --profile roomkit` |
+
+### Amazon Nova Sonic
+
+Use a headset and allow microphone access. This two-minute demo sends audio
+to Amazon Bedrock and incurs charges. Press Ctrl+C to end the call early.
+Nova 2.5 Sonic uses a [signed bidirectional stream](https://docs.aws.amazon.com/bedrock/latest/userguide/api-keys-reference.html).
+Your AWS identity needs `bedrock:InvokeModel` for `amazon.nova-2-5-sonic`.
+
+Use [AWS CLI v2](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sign-in.html)
+to sign in to the project's region (Ohio in this example). The [voice session](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-nova-2-5-sonic.html)
+opens in Northern Virginia (`us-east-1`) by default. Use `--region` to select another
+supported Sonic region.
+
+```sh
+aws login --profile roomkit --region us-east-2
+uv run --locked --extra providers --extra local-audio python -m realtime.providers.nova_sonic --profile roomkit
+aws logout --profile roomkit
+```
+
+If you already have `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` in your
+environment, omit `--profile`. Include `AWS_SESSION_TOKEN` for temporary credentials.
+
+Ask “De quelle couleur est la boîte numéro sept ?” The local tool returns
+“turquoise” and Sonic speaks the answer. Both sides appear in the terminal.
+Try interrupting the reply. Add `--voice florian` to change the default voice, `ambre`.
 
 ### Monitor both sides of a call
 
@@ -63,7 +89,7 @@ python3 realtime/providers/audio_telemetry.py --preview
 ```
 
 **RoomKit publisher** — Send the same signals through `AudioTelemetry` with
-the following command. The first run builds the [pinned Rust bindings](https://github.com/roomkit-live/roomkit-providers/blob/0474161acd541036bbd92d06402a94b44d7e374b/CONTRIBUTING.md#development-environment)
+the following command. The first run builds the [pinned Rust bindings](https://github.com/roomkit-live/roomkit-providers/blob/8801a457321eb8eaa05cb6dec2c0fcb2ab363a89/CONTRIBUTING.md#development-environment)
 and needs their native build tools, including Rust 1.98+ on Apple Silicon.
 
 ```sh

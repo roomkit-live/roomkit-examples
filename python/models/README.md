@@ -37,5 +37,25 @@ extra software and arguments before running an example.
 
 | Source | Scenario | Command |
 | --- | --- | --- |
+| [`ergo_chat`](providers/ergo_chat.py) | [Stream Amazon Ergo](#amazon-ergo) via Bedrock or Vercel | `uv run --locked --extra providers python -m models.providers.ergo_chat "What causes an eclipse?"` |
 | [`local_server`](providers/local_server.py) | Send an OpenAI-compatible request to a local test server | `uv run --locked --extra providers python -m models.providers.local_server` |
 | [`uzu_chat`](providers/uzu_chat.py) | Stream a local model response on Apple silicon | `uv run --locked --extra providers python -m models.providers.uzu_chat` |
+
+### Amazon Ergo
+
+Set `AWS_BEARER_TOKEN_BEDROCK` to a Bedrock API key in your environment.
+The example sends one billable prompt to the Ohio endpoint (`us-east-2`)
+and prints the answer as it arrives. The `us.amazon.ergo-1.0` inference
+profile keeps processing in the US. Use `--region` to select another endpoint.
+
+```sh
+uv run --locked --extra providers python -m models.providers.ergo_chat "Combien font deux plus trois ?"
+```
+
+To try the same question through Vercel AI Gateway, set `AI_GATEWAY_API_KEY`
+and add `--vercel`. This route uses `amazon/ergo-1.0` and restricts the
+gateway to Bedrock. Each route reads only its own key.
+
+```sh
+uv run --locked --extra providers python -m models.providers.ergo_chat --vercel "Combien font deux plus trois ?"
+```
