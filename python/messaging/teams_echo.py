@@ -1,13 +1,13 @@
 """Microsoft Teams echo bot — minimal example using MockTeamsProvider.
 
 This example demonstrates the full Teams webhook parsing and RoomKit pipeline
-without requiring Azure credentials or botbuilder-core. It simulates inbound
+using the native Teams reader and no Azure credentials. It simulates inbound
 Activities as they would arrive from the Bot Framework, routes each Teams
 conversation to its own room, and echoes every message back through the
 provider (the mock records the send instead of calling Teams).
 
 Run with:
-    uv run --locked python -m messaging.teams_echo
+    uv run --locked --extra providers python -m messaging.teams_echo
 """
 
 from __future__ import annotations
@@ -24,7 +24,8 @@ from roomkit import (
     TextContent,
 )
 from roomkit.channels import TeamsChannel
-from roomkit.providers.teams import MockTeamsProvider, parse_teams_webhook
+from roomkit.providers.teams import MockTeamsProvider
+from roomkit_providers.teams.botframework import parse_teams_webhook
 
 
 async def main() -> None:
@@ -108,8 +109,7 @@ async def main() -> None:
 
             # Create room and attach channel per conversation
             room_id = f"teams-{conv_id}" if conv_id else "teams-default"
-            rooms = await kit.store.list_rooms()
-            if not any(r.id == room_id for r in rooms):
+            if await kit.store.get_room(room_id) is None:
                 await kit.create_room(room_id=room_id)
                 await kit.attach_channel(
                     room_id,

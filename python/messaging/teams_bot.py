@@ -1,7 +1,7 @@
 """Microsoft Teams bot example — receive and echo messages via Bot Framework.
 
 Requires:
-    pip install roomkit[teams] aiohttp
+    pip install roomkit "roomkit-providers>=0.2.0" aiohttp
 
 Password auth:
     TEAMS_APP_ID=... TEAMS_APP_PASSWORD=... uv run --locked --extra teams python -m messaging.teams_bot
@@ -46,8 +46,8 @@ from roomkit import (
 )
 from roomkit.channels import TeamsChannel
 from roomkit.models import ChannelData
-from roomkit.providers.teams import (
-    BotFrameworkTeamsProvider,
+from roomkit_providers.teams.botframework import (
+    BotFrameworkTeams,
     TeamsConfig,
     is_bot_added,
     parse_teams_activity,
@@ -86,10 +86,23 @@ async def main() -> None:
     else:
         print("Error: set TEAMS_APP_PASSWORD or TEAMS_CERT_THUMBPRINT + TEAMS_CERT_PRIVATE_KEY")
         sys.exit(1)
-    provider = BotFrameworkTeamsProvider(config)
+    provider = BotFrameworkTeams(config)
 
     # --- RoomKit setup -------------------------------------------------------
     kit = RoomKit()
+    app = make_app(kit, provider)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    site = web.TCPSite(runner, "0.0.0.0", 3978)
+    print("Bot listening on http://0.0.0.0:3978/api/messages")
+    await site.start()
+
+    # Keep running until SIGINT/SIGTERM
+    await run_until_stopped(kit, cleanup=runner.cleanup)
+
+
+def make_app(kit: RoomKit, provider: BotFrameworkTeams) -> web.Application:
+    """Route verified activities to a room for each conversation."""
     teams_ch = TeamsChannel("teams-main", provider=provider)
     kit.register_channel(teams_ch)
 
@@ -125,18 +138,20 @@ async def main() -> None:
                 print(f"  Echo sent: success={result.success} error={result.error}")
 
     # --- Helper: ensure a RoomKit room exists for a conversation -------------
+    room_creation = asyncio.Lock()
+
     async def ensure_room(conv_id: str) -> str:
         """Create a RoomKit room for a Teams conversation if it doesn't exist."""
         room_id = f"teams-{conv_id}" if conv_id else "teams-default"
-        rooms = await kit.store.list_rooms()
-        if not any(r.id == room_id for r in rooms):
-            await kit.create_room(room_id=room_id)
-            await kit.attach_channel(
-                room_id,
-                "teams-main",
-                metadata={"teams_conversation_id": conv_id},
-            )
-            print(f"  Created room: {room_id}")
+        async with room_creation:
+            if await kit.store.get_room(room_id) is None:
+                await kit.create_room(room_id=room_id)
+                await kit.attach_channel(
+                    room_id,
+                    "teams-main",
+                    metadata={"teams_conversation_id": conv_id},
+                )
+                print(f"  Created room: {room_id}")
         return room_id
 
     # --- Proactive 1:1 messaging ---------------------------------------------
@@ -209,7 +224,7 @@ async def main() -> None:
         # sends its replies, and its own token, to. Skip this and the bot will
         # accept forged activities impersonating any Teams user.
         #
-        # verify_signature checks the token as botbuilder's adapter does,
+        # verify_signature checks the token,
         # including that the token names the body's serviceUrl. It fetches
         # Microsoft's signing keys about once a day, so it runs off the loop.
         auth_header = request.headers.get("Authorization", "")
@@ -224,14 +239,7 @@ async def main() -> None:
     app = web.Application()
     app.router.add_post("/api/messages", handle_messages)
 
-    runner = web.AppRunner(app)
-    await runner.setup()
-    site = web.TCPSite(runner, "0.0.0.0", 3978)
-    print("Bot listening on http://0.0.0.0:3978/api/messages")
-    await site.start()
-
-    # Keep running until SIGINT/SIGTERM
-    await run_until_stopped(kit, cleanup=runner.cleanup)
+    return app
 
 
 if __name__ == "__main__":

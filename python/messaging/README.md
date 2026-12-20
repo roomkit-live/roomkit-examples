@@ -54,7 +54,7 @@ SendGrid or `ELASTIC_EMAIL_API_KEY` for Elastic Email.
 | [sms_webhooks](sms_webhooks.py) | Receive the same SMS through Twilio, Telnyx, Sinch and VoiceMeUp offline | `uv run --locked --extra providers python -m messaging.sms_webhooks` |
 | [sms_and_agents](sms_and_agents.py) | A colleague on SMS in the same Room as your coding agent | `uv run --locked --extra console python -m messaging.sms_and_agents` |
 | [teams_bot](teams_bot.py) | Microsoft Teams bot example — receive and echo messages via Bot Framework | `uv run --locked --extra teams python -m messaging.teams_bot` |
-| [teams_echo](teams_echo.py) | Microsoft Teams echo bot — minimal example using MockTeamsProvider | `uv run --locked python -m messaging.teams_echo` |
+| [teams_echo](teams_echo.py) | Microsoft Teams echo bot — minimal example using MockTeamsProvider | `uv run --locked --extra providers python -m messaging.teams_echo` |
 | [telegram_bot](telegram_bot.py) | Telegram Bot example — parse Telegram updates and read the Bot API | `uv run --locked --extra providers python -m messaging.telegram_bot --offline` |
 | [twilio_whatsapp](twilio_whatsapp.py) | Twilio WhatsApp example — one Twilio number on SMS and on WhatsApp | `uv run --locked --extra providers python -m messaging.twilio_whatsapp` |
 | [typing_indicators](typing_indicators.py) | Typing indicators with the realtime backend | `uv run --locked python -m messaging.typing_indicators` |

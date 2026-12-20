@@ -14,9 +14,9 @@ conflicts = [
 ]
 
 [tool.uv.sources]
-roomkit = { git = "https://github.com/roomkit-live/roomkit.git", rev = "f75aa23500c4def54f292462d1f60710f585d879" }
+roomkit = { git = "https://github.com/roomkit-live/roomkit.git", rev = "9fc2d4a20559bb4e8b8a2e5157dd2cc153ee7b5c" }
 roomkit-tools = { git = "https://github.com/roomkit-live/roomkit-tools.git", rev = "12dfebb7efa81f451e04f7756df70b08a05afefd" }
-roomkit-providers = { git = "https://github.com/roomkit-live/roomkit-providers.git", rev = "6e5ffb6ac8ebf86b8d41b0e25c9c7c32d90b91bb" }
+roomkit-providers = { git = "https://github.com/roomkit-live/roomkit-providers.git", rev = "5d775aaf636e89bf0f041cdde6f6f50f3156a3b0" }
 
 [dependency-groups]
 test = ["pytest>=8", "pytest-asyncio>=1", "websockets>=15", "numpy>=2"]
@@ -87,7 +87,7 @@ screen-input = ["roomkit[screen-input]"]
 sherpa-onnx = ["roomkit[sherpa-onnx]"]
 sip = ["roomkit[sip]"]
 smart-turn = ["roomkit[smart-turn]"]
-teams = ["roomkit[teams]"]
+teams = ["roomkit-providers", "aiohttp>=3.9"]
 telegram = ["roomkit-providers"]
 typesafe = ["roomkit[typesafe]"]
 video = ["roomkit[video]"]
