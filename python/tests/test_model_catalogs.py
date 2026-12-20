@@ -41,16 +41,37 @@ async def test_model_catalogs_without_keys(
     assert output.count("rates verified") == 3
 
 
-def test_missing_rate_keeps_other_estimates(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+@pytest.mark.parametrize(
+    ("case", "expected"),
+    [
+        ("missing", "no published rate in this catalog"),
+        ("unpriced", "no published rate in this catalog"),
+        ("free", "$0.000000 USD"),
+        ("priced", "$0.073446 USD"),
+    ],
+)
+def test_turn_estimates(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], case: str, expected: str
 ) -> None:
     from models import list_models as demo
+    from roomkit.providers.ai import ModelInfo, ModelPricing
 
-    monkeypatch.setattr(demo.Gemini, "available_models", lambda: [])
+    price = None
+    if case in {"free", "priced"}:
+        # The priced turn costs (12,693 * 2 + 20 * 3 + 48,000 * 1) per million.
+        price = ModelPricing(
+            input_per_million=2 if case == "priced" else 0,
+            output_per_million=3 if case == "priced" else 0,
+            cache_read_per_million=1 if case == "priced" else 0,
+            verified="2026-01-01",
+        )
+    entries = [] if case == "missing" else [ModelInfo(id="gemini-3.8-flash", pricing=price)]
+    monkeypatch.setattr(demo.Gemini, "available_models", lambda: entries)
     demo.show_what_a_turn_costs()
     output = capsys.readouterr().out
-    assert "no published rate in this catalog" in output
-    assert output.count("rates verified") == 2
+    estimate = next(line for line in output.splitlines() if "gemini-3.8-flash" in line)
+    assert expected in estimate
+    assert output.count("rates verified") == (3 if price is not None else 2)
 
 
 @pytest.mark.parametrize("label", ["OpenAI", "OpenRouter"])

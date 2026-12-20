@@ -16,7 +16,7 @@ jobs:
       - run: make check
         env:
           RUSTUP_TOOLCHAIN: "1.92.0"
-      - name: Test messaging and email examples with the published providers
+      - name: Test examples with the published provider package
         working-directory: python
         # An extra uv run environment would shadow the SDK selected by uv.lock.
         run: |

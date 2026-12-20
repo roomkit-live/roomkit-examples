@@ -58,12 +58,7 @@ def _format(model: ModelInfo) -> str:
 
 
 def _format_price(pricing: ModelPricing | None) -> str:
-    """One model's rates, or why there are none.
-
-    Ollama serves weights pulled onto your own hardware and PolarGrid runs on
-    private edges: neither publishes a per-token price, so those catalogs say
-    so rather than claiming zero.
-    """
+    """Distinguish an unlisted price from an explicit zero rate."""
     if pricing is None:
         return "no published rate"
     rates = f"${pricing.input_per_million:g}/${pricing.output_per_million:g} per M"
