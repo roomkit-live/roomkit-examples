@@ -14,7 +14,7 @@ conflicts = [
 ]
 
 [tool.uv.sources]
-roomkit = { git = "https://github.com/roomkit-live/roomkit.git", rev = "08fb6dc0c1cffeceef4f442ae722352d1cdf187d" }
+roomkit = { git = "https://github.com/roomkit-live/roomkit.git", rev = "aff673b1562fbd428e770c8881c670bb5885908c" }
 roomkit-tools = { git = "https://github.com/roomkit-live/roomkit-tools.git", rev = "12dfebb7efa81f451e04f7756df70b08a05afefd" }
 
 [dependency-groups]
@@ -58,7 +58,7 @@ mediapipe = ["roomkit[mediapipe]"]
 meta = ["roomkit[meta]", "roomkit-providers>=0.3.0"]
 meta-stt = ["roomkit[meta-stt]"]
 minimax = ["roomkit-providers>=0.3.0"]
-mistral = ["roomkit[mistral]", "roomkit-providers>=0.3.0"]
+mistral = ["roomkit-providers>=0.3.0"]
 mistral-voice = ["roomkit[mistral-voice]"]
 neutts = ["roomkit[neutts]"]
 ollama = ["roomkit-providers>=0.3.0"]

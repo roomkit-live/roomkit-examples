@@ -16,7 +16,7 @@ defaults, ``TURNS=default STREAMING_DELAY_MS=480``, it comes about 1.7 s after
 One Mistral API key serves the three models.
 
 Requirements:
-    pip install "roomkit[mistral-voice,mistral,local-audio]" roomkit-providers aec-audio-processing
+    pip install "roomkit[mistral-voice,local-audio]" "roomkit-providers>=0.3.0" aec-audio-processing
 
 Environment variables:
     MISTRAL_API_KEY       (required) Mistral API key
