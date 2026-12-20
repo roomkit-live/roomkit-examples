@@ -31,52 +31,51 @@ from shared.chat import ChatClients, with_chat_clients
 async def main(clients: ChatClients) -> None:
     env = require_env("ANTHROPIC_API_KEY")
 
-    kit = RoomKit()
-
-    cli = CLIChannel("cli")
-    ai = AIChannel(
-        "ai-assistant",
-        provider=clients.own(
-            Anthropic(
-                AnthropicConfig(
-                    base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
-                    api_key=env["ANTHROPIC_API_KEY"],
-                    model="claude-opus-5",
+    async with RoomKit() as kit:
+        cli = CLIChannel("cli")
+        ai = AIChannel(
+            "ai-assistant",
+            provider=clients.own(
+                Anthropic(
+                    AnthropicConfig(
+                        base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
+                        api_key=env["ANTHROPIC_API_KEY"],
+                        model="claude-opus-5",
+                    )
                 )
-            )
-        ),
-        system_prompt=(
-            "You are a project planning assistant.\n"
-            "When the user asks you to work on something with multiple steps, "
-            "you MUST call the plan_tasks tool to create a structured plan. "
-            "Do NOT describe the plan in text — always use the tool. "
-            "Update the plan as you make progress by calling plan_tasks again "
-            "with updated statuses (in_progress, completed)."
-        ),
-        enable_planning=True,
-    )
+            ),
+            system_prompt=(
+                "You are a project planning assistant.\n"
+                "When the user asks you to work on something with multiple steps, "
+                "you MUST call the plan_tasks tool to create a structured plan. "
+                "Do NOT describe the plan in text — always use the tool. "
+                "Update the plan as you make progress by calling plan_tasks again "
+                "with updated statuses (in_progress, completed)."
+            ),
+            enable_planning=True,
+        )
 
-    kit.register_channel(cli)
-    kit.register_channel(ai)
+        kit.register_channel(cli)
+        kit.register_channel(ai)
 
-    @kit.hook(HookTrigger.ON_TOOL_CALL)
-    async def show_tool_call(event, _ctx):
-        return log_tool_call(event, tool_names=["plan_tasks"], label="plan")
+        @kit.hook(HookTrigger.ON_TOOL_CALL)
+        async def show_tool_call(event, _ctx):
+            return log_tool_call(event, tool_names=["plan_tasks"], label="plan")
 
-    await kit.create_room(room_id="planning-room")
-    await kit.attach_channel("planning-room", "cli")
-    await kit.attach_channel("planning-room", "ai-assistant", category=ChannelCategory.INTELLIGENCE)
+        await kit.create_room(room_id="planning-room")
+        await kit.attach_channel("planning-room", "cli")
+        await kit.attach_channel(
+            "planning-room", "ai-assistant", category=ChannelCategory.INTELLIGENCE
+        )
 
-    await cli.run(
-        kit,
-        room_id="planning-room",
-        welcome=(
-            "\nPlanning demo — the AI can create and update task plans.\n"
-            'Try: "Plan how to build a REST API with authentication"\n'
-        ),
-    )
-
-    await kit.close()
+        await cli.run(
+            kit,
+            room_id="planning-room",
+            welcome=(
+                "\nPlanning demo — the AI can create and update task plans.\n"
+                'Try: "Plan how to build a REST API with authentication"\n'
+            ),
+        )
 
 
 if __name__ == "__main__":

@@ -32,7 +32,7 @@ from __future__ import annotations
 
 import logging
 import os
-from contextlib import asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
@@ -113,7 +113,7 @@ tts = ElevenLabsTTSProvider(
 vision = OpenAIVisionProvider(
     config=OpenAIVisionConfig(
         api_key=env["OPENAI_API_KEY"],
-        base_url="https://api.openai.com/v1",
+        base_url=os.getenv("OPENAI_BASE_URL") or "https://api.openai.com/v1",
         model="gpt-6.2-sol",
         max_tokens=25000,
     )
@@ -183,7 +183,9 @@ async def on_speech_start(session, ctx):
 # --- FastAPI app ---
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    try:
+    async with AsyncExitStack() as stack:
+        stack.push_async_callback(ai_provider.close)
+        stack.push_async_callback(kit.close)
         mount_fastrtc_av(
             app,
             backend,
@@ -194,11 +196,6 @@ async def lifespan(app: FastAPI):
         logger.info("FastRTC A/V backend ready at /av")
         logger.info("Open http://localhost:8000 for the browser client")
         yield
-    finally:
-        try:
-            await kit.close()
-        finally:
-            await ai_provider.close()
 
 
 app = FastAPI(lifespan=lifespan)

@@ -54,7 +54,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
-from contextlib import asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager
 from pathlib import Path
 from typing import Any
 
@@ -389,7 +389,22 @@ def create_app() -> FastAPI:
 # ---------------------------------------------------------------------------
 
 
+async def stop_analyses() -> None:
+    """Drain transcript analysis before releasing the shared model."""
+    pending = tuple(background_tasks)
+    for task in pending:
+        task.cancel()
+    await asyncio.gather(*pending, return_exceptions=True)
+
+
 async def main() -> None:
+    async with AsyncExitStack() as stack:
+        stack.push_async_callback(claude.close)
+        stack.push_async_callback(stop_analyses)
+        await serve()
+
+
+async def serve() -> None:
     require_env("DEEPGRAM_API_KEY", "ANTHROPIC_API_KEY")
 
     config = uvicorn.Config(
@@ -405,11 +420,8 @@ async def main() -> None:
         server.should_exit = True
         await serve_task
 
-    # kit.close() closes the voice channel, which closes both backends.
-    try:
-        await run_until_stopped(kit, cleanup=cleanup)
-    finally:
-        await claude.close()
+    # Stop the server and both voice backends before draining the analyses.
+    await run_until_stopped(kit, cleanup=cleanup)
 
 
 if __name__ == "__main__":

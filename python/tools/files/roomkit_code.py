@@ -408,7 +408,6 @@ def cli(argv: list[str] | None = None) -> None:
         "--verbose", action="store_true", help="Also print full tool results in chat"
     )
     args = parser.parse_args(argv)
-    provider = live_provider() if args.live or args.chat else CodingProvider()
     with tempfile.TemporaryDirectory(prefix="roomkit-code-") as directory:
         root = Path(directory)
         prepare_project(root)
@@ -416,6 +415,7 @@ def cli(argv: list[str] | None = None) -> None:
             "Live vLLM" if args.live or args.chat else "Scripted model; real RoomKit and Rust tools"
         )
         try:
+            provider = live_provider() if args.live or args.chat else CodingProvider()
             asyncio.run(
                 run_with_client(provider, run(root, provider, chat=args.chat, verbose=args.verbose))
             )

@@ -50,54 +50,54 @@ async def main(clients: ChatClients) -> None:
         session_id="example-docker-sandbox",
     )
 
-    kit = RoomKit()
-
-    cli = CLIChannel("cli")
-    ai = AIChannel(
-        "ai-assistant",
-        provider=clients.own(
-            Anthropic(
-                AnthropicConfig(
-                    base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
-                    api_key=env["ANTHROPIC_API_KEY"],
-                    model="claude-opus-5",
+    async with RoomKit() as kit:
+        cli = CLIChannel("cli")
+        ai = AIChannel(
+            "ai-assistant",
+            provider=clients.own(
+                Anthropic(
+                    AnthropicConfig(
+                        base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
+                        api_key=env["ANTHROPIC_API_KEY"],
+                        model="claude-opus-5",
+                    )
                 )
-            )
-        ),
-        system_prompt=(
-            "You are a helpful developer assistant with a sandboxed environment. "
-            "You can read files, search code, run git commands, write files, and "
-            "execute bash commands inside a Docker container. Use these tools to "
-            "help the user explore and understand code."
-        ),
-        sandbox=sandbox,
-    )
+            ),
+            system_prompt=(
+                "You are a helpful developer assistant with a sandboxed environment. "
+                "You can read files, search code, run git commands, write files, and "
+                "execute bash commands inside a Docker container. Use these tools to "
+                "help the user explore and understand code."
+            ),
+            sandbox=sandbox,
+        )
 
-    kit.register_channel(cli)
-    kit.register_channel(ai)
+        kit.register_channel(cli)
+        kit.register_channel(ai)
 
-    @kit.hook(HookTrigger.ON_TOOL_CALL)
-    async def show_tool_call(event, _ctx):
-        return log_tool_call(event, label="sandbox")
+        @kit.hook(HookTrigger.ON_TOOL_CALL)
+        async def show_tool_call(event, _ctx):
+            return log_tool_call(event, label="sandbox")
 
-    await kit.create_room(room_id="sandbox-room")
-    await kit.attach_channel("sandbox-room", "cli")
-    await kit.attach_channel("sandbox-room", "ai-assistant", category=ChannelCategory.INTELLIGENCE)
+        await kit.create_room(room_id="sandbox-room")
+        await kit.attach_channel("sandbox-room", "cli")
+        await kit.attach_channel(
+            "sandbox-room", "ai-assistant", category=ChannelCategory.INTELLIGENCE
+        )
 
-    tools = [t["name"] for t in sandbox.tool_definitions()]
-    await cli.run(
-        kit,
-        room_id="sandbox-room",
-        welcome=(
-            "\nDocker Sandbox demo — tools: "
-            + ", ".join(tools)
-            + "\nCommands run inside a lightweight Alpine container with RTK.\n"
-        ),
-    )
+        tools = [t["name"] for t in sandbox.tool_definitions()]
+        await cli.run(
+            kit,
+            room_id="sandbox-room",
+            welcome=(
+                "\nDocker Sandbox demo — tools: "
+                + ", ".join(tools)
+                + "\nCommands run inside a lightweight Alpine container with RTK.\n"
+            ),
+        )
 
-    # Cleanup
-    await sandbox.close()
-    await kit.close()
+        # Cleanup
+        await sandbox.close()
 
 
 if __name__ == "__main__":

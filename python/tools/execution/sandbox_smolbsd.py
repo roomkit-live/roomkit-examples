@@ -104,55 +104,55 @@ async def main(clients: ChatClients) -> None:
         command_builder=NativeCommandBuilder(),  # No RTK on NetBSD, use native commands
     )
 
-    kit = RoomKit()
-
-    cli = CLIChannel("cli")
-    ai = AIChannel(
-        "ai-assistant",
-        provider=clients.own(
-            Anthropic(
-                AnthropicConfig(
-                    base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
-                    api_key=env["ANTHROPIC_API_KEY"],
-                    model="claude-opus-5",
+    async with RoomKit() as kit:
+        cli = CLIChannel("cli")
+        ai = AIChannel(
+            "ai-assistant",
+            provider=clients.own(
+                Anthropic(
+                    AnthropicConfig(
+                        base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
+                        api_key=env["ANTHROPIC_API_KEY"],
+                        model="claude-opus-5",
+                    )
                 )
-            )
-        ),
-        system_prompt=(
-            "You are a helpful developer assistant with a sandboxed environment: "
-            "a NetBSD microVM with git, curl, bash and jq, and outbound network "
-            "access. You can read, write and edit files, search code, run git and "
-            "execute shell commands there. Work in /workspace: it is kept between "
-            "conversations."
-        ),
-        sandbox=sandbox,
-    )
+            ),
+            system_prompt=(
+                "You are a helpful developer assistant with a sandboxed environment: "
+                "a NetBSD microVM with git, curl, bash and jq, and outbound network "
+                "access. You can read, write and edit files, search code, run git and "
+                "execute shell commands there. Work in /workspace: it is kept between "
+                "conversations."
+            ),
+            sandbox=sandbox,
+        )
 
-    kit.register_channel(cli)
-    kit.register_channel(ai)
+        kit.register_channel(cli)
+        kit.register_channel(ai)
 
-    @kit.hook(HookTrigger.ON_TOOL_CALL)
-    async def show_tool_call(event, _ctx):
-        return log_tool_call(event, label="smolbsd")
+        @kit.hook(HookTrigger.ON_TOOL_CALL)
+        async def show_tool_call(event, _ctx):
+            return log_tool_call(event, label="smolbsd")
 
-    await kit.create_room(room_id="sandbox-room")
-    await kit.attach_channel("sandbox-room", "cli")
-    await kit.attach_channel("sandbox-room", "ai-assistant", category=ChannelCategory.INTELLIGENCE)
+        await kit.create_room(room_id="sandbox-room")
+        await kit.attach_channel("sandbox-room", "cli")
+        await kit.attach_channel(
+            "sandbox-room", "ai-assistant", category=ChannelCategory.INTELLIGENCE
+        )
 
-    tools = [t["name"] for t in sandbox.tool_definitions()]
-    await cli.run(
-        kit,
-        room_id="sandbox-room",
-        welcome=(
-            "\nSmolBSD Sandbox demo — tools: "
-            + ", ".join(tools)
-            + "\nCommands run inside a NetBSD microVM with true VM isolation.\n"
-        ),
-    )
+        tools = [t["name"] for t in sandbox.tool_definitions()]
+        await cli.run(
+            kit,
+            room_id="sandbox-room",
+            welcome=(
+                "\nSmolBSD Sandbox demo — tools: "
+                + ", ".join(tools)
+                + "\nCommands run inside a NetBSD microVM with true VM isolation.\n"
+            ),
+        )
 
-    # The VM keeps running: the next run picks it up with its workspace
-    await sandbox.close()
-    await kit.close()
+        # The VM keeps running: the next run picks it up with its workspace
+        await sandbox.close()
     if await backend.find_container(SESSION_ID):
         print("\nThe VM keeps running with its /workspace; --cleanup deletes them.")
 

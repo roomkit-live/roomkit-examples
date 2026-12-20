@@ -105,48 +105,45 @@ async def main(clients: ChatClients) -> None:
 
     # --- Supervisor setup ----------------------------------------------------
 
-    kit = RoomKit(
+    async with RoomKit(
         orchestration=Supervisor(
             supervisor=coordinator,
             workers=[researcher, writer],
             strategy="sequential",
             auto_delegate=True,
         ),
-    )
+    ) as kit:
+        # --- State change hook — prints when agents are delegated to -------------
 
-    # --- State change hook — prints when agents are delegated to -------------
+        @kit.hook(HookTrigger.ON_TASK_DELEGATED, execution=HookExecution.ASYNC)
+        async def on_delegated(event: RoomEvent, ctx: RoomContext) -> None:
+            agent = event.metadata.get("agent_id", "?")
+            brief = _preview(event.metadata.get("task_input", ""))
+            print(f"\n\033[35m[state] Delegating to {agent}: {brief}\033[0m")
 
-    @kit.hook(HookTrigger.ON_TASK_DELEGATED, execution=HookExecution.ASYNC)
-    async def on_delegated(event: RoomEvent, ctx: RoomContext) -> None:
-        agent = event.metadata.get("agent_id", "?")
-        brief = _preview(event.metadata.get("task_input", ""))
-        print(f"\n\033[35m[state] Delegating to {agent}: {brief}\033[0m")
+        @kit.hook(HookTrigger.ON_TASK_COMPLETED, execution=HookExecution.ASYNC)
+        async def on_completed(event: RoomEvent, ctx: RoomContext) -> None:
+            agent = event.metadata.get("agent_id", "?")
+            status = event.metadata.get("task_status", "?")
+            duration = event.metadata.get("duration_ms", 0)
+            # A worker's output, or the coordinator's brief / verdict (JSON).
+            output = _preview(event.content.body if isinstance(event.content, TextContent) else "")
+            print(f"\n\033[35m[state] {agent} {status} ({duration:.0f}ms): {output}\033[0m")
 
-    @kit.hook(HookTrigger.ON_TASK_COMPLETED, execution=HookExecution.ASYNC)
-    async def on_completed(event: RoomEvent, ctx: RoomContext) -> None:
-        agent = event.metadata.get("agent_id", "?")
-        status = event.metadata.get("task_status", "?")
-        duration = event.metadata.get("duration_ms", 0)
-        # A worker's output, or the coordinator's brief / verdict (JSON).
-        output = _preview(event.content.body if isinstance(event.content, TextContent) else "")
-        print(f"\n\033[35m[state] {agent} {status} ({duration:.0f}ms): {output}\033[0m")
+        cli = CLIChannel("cli")
+        kit.register_channel(cli)
 
-    cli = CLIChannel("cli")
-    kit.register_channel(cli)
+        await kit.create_room(room_id="content-room")
+        await kit.attach_channel("content-room", "cli")
 
-    await kit.create_room(room_id="content-room")
-    await kit.attach_channel("content-room", "cli")
-
-    await cli.run(
-        kit,
-        room_id="content-room",
-        welcome=(
-            "=== Content Creation Workflow ===\n"
-            "Ask the coordinator to write an article. Type 'quit' to exit.\n"
-        ),
-    )
-
-    await kit.close()
+        await cli.run(
+            kit,
+            room_id="content-room",
+            welcome=(
+                "=== Content Creation Workflow ===\n"
+                "Ask the coordinator to write an article. Type 'quit' to exit.\n"
+            ),
+        )
 
 
 if __name__ == "__main__":

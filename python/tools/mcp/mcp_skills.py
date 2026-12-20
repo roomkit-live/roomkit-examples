@@ -64,42 +64,43 @@ async def chat(clients: ChatClients, registry: SkillRegistry) -> None:
     from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
     env = require_env("ANTHROPIC_API_KEY")
-    kit = RoomKit()
-    cli = CLIChannel("cli")
-    ai = AIChannel(
-        "ai-assistant",
-        provider=clients.own(
-            Anthropic(
-                AnthropicConfig(
-                    base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
-                    api_key=env["ANTHROPIC_API_KEY"],
-                    model="claude-opus-5",
-                    max_tokens=4096,
+    async with RoomKit() as kit:
+        cli = CLIChannel("cli")
+        ai = AIChannel(
+            "ai-assistant",
+            provider=clients.own(
+                Anthropic(
+                    AnthropicConfig(
+                        base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
+                        api_key=env["ANTHROPIC_API_KEY"],
+                        model="claude-opus-5",
+                        max_tokens=4096,
+                    )
                 )
-            )
-        ),
-        system_prompt=(
-            "You help people build with Hugging Face. When a request matches a "
-            "skill, activate it first and follow it."
-        ),
-        skills=registry,
-    )
-    kit.register_channel(cli)
-    kit.register_channel(ai)
+            ),
+            system_prompt=(
+                "You help people build with Hugging Face. When a request matches a "
+                "skill, activate it first and follow it."
+            ),
+            skills=registry,
+        )
+        kit.register_channel(cli)
+        kit.register_channel(ai)
 
-    @kit.hook(HookTrigger.ON_TOOL_CALL)
-    async def show_tool_call(event, _ctx):
-        return log_tool_call(event, label="skill")
+        @kit.hook(HookTrigger.ON_TOOL_CALL)
+        async def show_tool_call(event, _ctx):
+            return log_tool_call(event, label="skill")
 
-    await kit.create_room(room_id="mcp-skills")
-    await kit.attach_channel("mcp-skills", "cli")
-    await kit.attach_channel("mcp-skills", "ai-assistant", category=ChannelCategory.INTELLIGENCE)
-    await cli.run(
-        kit,
-        room_id="mcp-skills",
-        welcome=f"\n{len(registry.skill_names)} skills served by {HF_MCP}. Ask away.\n",
-    )
-    await kit.close()
+        await kit.create_room(room_id="mcp-skills")
+        await kit.attach_channel("mcp-skills", "cli")
+        await kit.attach_channel(
+            "mcp-skills", "ai-assistant", category=ChannelCategory.INTELLIGENCE
+        )
+        await cli.run(
+            kit,
+            room_id="mcp-skills",
+            welcome=f"\n{len(registry.skill_names)} skills served by {HF_MCP}. Ask away.\n",
+        )
 
 
 async def main(args: argparse.Namespace) -> None:

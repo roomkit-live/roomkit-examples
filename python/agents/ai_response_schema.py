@@ -161,7 +161,7 @@ def build_vision(name: str) -> VisionProvider | None:
         return OpenAIVisionProvider(
             OpenAIVisionConfig(
                 api_key=env["OPENAI_API_KEY"],
-                base_url="https://api.openai.com/v1",
+                base_url=os.getenv("OPENAI_BASE_URL") or "https://api.openai.com/v1",
                 model="gpt-6.2-sol",
                 max_tokens=25000,
             )
@@ -197,49 +197,48 @@ async def triage_with_the_provider(provider: AIProvider) -> None:
 async def triage_in_rooms(provider: AIProvider) -> None:
     """Section 2: the channel's schema by default, the room's where it sets one."""
     print("\n=== AIChannel turns ===")
-    kit = RoomKit()
-    ws = WebSocketChannel("ws-user")
-    ai = AIChannel(
-        "ai-triage",
-        provider=provider,
-        system_prompt=SYSTEM_PROMPT,
-        response_schema=TRIAGE_SCHEMA,
-        max_tokens=1024,
-    )
-    kit.register_channel(ws)
-    kit.register_channel(ai)
-    answers: list[RoomEvent] = []
-
-    async def on_recv(_conn: str, event: RoomEvent) -> None:
-        if event.source.channel_id == "ai-triage":
-            answers.append(event)
-
-    ws.register_connection("agent-desk", on_recv, room_id="support")
-    ws.subscribe("agent-desk", "escalations")
-    rooms = {"support": {}, "escalations": {"response_schema": URGENCY_SCHEMA}}
-    for room_id, metadata in rooms.items():
-        await kit.create_room(room_id=room_id)
-        await kit.attach_channel(room_id, "ws-user")
-        await kit.attach_channel(
-            room_id, "ai-triage", category=ChannelCategory.INTELLIGENCE, metadata=metadata
+    async with RoomKit() as kit:
+        ws = WebSocketChannel("ws-user")
+        ai = AIChannel(
+            "ai-triage",
+            provider=provider,
+            system_prompt=SYSTEM_PROMPT,
+            response_schema=TRIAGE_SCHEMA,
+            max_tokens=1024,
         )
-        delivered = len(answers)
-        result = await kit.process_inbound(
-            InboundMessage(
-                channel_id="ws-user", sender_id="customer", content=TextContent(body=MESSAGE)
-            ),
-            room_id=room_id,
-        )
-        await asyncio.sleep(0.1)  # a streamed answer is delivered as the stream ends
-        if isinstance(result.error, ResponseSchemaError):
-            print(f"  {room_id}: no answer ({result.error.reason}): {result.error}")
-            continue
-        if len(answers) == delivered:
-            print(f"  {room_id}: no answer delivered ({result.error})")
-            continue
-        body = answers[-1].content.body  # type: ignore[union-attr]
-        print(f"  {room_id}: {json.loads(body)}")
-    await kit.close()
+        kit.register_channel(ws)
+        kit.register_channel(ai)
+        answers: list[RoomEvent] = []
+
+        async def on_recv(_conn: str, event: RoomEvent) -> None:
+            if event.source.channel_id == "ai-triage":
+                answers.append(event)
+
+        ws.register_connection("agent-desk", on_recv, room_id="support")
+        ws.subscribe("agent-desk", "escalations")
+        rooms = {"support": {}, "escalations": {"response_schema": URGENCY_SCHEMA}}
+        for room_id, metadata in rooms.items():
+            await kit.create_room(room_id=room_id)
+            await kit.attach_channel(room_id, "ws-user")
+            await kit.attach_channel(
+                room_id, "ai-triage", category=ChannelCategory.INTELLIGENCE, metadata=metadata
+            )
+            delivered = len(answers)
+            result = await kit.process_inbound(
+                InboundMessage(
+                    channel_id="ws-user", sender_id="customer", content=TextContent(body=MESSAGE)
+                ),
+                room_id=room_id,
+            )
+            await asyncio.sleep(0.1)  # a streamed answer is delivered as the stream ends
+            if isinstance(result.error, ResponseSchemaError):
+                print(f"  {room_id}: no answer ({result.error.reason}): {result.error}")
+                continue
+            if len(answers) == delivered:
+                print(f"  {room_id}: no answer delivered ({result.error})")
+                continue
+            body = answers[-1].content.body  # type: ignore[union-attr]
+            print(f"  {room_id}: {json.loads(body)}")
 
 
 async def read_a_frame(vision: VisionProvider | None) -> None:
@@ -269,12 +268,12 @@ async def read_a_frame(vision: VisionProvider | None) -> None:
 
 async def main(provider_name: str) -> None:
     provider = build_provider(provider_name)
-    if not provider.supports_response_schema:
-        # A consumer meant for any provider falls back to asking for JSON in
-        # the prompt and parsing it itself; this example just says so.
-        print(f"{provider.name} does not constrain its output to a schema.")
-        return
     try:
+        if not provider.supports_response_schema:
+            # A consumer meant for any provider falls back to asking for JSON in
+            # the prompt and parsing it itself; this example just says so.
+            print(f"{provider.name} does not constrain its output to a schema.")
+            return
         await triage_with_the_provider(provider)
         await triage_in_rooms(provider)
     finally:

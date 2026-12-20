@@ -75,3 +75,23 @@ def test_google_routing(monkeypatch: pytest.MonkeyPatch) -> None:
         with pytest.raises(ValueError, match=name) as exc:
             check_google_route(vertex=vertex)
         assert "private.invalid" not in str(exc.value)
+
+
+@pytest.mark.parametrize("failed", [True, False])
+async def test_voice_shutdown_always_closes_the_kit(
+    monkeypatch: pytest.MonkeyPatch, failed: bool
+) -> None:
+    from shared.lifecycle import run_until_stopped
+
+    kit = AsyncMock()
+    cleanup = AsyncMock(side_effect=RuntimeError("console failed") if failed else None)
+    loop = asyncio.get_running_loop()
+    monkeypatch.setattr(loop, "add_signal_handler", lambda *_: None)
+    monkeypatch.setattr(loop, "remove_signal_handler", lambda *_: True)
+    task = asyncio.create_task(run_until_stopped(kit, cleanup=cleanup))
+    await asyncio.sleep(0)
+    task.cancel()
+    with pytest.raises(RuntimeError if failed else asyncio.CancelledError):
+        await task
+    cleanup.assert_awaited_once()
+    kit.close.assert_awaited_once()

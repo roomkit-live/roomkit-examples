@@ -304,25 +304,23 @@ def cli(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--live", action="store_true", help="Use the configured vLLM agent")
     args = parser.parse_args(argv)
-    provider = None
     if args.live:
         from roomkit_providers.llm.vllm import VLLM, VLLMConfig
 
         if not os.getenv("OPENAI_BASE_URL") or not os.getenv("OPENAI_MODEL"):
             parser.error("Set OPENAI_BASE_URL and OPENAI_MODEL for live mode")
-        provider = VLLM(
-            VLLMConfig(
-                base_url=os.environ["OPENAI_BASE_URL"],
-                model=os.environ["OPENAI_MODEL"],
-                api_key=os.getenv("OPENAI_API_KEY") or "none",
-                timeout=120,
-                max_tokens=4096,
-            )
+        config = VLLMConfig(
+            base_url=os.environ["OPENAI_BASE_URL"],
+            model=os.environ["OPENAI_MODEL"],
+            api_key=os.getenv("OPENAI_API_KEY") or "none",
+            timeout=120,
+            max_tokens=4096,
         )
     print("Live vLLM" if args.live else "Scripted model; real RoomKit and Rust tools")
     with tempfile.TemporaryDirectory(prefix="roomkit-outline-") as temporary:
         print("Temporary project:", temporary)
         try:
+            provider = VLLM(config) if args.live else None
             asyncio.run(run_with_client(provider, run(Path(temporary), provider)))
         except RuntimeError as error:
             parser.exit(1, f"{error}\n")

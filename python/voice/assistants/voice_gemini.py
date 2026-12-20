@@ -98,7 +98,6 @@ def build_channels(
     # before the TTS ever saw them.
     voice = VoiceChannel("voice", stt=stt, tts=tts, backend=backend)
 
-    check_google_route()
     ai = AIChannel(
         "ai",
         provider=clients.own(
@@ -115,6 +114,7 @@ def build_channels(
 
 @with_chat_clients
 async def main(clients: ChatClients) -> None:
+    check_google_route()
     env = require_env("GEMINI_API_KEY")
 
     kit = RoomKit()

@@ -400,25 +400,23 @@ def cli(argv=None):
         not os.getenv("OPENAI_SEARCH_API_KEY") or not os.getenv("OPENAI_SEARCH_MODEL")
     ):
         parser.error("Set OPENAI_SEARCH_API_KEY and OPENAI_SEARCH_MODEL for OpenAI search")
-    provider = None
     if args.live:
         from roomkit_providers.llm.vllm import VLLM, VLLMConfig
 
         if not os.getenv("OPENAI_BASE_URL") or not os.getenv("OPENAI_MODEL"):
             parser.error("Set OPENAI_BASE_URL and OPENAI_MODEL for live mode")
-        provider = VLLM(
-            VLLMConfig(
-                base_url=os.environ["OPENAI_BASE_URL"],
-                model=os.environ["OPENAI_MODEL"],
-                api_key=os.getenv("OPENAI_API_KEY") or "none",
-                timeout=120,
-                max_tokens=2048,
-            )
+        config = VLLMConfig(
+            base_url=os.environ["OPENAI_BASE_URL"],
+            model=os.environ["OPENAI_MODEL"],
+            api_key=os.getenv("OPENAI_API_KEY") or "none",
+            timeout=120,
+            max_tokens=2048,
         )
     print("Live vLLM" if args.live else "Scripted model; real RoomKit and Rust HTTP requests")
     if args.service == "fixture-openai":
         print("Local Responses fixture; no request to OpenAI")
     try:
+        provider = VLLM(config) if args.live else None
         asyncio.run(run_with_client(provider, run(provider, args.service)))
     except SearchVerificationError as error:
         parser.exit(1, f"Verification failed: {error}\n")

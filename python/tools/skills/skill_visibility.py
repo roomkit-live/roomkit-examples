@@ -79,69 +79,66 @@ async def main(clients: ChatClients) -> None:
     print(registry.to_prompt_xml())
 
     # --- Set up RoomKit ---
-    kit = RoomKit()
-
-    cli = CLIChannel("cli")
-    ai = AIChannel(
-        "ai-assistant",
-        provider=clients.own(
-            Anthropic(
-                AnthropicConfig(
-                    base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
-                    api_key=env["ANTHROPIC_API_KEY"],
-                    model="claude-opus-5",
-                    max_tokens=4096,  # the default 1024 cuts long answers off mid-sentence
+    async with RoomKit() as kit:
+        cli = CLIChannel("cli")
+        ai = AIChannel(
+            "ai-assistant",
+            provider=clients.own(
+                Anthropic(
+                    AnthropicConfig(
+                        base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
+                        api_key=env["ANTHROPIC_API_KEY"],
+                        model="claude-opus-5",
+                        max_tokens=4096,  # the default 1024 cuts long answers off mid-sentence
+                    )
                 )
-            )
-        ),
-        system_prompt=(
-            "You are a data-engineering assistant.\n"
-            "You have access to Agent Skills. When a skill fits the user's "
-            "request, activate it first and follow its instructions. Host "
-            "notes appended to a message may name a skill the manifest does "
-            "not show — those names are activatable too."
-        ),
-        skills=registry,
-    )
-
-    kit.register_channel(cli)
-    kit.register_channel(ai)
-
-    # --- The host's recommender: nudge with the unlisted skill's name ---
-    @kit.hook(HookTrigger.BEFORE_BROADCAST, name="skill_recommender")
-    async def skill_recommender(event: RoomEvent, _ctx) -> HookResult:
-        if event.source.channel_id != "cli" or not isinstance(event.content, TextContent):
-            return HookResult.allow()
-        if not NUDGE_PATTERN.search(event.content.body):
-            return HookResult.allow()
-        print(f"{_CYAN}  [recommender] nudging with 'legacy-csv-import'{_RESET}")
-        modified = event.model_copy(
-            update={"content": TextContent(body=event.content.body + NUDGE_NOTE)}
+            ),
+            system_prompt=(
+                "You are a data-engineering assistant.\n"
+                "You have access to Agent Skills. When a skill fits the user's "
+                "request, activate it first and follow its instructions. Host "
+                "notes appended to a message may name a skill the manifest does "
+                "not show — those names are activatable too."
+            ),
+            skills=registry,
         )
-        return HookResult.modify(modified)
 
-    # Show skill tool invocations in the terminal
-    @kit.hook(HookTrigger.ON_TOOL_CALL)
-    async def show_tool_call(event, _ctx):
-        return log_tool_call(event, label="skill")
+        kit.register_channel(cli)
+        kit.register_channel(ai)
 
-    await kit.create_room(room_id="visibility-room")
-    await kit.attach_channel("visibility-room", "cli")
-    await kit.attach_channel(
-        "visibility-room", "ai-assistant", category=ChannelCategory.INTELLIGENCE
-    )
+        # --- The host's recommender: nudge with the unlisted skill's name ---
+        @kit.hook(HookTrigger.BEFORE_BROADCAST, name="skill_recommender")
+        async def skill_recommender(event: RoomEvent, _ctx) -> HookResult:
+            if event.source.channel_id != "cli" or not isinstance(event.content, TextContent):
+                return HookResult.allow()
+            if not NUDGE_PATTERN.search(event.content.body):
+                return HookResult.allow()
+            print(f"{_CYAN}  [recommender] nudging with 'legacy-csv-import'{_RESET}")
+            modified = event.model_copy(
+                update={"content": TextContent(body=event.content.body + NUDGE_NOTE)}
+            )
+            return HookResult.modify(modified)
 
-    await cli.run(
-        kit,
-        room_id="visibility-room",
-        welcome=(
-            "\nSkill visibility demo — the AI is told about "
-            f"{len(registry.listed_names)} of {registry.skill_count} activatable skills.\n"
-            "Mention a legacy CSV import and watch the recommender surface the hidden one.\n"
-        ),
-    )
+        # Show skill tool invocations in the terminal
+        @kit.hook(HookTrigger.ON_TOOL_CALL)
+        async def show_tool_call(event, _ctx):
+            return log_tool_call(event, label="skill")
 
-    await kit.close()
+        await kit.create_room(room_id="visibility-room")
+        await kit.attach_channel("visibility-room", "cli")
+        await kit.attach_channel(
+            "visibility-room", "ai-assistant", category=ChannelCategory.INTELLIGENCE
+        )
+
+        await cli.run(
+            kit,
+            room_id="visibility-room",
+            welcome=(
+                "\nSkill visibility demo — the AI is told about "
+                f"{len(registry.listed_names)} of {registry.skill_count} activatable skills.\n"
+                "Mention a legacy CSV import and watch the recommender surface the hidden one.\n"
+            ),
+        )
 
 
 if __name__ == "__main__":

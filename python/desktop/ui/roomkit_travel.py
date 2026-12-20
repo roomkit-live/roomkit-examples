@@ -175,9 +175,16 @@ async def exercise(view):
 
 
 async def conversation(args, view):
+    model = TestModel() if args.test else provider(True)
+    try:
+        await run_guide(args, view, model)
+    finally:
+        await model.close()
+
+
+async def run_guide(args, view, model):
     session = UiSession(uuid4().hex)
     tool = TravelTool(session)
-    model = TestModel() if args.test else provider(True)
 
     def show(data):
         if args.wire:

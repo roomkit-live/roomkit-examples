@@ -6,6 +6,7 @@ import asyncio
 import logging
 import signal
 from collections.abc import Awaitable, Callable
+from contextlib import AsyncExitStack
 
 from roomkit import RoomKit
 
@@ -23,15 +24,15 @@ async def run_until_stopped(
 
         await run_until_stopped(kit, cleanup=my_teardown)
     """
-    stop = asyncio.Event()
-    loop = asyncio.get_running_loop()
-    for sig in (signal.SIGINT, signal.SIGTERM):
-        loop.add_signal_handler(sig, stop.set)
-
-    await stop.wait()
-
-    logger.info("Stopping...")
-    if cleanup is not None:
-        await cleanup()
-    await kit.close()
+    async with AsyncExitStack() as stack:
+        stack.push_async_callback(kit.close)
+        if cleanup is not None:
+            stack.push_async_callback(cleanup)
+        stop = asyncio.Event()
+        loop = asyncio.get_running_loop()
+        for sig in (signal.SIGINT, signal.SIGTERM):
+            loop.add_signal_handler(sig, stop.set)
+            stack.callback(loop.remove_signal_handler, sig)
+        await stop.wait()
+        logger.info("Stopping...")
     logger.info("Done.")

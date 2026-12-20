@@ -122,73 +122,72 @@ def print_transcript(transcript: GeminiTranscript) -> None:
 
 @with_chat_clients
 async def main(clients: ChatClients) -> None:
+    check_google_route()
     env = require_env("GEMINI_API_KEY")
     api_key = env["GEMINI_API_KEY"]
 
     recording = Path(sys.argv[1]) if len(sys.argv) > 1 else await synthesize_meeting(api_key)
 
     # --- The room that will hold the minutes ---------------------------------
-    kit = RoomKit()
-    ws = WebSocketChannel("ws-user")
-    check_google_route()
-    ai = AIChannel(
-        "scribe",
-        provider=clients.own(Gemini(GeminiConfig(api_key=api_key, model="gemini-3.8-flash"))),
-        system_prompt=MINUTES_PROMPT,
-    )
-    kit.register_channel(ws)
-    kit.register_channel(ai)
-
-    minutes: list[RoomEvent] = []
-
-    async def on_receive(_conn: str, event: RoomEvent) -> None:
-        minutes.append(event)
-
-    ws.register_connection("user-conn", on_receive, room_id=ROOM_ID)
-
-    await kit.create_room(room_id=ROOM_ID)
-    await kit.attach_channel(ROOM_ID, "ws-user")
-    await kit.attach_channel(ROOM_ID, "scribe", category=ChannelCategory.INTELLIGENCE)
-
-    stt = GeminiSTTProvider(GeminiSTTConfig(api_key=api_key, model=STT_MODEL))
-
-    async def transcribe_into_room(path: Path) -> InboundResult:
-        """Transcribe *path* and let the room's AI channel write the minutes."""
-        print("Transcribing (one pass over the whole recording)…", flush=True)
-        transcript = await stt.transcribe_recording(path)
-        print_transcript(transcript)
-
-        # The transcript enters the room as an ordinary message; the AI channel
-        # is attached as INTELLIGENCE, so it answers it.
-        return await kit.process_inbound(
-            InboundMessage(
-                channel_id="ws-user",
-                sender_id="recorder",
-                content=TextContent(body=f"Meeting transcript:\n\n{transcript.text}"),
-            )
+    async with RoomKit() as kit:
+        ws = WebSocketChannel("ws-user")
+        ai = AIChannel(
+            "scribe",
+            provider=clients.own(Gemini(GeminiConfig(api_key=api_key, model="gemini-3.8-flash"))),
+            system_prompt=MINUTES_PROMPT,
         )
+        kit.register_channel(ws)
+        kit.register_channel(ai)
 
-    # --- In production this is what drives it --------------------------------
-    # A recording that closes reports where it went; that is the trigger.
-    #
-    #   @kit.hook(HookTrigger.ON_RECORDING_STOPPED, execution=HookExecution.ASYNC)
-    #   async def on_recording_stopped(event, ctx) -> None:
-    #       # The trigger carries two shapes: a voice channel reports
-    #       # RecordingStoppedEvent.urls (one per recorder), a conference
-    #       # reports ConferenceRecordingStopped.url, once per participant track.
-    #       for url in getattr(event, "urls", None) or (event.url,):
-    #           await transcribe_into_room(Path(url))
-    #
-    # The demo calls the same function directly, with no recorder in the room.
-    result = await transcribe_into_room(recording)
+        minutes: list[RoomEvent] = []
 
-    print("\n=== minutes ===")
-    for event in minutes:
-        if isinstance(event.content, TextContent):
-            print(event.content.body)
+        async def on_receive(_conn: str, event: RoomEvent) -> None:
+            minutes.append(event)
 
-    await stt.close()
-    await kit.close()
+        ws.register_connection("user-conn", on_receive, room_id=ROOM_ID)
+
+        await kit.create_room(room_id=ROOM_ID)
+        await kit.attach_channel(ROOM_ID, "ws-user")
+        await kit.attach_channel(ROOM_ID, "scribe", category=ChannelCategory.INTELLIGENCE)
+
+        stt = GeminiSTTProvider(GeminiSTTConfig(api_key=api_key, model=STT_MODEL))
+
+        async def transcribe_into_room(path: Path) -> InboundResult:
+            """Transcribe *path* and let the room's AI channel write the minutes."""
+            print("Transcribing (one pass over the whole recording)…", flush=True)
+            transcript = await stt.transcribe_recording(path)
+            print_transcript(transcript)
+
+            # The transcript enters the room as an ordinary message; the AI channel
+            # is attached as INTELLIGENCE, so it answers it.
+            return await kit.process_inbound(
+                InboundMessage(
+                    channel_id="ws-user",
+                    sender_id="recorder",
+                    content=TextContent(body=f"Meeting transcript:\n\n{transcript.text}"),
+                )
+            )
+
+        # --- In production this is what drives it --------------------------------
+        # A recording that closes reports where it went; that is the trigger.
+        #
+        #   @kit.hook(HookTrigger.ON_RECORDING_STOPPED, execution=HookExecution.ASYNC)
+        #   async def on_recording_stopped(event, ctx) -> None:
+        #       # The trigger carries two shapes: a voice channel reports
+        #       # RecordingStoppedEvent.urls (one per recorder), a conference
+        #       # reports ConferenceRecordingStopped.url, once per participant track.
+        #       for url in getattr(event, "urls", None) or (event.url,):
+        #           await transcribe_into_room(Path(url))
+        #
+        # The demo calls the same function directly, with no recorder in the room.
+        result = await transcribe_into_room(recording)
+
+        print("\n=== minutes ===")
+        for event in minutes:
+            if isinstance(event.content, TextContent):
+                print(event.content.body)
+
+        await stt.close()
     # A failed generation (bad key, quota) reaches no channel: it is here.
     if result.error is not None:
         print(f"Minutes failed: {result.error}")

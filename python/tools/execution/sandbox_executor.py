@@ -152,55 +152,54 @@ async def run(clients: ChatClients, api_key: str, workdir: str) -> None:
     sandbox = LocalSandboxExecutor(workdir=workdir)
 
     # --- Set up RoomKit ---
-    kit = RoomKit()
-
-    cli = CLIChannel("cli")
-    ai = AIChannel(
-        "ai-assistant",
-        provider=clients.own(
-            Anthropic(
-                AnthropicConfig(
-                    base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
-                    api_key=api_key,
-                    model="claude-opus-5",
+    async with RoomKit() as kit:
+        cli = CLIChannel("cli")
+        ai = AIChannel(
+            "ai-assistant",
+            provider=clients.own(
+                Anthropic(
+                    AnthropicConfig(
+                        base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
+                        api_key=api_key,
+                        model="claude-opus-5",
+                    )
                 )
-            )
-        ),
-        system_prompt=(
-            "You are a helpful developer assistant with shell access to a scratch "
-            "directory on the user's machine. You can read files, search code, run "
-            "git commands, and execute bash commands. Use these tools to help the "
-            "user explore and understand code."
-        ),
-        sandbox=sandbox,
-    )
+            ),
+            system_prompt=(
+                "You are a helpful developer assistant with shell access to a scratch "
+                "directory on the user's machine. You can read files, search code, run "
+                "git commands, and execute bash commands. Use these tools to help the "
+                "user explore and understand code."
+            ),
+            sandbox=sandbox,
+        )
 
-    kit.register_channel(cli)
-    kit.register_channel(ai)
+        kit.register_channel(cli)
+        kit.register_channel(ai)
 
-    # Show sandbox tool invocations in the terminal
-    @kit.hook(HookTrigger.ON_TOOL_CALL)
-    async def show_tool_call(event, _ctx):
-        return log_tool_call(event, label="sandbox")
+        # Show sandbox tool invocations in the terminal
+        @kit.hook(HookTrigger.ON_TOOL_CALL)
+        async def show_tool_call(event, _ctx):
+            return log_tool_call(event, label="sandbox")
 
-    await kit.create_room(room_id="sandbox-room")
-    await kit.attach_channel("sandbox-room", "cli")
-    await kit.attach_channel("sandbox-room", "ai-assistant", category=ChannelCategory.INTELLIGENCE)
+        await kit.create_room(room_id="sandbox-room")
+        await kit.attach_channel("sandbox-room", "cli")
+        await kit.attach_channel(
+            "sandbox-room", "ai-assistant", category=ChannelCategory.INTELLIGENCE
+        )
 
-    tools = [t["name"] for t in sandbox.tool_definitions()]
-    await cli.run(
-        kit,
-        room_id="sandbox-room",
-        welcome=(
-            "\nSandbox demo — the AI has access to: "
-            + ", ".join(tools)
-            + f"\nCommands run on this machine, as you, starting in {workdir}"
-            + " (deleted on exit).\nAsk the AI to explore files, search code,"
-            + " or run commands.\n"
-        ),
-    )
-
-    await kit.close()
+        tools = [t["name"] for t in sandbox.tool_definitions()]
+        await cli.run(
+            kit,
+            room_id="sandbox-room",
+            welcome=(
+                "\nSandbox demo — the AI has access to: "
+                + ", ".join(tools)
+                + f"\nCommands run on this machine, as you, starting in {workdir}"
+                + " (deleted on exit).\nAsk the AI to explore files, search code,"
+                + " or run commands.\n"
+            ),
+        )
 
 
 if __name__ == "__main__":

@@ -114,7 +114,7 @@ async def main(clients: ChatClients) -> None:
 
     # --- Loop with parallel reviewers ----------------------------------------
 
-    kit = RoomKit(
+    async with RoomKit(
         process_timeout=120.0,
         orchestration=Loop(
             agent=writer,
@@ -122,67 +122,64 @@ async def main(clients: ChatClients) -> None:
             strategy="parallel",
             max_iterations=3,
         ),
-    )
+    ) as kit:
+        # --- Observability hooks -------------------------------------------------
 
-    # --- Observability hooks -------------------------------------------------
+        @kit.hook(HookTrigger.ON_TASK_DELEGATED, execution=HookExecution.ASYNC)
+        async def on_delegated(event: RoomEvent, ctx: RoomContext) -> None:
+            agent = event.metadata.get("agent_id", "?")
+            print(f"\n\033[35m[delegated] {agent}\033[0m")
 
-    @kit.hook(HookTrigger.ON_TASK_DELEGATED, execution=HookExecution.ASYNC)
-    async def on_delegated(event: RoomEvent, ctx: RoomContext) -> None:
-        agent = event.metadata.get("agent_id", "?")
-        print(f"\n\033[35m[delegated] {agent}\033[0m")
+        reviewer_ids = {"agent-quality", "agent-accuracy", "agent-style"}
 
-    reviewer_ids = {"agent-quality", "agent-accuracy", "agent-style"}
+        @kit.hook(HookTrigger.ON_TASK_COMPLETED, execution=HookExecution.ASYNC)
+        async def on_completed(event: RoomEvent, ctx: RoomContext) -> None:
+            agent = event.metadata.get("agent_id", "?")
+            duration = event.metadata.get("duration_ms", 0)
+            body = getattr(event.content, "body", "")
+            if agent in reviewer_ids:
+                # A review's result is its submit_review verdict, as JSON.
+                approved = _approves(body)
+                color = "\033[32m" if approved else "\033[33m"
+                status = "approved" if approved else "feedback"
+                print(f"{color}[{status}] {agent} ({duration:.0f}ms)\033[0m")
+            else:
+                preview = body[:80] + "..." if len(body) > 80 else body
+                print(f"\033[36m[produced] {agent} ({duration:.0f}ms) {preview}\033[0m")
 
-    @kit.hook(HookTrigger.ON_TASK_COMPLETED, execution=HookExecution.ASYNC)
-    async def on_completed(event: RoomEvent, ctx: RoomContext) -> None:
-        agent = event.metadata.get("agent_id", "?")
-        duration = event.metadata.get("duration_ms", 0)
-        body = getattr(event.content, "body", "")
-        if agent in reviewer_ids:
-            # A review's result is its submit_review verdict, as JSON.
-            approved = _approves(body)
-            color = "\033[32m" if approved else "\033[33m"
-            status = "approved" if approved else "feedback"
-            print(f"{color}[{status}] {agent} ({duration:.0f}ms)\033[0m")
-        else:
-            preview = body[:80] + "..." if len(body) > 80 else body
-            print(f"\033[36m[produced] {agent} ({duration:.0f}ms) {preview}\033[0m")
+        @kit.hook(HookTrigger.AFTER_BROADCAST, execution=HookExecution.ASYNC)
+        async def on_loop_result(event: RoomEvent, ctx: RoomContext) -> None:
+            if "approved" not in (event.metadata or {}):
+                return
+            approved = event.metadata["approved"]
+            iteration = event.metadata.get("iteration", "?")
+            if approved:
+                print(f"\n\033[32m[result] Approved after {iteration} iteration(s)\033[0m")
+            else:
+                print(f"\n\033[31m[result] Not approved after {iteration} iteration(s)\033[0m")
 
-    @kit.hook(HookTrigger.AFTER_BROADCAST, execution=HookExecution.ASYNC)
-    async def on_loop_result(event: RoomEvent, ctx: RoomContext) -> None:
-        if "approved" not in (event.metadata or {}):
-            return
-        approved = event.metadata["approved"]
-        iteration = event.metadata.get("iteration", "?")
-        if approved:
-            print(f"\n\033[32m[result] Approved after {iteration} iteration(s)\033[0m")
-        else:
-            print(f"\n\033[31m[result] Not approved after {iteration} iteration(s)\033[0m")
+        cli = CLIChannel("cli")
+        kit.register_channel(cli)
 
-    cli = CLIChannel("cli")
-    kit.register_channel(cli)
+        await kit.create_room(room_id="loop-room")
+        await kit.attach_channel("loop-room", "cli")
 
-    await kit.create_room(room_id="loop-room")
-    await kit.attach_channel("loop-room", "cli")
+        await cli.run(
+            kit,
+            room_id="loop-room",
+            welcome=(
+                "=== Multi-Reviewer Loop ===\n"
+                "Ask the writer to produce content. 3 reviewers evaluate in parallel.\n"
+                "Type 'quit' to exit.\n"
+            ),
+        )
 
-    await cli.run(
-        kit,
-        room_id="loop-room",
-        welcome=(
-            "=== Multi-Reviewer Loop ===\n"
-            "Ask the writer to produce content. 3 reviewers evaluate in parallel.\n"
-            "Type 'quit' to exit.\n"
-        ),
-    )
-
-    room = await kit.get_room("loop-room")
-    state = get_conversation_state(room)
-    print(
-        f"\nFinal state: approved={state.context.get('_loop_approved')}, "
-        f"iterations={state.context.get('_loop_iteration')}"
-    )
-
-    await kit.close()
+        room = await kit.get_room("loop-room")
+        state = get_conversation_state(room)
+        print(
+            f"\nFinal state: approved={state.context.get('_loop_approved')}, "
+            f"iterations={state.context.get('_loop_iteration')}"
+        )
 
 
 if __name__ == "__main__":

@@ -91,39 +91,36 @@ async def main(clients: ChatClients) -> None:
 
     # --- Pipeline setup ------------------------------------------------------
 
-    kit = RoomKit(
+    async with RoomKit(
         orchestration=Pipeline(agents=[triage, handler, resolver]),
-    )
+    ) as kit:
+        # --- Observability hooks -------------------------------------------------
 
-    # --- Observability hooks -------------------------------------------------
+        @kit.hook(HookTrigger.ON_HANDOFF, execution=HookExecution.ASYNC)
+        async def on_handoff(event: RoomEvent, ctx: RoomContext) -> None:
+            room = await kit.get_room(event.room_id)
+            state = get_conversation_state(room)
+            print(f"\n\033[35m[handoff] Active: {state.active_agent_id}\033[0m")
 
-    @kit.hook(HookTrigger.ON_HANDOFF, execution=HookExecution.ASYNC)
-    async def on_handoff(event: RoomEvent, ctx: RoomContext) -> None:
-        room = await kit.get_room(event.room_id)
+        cli = CLIChannel("cli")
+        kit.register_channel(cli)
+
+        await kit.create_room(room_id="triage-room")
+        await kit.attach_channel("triage-room", "cli")
+
+        await cli.run(
+            kit,
+            room_id="triage-room",
+            welcome=(
+                "=== Pipeline Triage ===\n"
+                "Talk to the triage receptionist. They'll route you.\n"
+                "Type 'quit' to exit.\n"
+            ),
+        )
+
+        room = await kit.get_room("triage-room")
         state = get_conversation_state(room)
-        print(f"\n\033[35m[handoff] Active: {state.active_agent_id}\033[0m")
-
-    cli = CLIChannel("cli")
-    kit.register_channel(cli)
-
-    await kit.create_room(room_id="triage-room")
-    await kit.attach_channel("triage-room", "cli")
-
-    await cli.run(
-        kit,
-        room_id="triage-room",
-        welcome=(
-            "=== Pipeline Triage ===\n"
-            "Talk to the triage receptionist. They'll route you.\n"
-            "Type 'quit' to exit.\n"
-        ),
-    )
-
-    room = await kit.get_room("triage-room")
-    state = get_conversation_state(room)
-    print(f"\nFinal: active={state.active_agent_id}, handoffs={state.handoff_count}")
-
-    await kit.close()
+        print(f"\nFinal: active={state.active_agent_id}, handoffs={state.handoff_count}")
 
 
 if __name__ == "__main__":

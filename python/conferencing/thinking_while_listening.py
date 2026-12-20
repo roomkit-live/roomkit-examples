@@ -124,56 +124,57 @@ def decision_line(event: SpeakDecisionEvent) -> str:
 
 @with_chat_clients
 async def main(clients: ChatClients) -> None:
-    kit = RoomKit()
-    classifier = make_classifier()
-    thinker = make_thinker(clients)
-    nova = AIChannel(
-        "nova",
-        provider=MockAIProvider(
-            responses=[
-                "I think I know the price: would you like me to tell you?",
-                "$1,200 a year per person, and 10% off beyond ten licences.",
-            ]
-        ),
-        system_prompt=NOVA,
-        speak_policy=ClassifierSpeakPolicy(classifier, agent_name="Nova"),
-        thinker=thinker,
-        think_wait=4.0,
-    )
-    kit.register_channel(nova)
-    kit.register_channel(SMSChannel("sms", provider=MockSMSProvider()))
-    await kit.create_room(room_id="meeting")
-    await kit.attach_channel("meeting", "nova", category=ChannelCategory.INTELLIGENCE)
-    await kit.attach_channel("meeting", "sms")
-    # Both are in the meeting from the start: one person alone would make every
-    # request Nova's.
-    for name in ("Sylvain", "Paul"):
-        await kit.ensure_participant("meeting", "sms", name.lower(), display_name=name)
-
-    @kit.hook(HookTrigger.ON_THOUGHT, execution=HookExecution.ASYNC)
-    async def on_thought(event: ThoughtEvent, ctx: object) -> None:
-        logger.info(thought_line(event))
-
-    @kit.hook(HookTrigger.ON_SPEAK_DECISION, execution=HookExecution.ASYNC)
-    async def on_decision(event: SpeakDecisionEvent, ctx: object) -> None:
-        logger.info(decision_line(event))
-
-    for name, body in LINES:
-        logger.info('%s: "%s"', name, body)
-        await kit.process_inbound(
-            InboundMessage(
-                channel_id="sms",
-                sender_id=name.lower(),
-                content=TextContent(body=body),
-                metadata={"sender_name": name},
-            )
+    async with RoomKit() as kit:
+        classifier = make_classifier()
+        thinker = make_thinker(clients)
+        nova = AIChannel(
+            "nova",
+            provider=MockAIProvider(
+                responses=[
+                    "I think I know the price: would you like me to tell you?",
+                    "$1,200 a year per person, and 10% off beyond ten licences.",
+                ]
+            ),
+            system_prompt=NOVA,
+            speak_policy=ClassifierSpeakPolicy(classifier, agent_name="Nova"),
+            thinker=thinker,
+            think_wait=4.0,
         )
-        await asyncio.sleep(0.2)
+        kit.register_channel(nova)
+        kit.register_channel(SMSChannel("sms", provider=MockSMSProvider()))
+        await kit.create_room(room_id="meeting")
+        await kit.attach_channel("meeting", "nova", category=ChannelCategory.INTELLIGENCE)
+        await kit.attach_channel("meeting", "sms")
+        # Both are in the meeting from the start: one person alone would make every
+        # request Nova's.
+        for name in ("Sylvain", "Paul"):
+            await kit.ensure_participant("meeting", "sms", name.lower(), display_name=name)
 
-    answers = [e for e in await kit.store.list_events("meeting") if e.source.channel_id == "nova"]
-    for answer in answers:
-        logger.info("Nova: %s", answer.content.body)
-    await kit.close()
+        @kit.hook(HookTrigger.ON_THOUGHT, execution=HookExecution.ASYNC)
+        async def on_thought(event: ThoughtEvent, ctx: object) -> None:
+            logger.info(thought_line(event))
+
+        @kit.hook(HookTrigger.ON_SPEAK_DECISION, execution=HookExecution.ASYNC)
+        async def on_decision(event: SpeakDecisionEvent, ctx: object) -> None:
+            logger.info(decision_line(event))
+
+        for name, body in LINES:
+            logger.info('%s: "%s"', name, body)
+            await kit.process_inbound(
+                InboundMessage(
+                    channel_id="sms",
+                    sender_id=name.lower(),
+                    content=TextContent(body=body),
+                    metadata={"sender_name": name},
+                )
+            )
+            await asyncio.sleep(0.2)
+
+        answers = [
+            e for e in await kit.store.list_events("meeting") if e.source.channel_id == "nova"
+        ]
+        for answer in answers:
+            logger.info("Nova: %s", answer.content.body)
     await classifier.close()
     await thinker.close()
 

@@ -242,64 +242,63 @@ def build_ai_provider() -> Any:
 async def main(clients: ChatClients) -> None:
     setup_logging("image_generation", level=logging.WARNING)
 
-    kit = RoomKit()
-    images = build_image_provider()
+    async with RoomKit() as kit:
+        images = build_image_provider()
 
-    ws = WebSocketChannel("studio-bot")
-    kit.register_channel(ws)
+        ws = WebSocketChannel("studio-bot")
+        kit.register_channel(ws)
 
-    draw = DrawTool(kit, images, room_id=ROOM_ID)
-    ai = AIChannel(
-        "artist",
-        provider=clients.own(build_ai_provider()),
-        system_prompt=(
-            "You are an illustrator. When asked for an image, call the "
-            "generate_image tool with a rich, precise description."
-        ),
-        tools=[draw],
-    )
-    kit.register_channel(ai)
+        draw = DrawTool(kit, images, room_id=ROOM_ID)
+        ai = AIChannel(
+            "artist",
+            provider=clients.own(build_ai_provider()),
+            system_prompt=(
+                "You are an illustrator. When asked for an image, call the "
+                "generate_image tool with a rich, precise description."
+            ),
+            tools=[draw],
+        )
+        kit.register_channel(ai)
 
-    received: list[RoomEvent] = []
+        received: list[RoomEvent] = []
 
-    async def on_recv(_conn: str, event: RoomEvent) -> None:
-        received.append(event)
+        async def on_recv(_conn: str, event: RoomEvent) -> None:
+            received.append(event)
 
-    ws.register_connection("viewer", on_recv, room_id=ROOM_ID)
+        ws.register_connection("viewer", on_recv, room_id=ROOM_ID)
 
-    await kit.create_room(room_id=ROOM_ID)
-    await kit.attach_channel(ROOM_ID, "studio-bot")
-    await kit.attach_channel(ROOM_ID, "artist", category=ChannelCategory.INTELLIGENCE)
+        await kit.create_room(room_id=ROOM_ID)
+        await kit.attach_channel(ROOM_ID, "studio-bot")
+        await kit.attach_channel(ROOM_ID, "artist", category=ChannelCategory.INTELLIGENCE)
 
-    print(f"Drawing with {images.name} ({images.model_name})\n")
-    # Returns once the agent's turn is over, tool call and drawing included,
-    # so the timeline below is complete whichever provider holds the turn.
-    result = await kit.process_inbound(
-        InboundMessage(
-            channel_id="studio-bot",
-            sender_id="viewer",
-            content=TextContent(body="Draw me an origami fox, square."),
-        ),
-        room_id=ROOM_ID,
-    )
-    if result.error is not None:
-        sys.exit(f"The agent failed: {result.error}")
+        print(f"Drawing with {images.name} ({images.model_name})\n")
+        # Returns once the agent's turn is over, tool call and drawing included,
+        # so the timeline below is complete whichever provider holds the turn.
+        result = await kit.process_inbound(
+            InboundMessage(
+                channel_id="studio-bot",
+                sender_id="viewer",
+                content=TextContent(body="Draw me an origami fox, square."),
+            ),
+            room_id=ROOM_ID,
+        )
+        if result.error is not None:
+            sys.exit(f"The agent failed: {result.error}")
 
-    print("--- room timeline ---")
-    for event in await kit.get_timeline(ROOM_ID):
-        content = event.content
-        if isinstance(content, MediaContent):
-            print(f"  [{event.source.channel_id}] 🖼  {content.filename} ({content.mime_type})")
-        elif isinstance(content, TextContent):
-            print(f"  [{event.source.channel_id}] {content.body}")
+        print("--- room timeline ---")
+        for event in await kit.get_timeline(ROOM_ID):
+            content = event.content
+            if isinstance(content, MediaContent):
+                print(f"  [{event.source.channel_id}] 🖼  {content.filename} ({content.mime_type})")
+            elif isinstance(content, TextContent):
+                print(f"  [{event.source.channel_id}] {content.body}")
 
-    if draw.saved:
-        print("\n--- written to disk ---")
-        for path in draw.saved:
-            print(f"  {path}  ({path.stat().st_size} bytes)")
+        if draw.saved:
+            print("\n--- written to disk ---")
+            for path in draw.saved:
+                print(f"  {path}  ({path.stat().st_size} bytes)")
 
-    await images.close()
-    await kit.close()
+        await images.close()
 
 
 if __name__ == "__main__":

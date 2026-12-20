@@ -194,21 +194,20 @@ class Scene:
         self.totals = {"turns": 0, "silent": 0, "answers": 0}
 
     async def run(self) -> dict[str, int]:
-        kit = self.kit
-        kit.register_channel(WebSocketChannel("ops"))
-        agents = [
-            Agent(handle, provider=Scripted(handle), name=name, description=does)
-            for handle, (name, does) in TEAM.items()
-        ]
-        strategy = Discussion(agents, silent_token=SILENT, dispatch=self.dispatch)
-        await kit.create_room(room_id=ROOM, orchestration=strategy)
-        await kit.attach_channel(ROOM, "ops")
-        self._follow()
-        logger.info("")
-        logger.info("== %s", self.title)
-        for text in MESSAGES:
-            await self._say(text)
-        await kit.close()
+        async with self.kit as kit:
+            kit.register_channel(WebSocketChannel("ops"))
+            agents = [
+                Agent(handle, provider=Scripted(handle), name=name, description=does)
+                for handle, (name, does) in TEAM.items()
+            ]
+            strategy = Discussion(agents, silent_token=SILENT, dispatch=self.dispatch)
+            await kit.create_room(room_id=ROOM, orchestration=strategy)
+            await kit.attach_channel(ROOM, "ops")
+            self._follow()
+            logger.info("")
+            logger.info("== %s", self.title)
+            for text in MESSAGES:
+                await self._say(text)
         return self.totals
 
     def _follow(self) -> None:

@@ -73,11 +73,10 @@ async def main() -> None:
             labels=labels,
         )
     )
-    if labels:
-        print(f"Requests carry billing labels: {labels}")
-
     async with AsyncExitStack() as stack:
         stack.push_async_callback(provider.close)
+        if labels:
+            print(f"Requests carry billing labels: {labels}")
         kit = await stack.enter_async_context(RoomKit())
         ws = WebSocketChannel("ws-user")
         ai = AIChannel(

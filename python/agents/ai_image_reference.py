@@ -94,15 +94,13 @@ def provider_for(name: str) -> AIProvider:
     return MockAIProvider(responses=["It is red.", "Square."], vision=True)
 
 
-async def build_kit(storage: PrivateStorage, provider: AIProvider) -> RoomKit:
+async def setup_room(kit: RoomKit, provider: AIProvider) -> None:
     """A room where a person talks to an assistant whose media stay private."""
-    kit = RoomKit(media_resolver=storage.resolve)
     kit.register_channel(WebSocketChannel("user"))
     kit.register_channel(AIChannel("assistant", provider=provider))
     await kit.create_room(room_id="room")
     await kit.attach_channel("room", "user")
     await kit.attach_channel("room", "assistant", category=ChannelCategory.INTELLIGENCE)
-    return kit
 
 
 async def converse(kit: RoomKit, image: MediaContent) -> None:
@@ -152,15 +150,13 @@ async def report_store(kit: RoomKit) -> None:
 async def main(clients: ChatClients, provider_name: str) -> None:
     storage = PrivateStorage()
     provider = clients.own(provider_for(provider_name))
-    kit = await build_kit(storage, provider)
-    try:
+    async with RoomKit(media_resolver=storage.resolve) as kit:
+        await setup_room(kit, provider)
         swatch = storage.put("room", "swatch-42", red_square_png())
         await converse(kit, MediaContent(url=swatch, mime_type="image/png", filename="swatch.png"))
         if isinstance(provider, MockAIProvider):
             report_images_sent(provider)
         await report_store(kit)
-    finally:
-        await kit.close()
 
 
 if __name__ == "__main__":

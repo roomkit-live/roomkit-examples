@@ -101,15 +101,13 @@ def provider_for(name: str) -> AIProvider:
     return MockAIProvider(responses=["It is red.", "Square."], vision=True)
 
 
-async def build_kit(files: FileStore, provider: AIProvider) -> RoomKit:
+async def setup_room(kit: RoomKit, provider: AIProvider) -> None:
     """A room where a person talks to an assistant that reads the files beside words."""
-    kit = RoomKit(media_resolver=files.resolve, attached_media=attached_files)
     kit.register_channel(WebSocketChannel("user"))
     kit.register_channel(AIChannel("assistant", provider=provider))
     await kit.create_room(room_id="room")
     await kit.attach_channel("room", "user")
     await kit.attach_channel("room", "assistant", category=ChannelCategory.INTELLIGENCE)
-    return kit
 
 
 async def converse(kit: RoomKit, file_id: str) -> None:
@@ -165,8 +163,10 @@ async def main(provider_name: str) -> None:
     provider = provider_for(provider_name)
     async with AsyncExitStack() as stack:
         stack.push_async_callback(provider.close)
-        kit = await build_kit(files, provider)
-        stack.push_async_callback(kit.close)
+        kit = await stack.enter_async_context(
+            RoomKit(media_resolver=files.resolve, attached_media=attached_files)
+        )
+        await setup_room(kit, provider)
         file_id = files.upload("room", "swatch-42", red_square_png())
         await converse(kit, file_id)
         if isinstance(provider, MockAIProvider):

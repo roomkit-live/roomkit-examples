@@ -25,6 +25,10 @@ Its command below shows the options without starting a microphone or a browser.
 | [`network_events`](inspection/network_events.py) | Watch devices join or leave a local network | `uv run --locked --extra tools python -m desktop.inspection.network_events --help` |
 | [`roomkit_native_actions`](native/roomkit_native_actions.py) | Copy an order number in a temporary macOS window | `uv run --locked --extra tools python desktop/native/roomkit_native_actions.py --agent --pointer` |
 | [`roomkit_native_window`](native/roomkit_native_window.py) | Inspect a demo window on macOS | `uv run --locked --extra tools python desktop/native/roomkit_native_window.py --demo` |
-| [`roomkit_travel`](ui/roomkit_travel.py) | Plan a trip in a desktop photo gallery | `uv run --locked --extra tools --extra ui python desktop/ui/roomkit_travel.py` |
-| [`roomkit_ui`](ui/roomkit_ui.py) | Render an agent-designed Qt interface | `uv run --locked --extra tools --extra ui python desktop/ui/roomkit_ui.py` |
+| [`roomkit_travel`](ui/roomkit_travel.py) | Plan a trip in a desktop photo gallery | `uv run --locked --extra tools --extra ui python desktop/ui/roomkit_travel.py --test` |
+| [`roomkit_ui`](ui/roomkit_ui.py) | Render an agent-designed Qt interface | `uv run --locked --extra tools --extra ui python desktop/ui/roomkit_ui.py --test` |
 | [`roomkit_voice_browser`](native/roomkit_voice_browser.py) | Use a spoken French request to navigate Chrome on macOS | `uv run --locked --extra tools python desktop/native/roomkit_voice_browser.py --help` |
+
+For a live chat in `roomkit_ui` or `roomkit_travel`, add `--extra providers`
+before `python`, replace `--test` with `--live`, and configure `OPENAI_BASE_URL`
+and `OPENAI_MODEL` for a trusted vLLM endpoint.

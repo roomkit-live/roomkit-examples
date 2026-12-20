@@ -36,7 +36,7 @@ Environment variables:
 from __future__ import annotations
 
 import os
-from contextlib import asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -177,7 +177,11 @@ async def authenticate(websocket) -> dict[str, object] | None:
 # --- FastAPI app ---
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    try:
+    async with AsyncExitStack() as stack:
+        stack.push_async_callback(ai_provider.close)
+        stack.push_async_callback(kit.close)
+        if console_cleanup:
+            stack.push_async_callback(console_cleanup)
         mount_fastrtc_voice(
             app,
             backend,
@@ -188,13 +192,6 @@ async def lifespan(app: FastAPI):
         logger.info("FastRTC voice backend ready at /voice")
         logger.info("Open http://localhost:8000 for the browser client")
         yield
-    finally:
-        try:
-            if console_cleanup:
-                await console_cleanup()
-            await kit.close()
-        finally:
-            await ai_provider.close()
 
 
 app = FastAPI(lifespan=lifespan)

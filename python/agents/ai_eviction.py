@@ -68,54 +68,53 @@ class GenerateReport:
 async def main(clients: ChatClients) -> None:
     env = require_env("ANTHROPIC_API_KEY")
 
-    kit = RoomKit()
-
-    cli = CLIChannel("cli")
-    ai = AIChannel(
-        "ai-assistant",
-        provider=clients.own(
-            Anthropic(
-                AnthropicConfig(
-                    base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
-                    api_key=env["ANTHROPIC_API_KEY"],
-                    model="claude-opus-5",
-                    max_tokens=4096,  # the default 1024 cuts long answers off mid-sentence
+    async with RoomKit() as kit:
+        cli = CLIChannel("cli")
+        ai = AIChannel(
+            "ai-assistant",
+            provider=clients.own(
+                Anthropic(
+                    AnthropicConfig(
+                        base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
+                        api_key=env["ANTHROPIC_API_KEY"],
+                        model="claude-opus-5",
+                        max_tokens=4096,  # the default 1024 cuts long answers off mid-sentence
+                    )
                 )
-            )
-        ),
-        system_prompt=(
-            "You are a data analyst assistant.\n"
-            "You can generate customer reports with the generate_report tool. "
-            "When a result is too large, it will be stored with a preview — "
-            "use pagination to read through the full data and analyze it."
-        ),
-        tools=[GenerateReport()],
-        evict_threshold_tokens=3000,  # Low threshold so the 200-row CSV triggers eviction
-    )
-
-    kit.register_channel(cli)
-    kit.register_channel(ai)
-
-    @kit.hook(HookTrigger.ON_TOOL_CALL)
-    async def show_tool_call(event, _ctx):
-        return log_tool_call(
-            event, tool_names=["generate_report", "read_stored_result"], label="tool"
+            ),
+            system_prompt=(
+                "You are a data analyst assistant.\n"
+                "You can generate customer reports with the generate_report tool. "
+                "When a result is too large, it will be stored with a preview — "
+                "use pagination to read through the full data and analyze it."
+            ),
+            tools=[GenerateReport()],
+            evict_threshold_tokens=3000,  # Low threshold so the 200-row CSV triggers eviction
         )
 
-    await kit.create_room(room_id="eviction-room")
-    await kit.attach_channel("eviction-room", "cli")
-    await kit.attach_channel("eviction-room", "ai-assistant", category=ChannelCategory.INTELLIGENCE)
+        kit.register_channel(cli)
+        kit.register_channel(ai)
 
-    await cli.run(
-        kit,
-        room_id="eviction-room",
-        welcome=(
-            "\nEviction demo — large tool results are stored and paginated.\n"
-            'Try: "Generate a customer report and analyze revenue by department"\n'
-        ),
-    )
+        @kit.hook(HookTrigger.ON_TOOL_CALL)
+        async def show_tool_call(event, _ctx):
+            return log_tool_call(
+                event, tool_names=["generate_report", "read_stored_result"], label="tool"
+            )
 
-    await kit.close()
+        await kit.create_room(room_id="eviction-room")
+        await kit.attach_channel("eviction-room", "cli")
+        await kit.attach_channel(
+            "eviction-room", "ai-assistant", category=ChannelCategory.INTELLIGENCE
+        )
+
+        await cli.run(
+            kit,
+            room_id="eviction-room",
+            welcome=(
+                "\nEviction demo — large tool results are stored and paginated.\n"
+                'Try: "Generate a customer report and analyze revenue by department"\n'
+            ),
+        )
 
 
 if __name__ == "__main__":

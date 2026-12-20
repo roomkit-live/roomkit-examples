@@ -90,7 +90,7 @@ async def main(clients: ChatClients) -> None:
     # strategy="parallel": both analysts run concurrently.
     # No tool, no AI choice — fully framework-driven.
 
-    kit = RoomKit(
+    async with RoomKit(
         orchestration=Supervisor(
             supervisor=supervisor,
             workers=[technical, business],
@@ -98,64 +98,61 @@ async def main(clients: ChatClients) -> None:
             auto_delegate=True,
             refine_task=False,
         ),
-    )
+    ) as kit:
+        # --- Observability hooks ----------------------------------------------------
+        #
+        # Hooks use enriched metadata: task_id, child_room_id, parent_room_id,
+        # agent_id, task_input, task_status, duration_ms, error.
 
-    # --- Observability hooks ----------------------------------------------------
-    #
-    # Hooks use enriched metadata: task_id, child_room_id, parent_room_id,
-    # agent_id, task_input, task_status, duration_ms, error.
+        @kit.hook(HookTrigger.ON_TASK_DELEGATED, execution=HookExecution.ASYNC)
+        async def on_delegated(event: RoomEvent, ctx: RoomContext) -> None:
+            m = event.metadata
+            agent = m.get("agent_id", "?")
+            task_id = m.get("task_id", "?")
+            task_input = m.get("task_input", "")
+            child = m.get("child_room_id", "?")
+            preview = task_input[:80] + "..." if len(task_input) > 80 else task_input
+            print(
+                f"\n\033[35m[delegated] {agent}\033[0m"
+                f"\n  task:  {task_id}"
+                f"\n  room:  {child}"
+                f"\n  input: {preview}"
+            )
 
-    @kit.hook(HookTrigger.ON_TASK_DELEGATED, execution=HookExecution.ASYNC)
-    async def on_delegated(event: RoomEvent, ctx: RoomContext) -> None:
-        m = event.metadata
-        agent = m.get("agent_id", "?")
-        task_id = m.get("task_id", "?")
-        task_input = m.get("task_input", "")
-        child = m.get("child_room_id", "?")
-        preview = task_input[:80] + "..." if len(task_input) > 80 else task_input
-        print(
-            f"\n\033[35m[delegated] {agent}\033[0m"
-            f"\n  task:  {task_id}"
-            f"\n  room:  {child}"
-            f"\n  input: {preview}"
+        @kit.hook(HookTrigger.ON_TASK_COMPLETED, execution=HookExecution.ASYNC)
+        async def on_completed(event: RoomEvent, ctx: RoomContext) -> None:
+            m = event.metadata
+            agent = m.get("agent_id", "?")
+            status = m.get("task_status", "?")
+            duration = m.get("duration_ms", 0)
+            error = m.get("error")
+            color = "\033[32m" if status == "completed" else "\033[31m"
+            body = getattr(event.content, "body", "")
+            preview = body[:80] + "..." if len(body) > 80 else body
+            print(
+                f"\n{color}[completed] {agent}\033[0m"
+                f"\n  status:   {status}"
+                f"\n  duration: {duration:.0f}ms"
+                f"\n  output:   {preview}"
+            )
+            if error:
+                print(f"  error:    {error}")
+
+        cli = CLIChannel("cli")
+        kit.register_channel(cli)
+
+        await kit.create_room(room_id="analysis-room")
+        await kit.attach_channel("analysis-room", "cli")
+
+        await cli.run(
+            kit,
+            room_id="analysis-room",
+            welcome=(
+                "=== Parallel Analysis Workflow ===\n"
+                "Ask the supervisor to analyze a topic. Both analysts run in parallel.\n"
+                "Type 'quit' to exit.\n"
+            ),
         )
-
-    @kit.hook(HookTrigger.ON_TASK_COMPLETED, execution=HookExecution.ASYNC)
-    async def on_completed(event: RoomEvent, ctx: RoomContext) -> None:
-        m = event.metadata
-        agent = m.get("agent_id", "?")
-        status = m.get("task_status", "?")
-        duration = m.get("duration_ms", 0)
-        error = m.get("error")
-        color = "\033[32m" if status == "completed" else "\033[31m"
-        body = getattr(event.content, "body", "")
-        preview = body[:80] + "..." if len(body) > 80 else body
-        print(
-            f"\n{color}[completed] {agent}\033[0m"
-            f"\n  status:   {status}"
-            f"\n  duration: {duration:.0f}ms"
-            f"\n  output:   {preview}"
-        )
-        if error:
-            print(f"  error:    {error}")
-
-    cli = CLIChannel("cli")
-    kit.register_channel(cli)
-
-    await kit.create_room(room_id="analysis-room")
-    await kit.attach_channel("analysis-room", "cli")
-
-    await cli.run(
-        kit,
-        room_id="analysis-room",
-        welcome=(
-            "=== Parallel Analysis Workflow ===\n"
-            "Ask the supervisor to analyze a topic. Both analysts run in parallel.\n"
-            "Type 'quit' to exit.\n"
-        ),
-    )
-
-    await kit.close()
 
 
 if __name__ == "__main__":

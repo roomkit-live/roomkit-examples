@@ -844,7 +844,7 @@ def live_provider():
 
 
 @with_chat_clients
-async def run_demo(clients: ChatClients, root, args):
+async def run_demo(clients: ChatClients, root: Path, args: argparse.Namespace) -> BackgroundDemo:
     speaker = worker = None
     if args.live or args.chat:
         speaker = clients.own(live_provider())

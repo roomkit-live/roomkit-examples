@@ -75,35 +75,36 @@ def assistant(clients: ChatClients, api_key: str) -> AIChannel:
 @with_chat_clients
 async def main(clients: ChatClients) -> None:
     env = require_env("ANTHROPIC_API_KEY")
-    kit = RoomKit()
-    kit.register_channel(WebSocketChannel("ws-user"))
-    kit.register_channel(assistant(clients, env["ANTHROPIC_API_KEY"]))
+    async with RoomKit() as kit:
+        kit.register_channel(WebSocketChannel("ws-user"))
+        kit.register_channel(assistant(clients, env["ANTHROPIC_API_KEY"]))
 
-    @kit.hook(HookTrigger.ON_AI_RESPONSE, execution=HookExecution.ASYNC, name="budget")
-    async def on_response(event: AIResponseEvent, ctx: RoomContext) -> None:
-        logger.info(
-            "Turn ended: %s after %d tool call(s), usage %s",
-            event.loop_end_reason,
-            event.tool_calls_count,
-            event.usage,
+        @kit.hook(HookTrigger.ON_AI_RESPONSE, execution=HookExecution.ASYNC, name="budget")
+        async def on_response(event: AIResponseEvent, ctx: RoomContext) -> None:
+            logger.info(
+                "Turn ended: %s after %d tool call(s), usage %s",
+                event.loop_end_reason,
+                event.tool_calls_count,
+                event.usage,
+            )
+
+        await kit.create_room(room_id="budget-room")
+        await kit.attach_channel("budget-room", "ws-user")
+        await kit.attach_channel(
+            "budget-room", "ai-assistant", category=ChannelCategory.INTELLIGENCE
         )
 
-    await kit.create_room(room_id="budget-room")
-    await kit.attach_channel("budget-room", "ws-user")
-    await kit.attach_channel("budget-room", "ai-assistant", category=ChannelCategory.INTELLIGENCE)
-
-    await kit.process_inbound(
-        InboundMessage(
-            channel_id="ws-user",
-            sender_id="user",
-            content=TextContent(
-                body="Look up orders A-1 to A-30, one lookup_order call per message, "
-                "then give me the sum of their totals."
-            ),
+        await kit.process_inbound(
+            InboundMessage(
+                channel_id="ws-user",
+                sender_id="user",
+                content=TextContent(
+                    body="Look up orders A-1 to A-30, one lookup_order call per message, "
+                    "then give me the sum of their totals."
+                ),
+            )
         )
-    )
-    await asyncio.sleep(0.5)  # ON_AI_RESPONSE runs async
-    await kit.close()
+        await asyncio.sleep(0.5)  # ON_AI_RESPONSE runs async
 
 
 if __name__ == "__main__":

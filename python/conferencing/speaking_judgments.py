@@ -131,55 +131,59 @@ def make_classifier(clients: ChatClients, kind: str) -> Classifier:
 
 @with_chat_clients
 async def main(clients: ChatClients) -> None:
-    kit = RoomKit()
-    kind = os.environ.get("CLASSIFIER", "mock")
-    classifier = make_classifier(clients, kind)
-    nova = AIChannel(
-        "nova",
-        provider=MockAIProvider(
-            responses=[
-                "We went through the September numbers: Paul sends them tomorrow.",
-                "I can look up the demo date if you like.",
-                "Last year the budget was 40,000 $.",
-                "Happy to.",
-            ]
-        ),
-        system_prompt="You are Nova, the team's assistant.",
-        speak_policy=ClassifierSpeakPolicy(
-            classifier, agent_name="Nova", agent_role="the team's assistant", languages=LANGUAGES
-        ),
-        speak_timeout=5.0 if kind == "anthropic" else 2.0,
-    )
-    kit.register_channel(nova)
-    kit.register_channel(SMSChannel("sms", provider=MockSMSProvider()))
-    await kit.create_room(room_id="meeting")
-    await kit.attach_channel("meeting", "nova", category=ChannelCategory.INTELLIGENCE)
-    # Several people write on this one channel: a group binding (RFC §10.4).
-    await kit.attach_channel("meeting", "sms", group=True)
-
-    @kit.hook(HookTrigger.ON_SPEAK_DECISION, execution=HookExecution.ASYNC)
-    async def on_decision(event: SpeakDecisionEvent, ctx: object) -> None:
-        decision = event.decision
-        judged = " ".join(f"{k}={v:.2f}" for k, v in decision.judgments.items() if v >= 0.05)
-        logger.info('"%s"', getattr(event.event.content, "body", ""))
-        logger.info("  → %s (%s) %s %s", decision.mode, decision.reason, judged, decision.notes)
-
-    for name, body in LINES:
-        await kit.process_inbound(
-            InboundMessage(
-                channel_id="sms",
-                sender_id=name.lower(),
-                content=TextContent(body=body),
-                metadata={"sender_name": name},
-            )
+    async with RoomKit() as kit:
+        kind = os.environ.get("CLASSIFIER", "mock")
+        classifier = make_classifier(clients, kind)
+        nova = AIChannel(
+            "nova",
+            provider=MockAIProvider(
+                responses=[
+                    "We went through the September numbers: Paul sends them tomorrow.",
+                    "I can look up the demo date if you like.",
+                    "Last year the budget was 40,000 $.",
+                    "Happy to.",
+                ]
+            ),
+            system_prompt="You are Nova, the team's assistant.",
+            speak_policy=ClassifierSpeakPolicy(
+                classifier,
+                agent_name="Nova",
+                agent_role="the team's assistant",
+                languages=LANGUAGES,
+            ),
+            speak_timeout=5.0 if kind == "anthropic" else 2.0,
         )
-        await asyncio.sleep(0.1)
+        kit.register_channel(nova)
+        kit.register_channel(SMSChannel("sms", provider=MockSMSProvider()))
+        await kit.create_room(room_id="meeting")
+        await kit.attach_channel("meeting", "nova", category=ChannelCategory.INTELLIGENCE)
+        # Several people write on this one channel: a group binding (RFC §10.4).
+        await kit.attach_channel("meeting", "sms", group=True)
 
-    answers = [e for e in await kit.store.list_events("meeting") if e.source.channel_id == "nova"]
-    logger.info("Nova answered %d of %d lines:", len(answers), len(LINES))
-    for answer in answers:
-        logger.info("  Nova: %s", answer.content.body)
-    await kit.close()
+        @kit.hook(HookTrigger.ON_SPEAK_DECISION, execution=HookExecution.ASYNC)
+        async def on_decision(event: SpeakDecisionEvent, ctx: object) -> None:
+            decision = event.decision
+            judged = " ".join(f"{k}={v:.2f}" for k, v in decision.judgments.items() if v >= 0.05)
+            logger.info('"%s"', getattr(event.event.content, "body", ""))
+            logger.info("  → %s (%s) %s %s", decision.mode, decision.reason, judged, decision.notes)
+
+        for name, body in LINES:
+            await kit.process_inbound(
+                InboundMessage(
+                    channel_id="sms",
+                    sender_id=name.lower(),
+                    content=TextContent(body=body),
+                    metadata={"sender_name": name},
+                )
+            )
+            await asyncio.sleep(0.1)
+
+        answers = [
+            e for e in await kit.store.list_events("meeting") if e.source.channel_id == "nova"
+        ]
+        logger.info("Nova answered %d of %d lines:", len(answers), len(LINES))
+        for answer in answers:
+            logger.info("  Nova: %s", answer.content.body)
     await classifier.close()
 
 

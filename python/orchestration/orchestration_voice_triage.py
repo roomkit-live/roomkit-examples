@@ -104,6 +104,7 @@ pipeline = ConversationPipeline(
 
 @with_chat_clients
 async def main(clients: ChatClients) -> None:
+    check_google_route()
     require_local_models("ten-vad")
     env = require_env("GEMINI_API_KEY", "DEEPGRAM_API_KEY", "ELEVENLABS_API_KEY")
 
@@ -162,7 +163,6 @@ async def main(clients: ChatClients) -> None:
 
     # --- AI agents -----------------------------------------------------------
 
-    check_google_route()
     gemini_config = GeminiConfig(
         api_key=env["GEMINI_API_KEY"],
         model=os.environ.get("GEMINI_MODEL", "gemini-3.8-flash"),

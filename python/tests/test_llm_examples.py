@@ -197,14 +197,20 @@ def test_outbound_policy_covers_both_clients() -> None:
     assert checked == clients
 
 
+@pytest.mark.parametrize("failed", [False, True])
 async def test_supervisor_releases_all_clients_after_the_room(
+    failed: bool,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     from orchestration import orchestration_supervisor_parallel_tasks as demo
 
     monkeypatch.setenv("ANTHROPIC_API_KEY", "local-example")
     monkeypatch.setenv("ANTHROPIC_BASE_URL", "http://127.0.0.1:1")
-    monkeypatch.setattr(demo.CLIChannel, "run", AsyncMock())
+    monkeypatch.setattr(
+        demo.CLIChannel,
+        "run",
+        AsyncMock(side_effect=RuntimeError("console failed") if failed else None),
+    )
     order = []
     close_room = demo.RoomKit.close
     close_client = demo.Anthropic.close
@@ -219,7 +225,68 @@ async def test_supervisor_releases_all_clients_after_the_room(
 
     monkeypatch.setattr(demo.RoomKit, "close", room_closed)
     monkeypatch.setattr(demo.Anthropic, "close", client_closed)
-    await demo.main()
+    if failed:
+        with pytest.raises(RuntimeError, match="console failed"):
+            await demo.main()
+    else:
+        await demo.main()
     assert order[0] == "room"
     assert len(order[1:]) == len({id(client) for client in order[1:]}) == 3
     assert all(isinstance(client, demo.Anthropic) for client in order[1:])
+
+
+async def test_schema_demo_closes_unsupported_client(monkeypatch: pytest.MonkeyPatch) -> None:
+    from agents import ai_response_schema as demo
+
+    provider = demo.MockAIProvider(response_schema=False)
+    closed = AsyncMock()
+    monkeypatch.setattr(provider, "close", closed)
+    monkeypatch.setattr(demo, "build_provider", lambda _: provider)
+    await demo.main("mock")
+    closed.assert_awaited_once()
+
+
+def test_schema_vision_uses_the_same_gateway_as_chat(monkeypatch: pytest.MonkeyPatch) -> None:
+    from agents import ai_response_schema as demo
+
+    monkeypatch.setenv("OPENAI_API_KEY", "local-example")
+    monkeypatch.setenv("OPENAI_BASE_URL", "http://127.0.0.1:8123/v1")
+    monkeypatch.setattr(demo, "OpenAIVisionProvider", lambda config: config)
+    assert demo.build_vision("openai").base_url == "http://127.0.0.1:8123/v1"
+
+
+async def test_meeting_refuses_unsupported_route_before_synthesizing(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from conferencing import meeting_transcription as demo
+
+    synthesize = AsyncMock()
+    monkeypatch.setattr(demo, "synthesize_meeting", synthesize)
+    monkeypatch.setattr(demo.sys, "argv", ["meeting_transcription"])
+    monkeypatch.setenv("GEMINI_API_KEY", "local-test")
+    monkeypatch.setenv("GOOGLE_GEMINI_BASE_URL", "https://private.invalid")
+    with pytest.raises(ValueError, match="GOOGLE_GEMINI_BASE_URL"):
+        await demo.main()
+    synthesize.assert_not_awaited()
+
+
+@pytest.mark.parametrize("name", ["ai_image_reference", "ai_attached_media"])
+async def test_media_setup_failure_releases_room_and_client(
+    name: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    demo = import_module("agents." + name)
+    provider = demo.MockAIProvider()
+    room = demo.RoomKit()
+    room_closed = AsyncMock(wraps=room.close)
+    provider_closed = AsyncMock()
+    monkeypatch.setattr(room, "close", room_closed)
+    monkeypatch.setattr(provider, "close", provider_closed)
+    monkeypatch.setattr(demo, "provider_for", lambda _: provider)
+    monkeypatch.setattr(demo, "RoomKit", lambda **kwargs: room)
+    monkeypatch.setattr(
+        room, "attach_channel", AsyncMock(side_effect=RuntimeError("attach failed"))
+    )
+    with pytest.raises(RuntimeError, match="attach failed"):
+        await demo.main("mock")
+    room_closed.assert_awaited_once()
+    provider_closed.assert_awaited_once()
