@@ -8,20 +8,17 @@ window, images in, tools, and reasoning it cannot turn off: ``--effort`` tunes
 how long it thinks (``minimal`` answers a one-liner in ~3 s, ``low`` in ~5 s),
 and ``none`` is sent as ``minimal``. The reasoning is counted, not returned.
 
-The ``-contributor`` models cost a fraction of the standard ones because Meta
-trains its models on their traffic: pick one with ``--model`` only knowingly.
-
 Requires:
-    pip install roomkit[meta]   (and roomkit[console] for colored output)
+    pip install roomkit-providers   (and roomkit[console] for colored output)
 
 Environment:
     META_API_KEY  — your Meta Model API key
-    META_MODEL    — model id (default: muse-spark-1.3)
+    META_MODEL    — model id (default: muse-ember-1.1)
 
 Run with:
-    META_API_KEY=... uv run --locked --extra meta python -m models.meta_ai
-    META_API_KEY=... uv run --locked --extra meta python -m models.meta_ai --effort minimal
-    META_API_KEY=... uv run --locked --extra meta python -m models.meta_ai --model muse-ember-1.0 --effort max
+    META_API_KEY=... uv run --locked --extra providers python -m models.meta_ai
+    META_API_KEY=... uv run --locked --extra providers python -m models.meta_ai --effort minimal
+    META_API_KEY=... uv run --locked --extra providers python -m models.meta_ai --model muse-ember-1.1 --effort max
 
 Type a message at the prompt. Type ``quit`` (or Ctrl+D) to exit.
 """
@@ -33,7 +30,7 @@ import asyncio
 import os
 
 from roomkit import AIChannel, ChannelCategory, CLIChannel, RoomKit
-from roomkit.providers.meta import MetaAIProvider, MetaConfig
+from roomkit_providers.llm.meta import Meta, MetaConfig
 
 from shared import require_env, setup_logging
 
@@ -41,7 +38,7 @@ from shared import require_env, setup_logging
 async def main(args: argparse.Namespace) -> None:
     env = require_env("META_API_KEY")
 
-    provider = MetaAIProvider(
+    provider = Meta(
         MetaConfig(
             api_key=env["META_API_KEY"],
             model=args.model,
@@ -79,8 +76,8 @@ def _parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Interactive Meta Muse CLI.")
     p.add_argument(
         "--model",
-        default=os.environ.get("META_MODEL", "muse-spark-1.3"),
-        help="Muse chat model id (e.g. muse-ember-1.0). Env: META_MODEL.",
+        default=os.environ.get("META_MODEL", "muse-ember-1.1"),
+        help="Muse chat model id (e.g. muse-ember-1.1). Env: META_MODEL.",
     )
     p.add_argument(
         "--effort",

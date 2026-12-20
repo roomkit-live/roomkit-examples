@@ -19,7 +19,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
         ),
         _ => return Err("usage: muse_chat PROMPT [IMAGE.png]".into()),
     };
-    let model = env::var("LLM_MODEL").unwrap_or_else(|_| "muse-ember-1.0".into());
+    let model = env::var("LLM_MODEL").unwrap_or_else(|_| "muse-ember-1.1".into());
     let provider = Meta::new(MetaConfig::new(env::var("META_API_KEY")?, model))?;
     let context = AiContext {
         messages: vec![message],

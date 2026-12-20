@@ -118,7 +118,7 @@ fn register_muse(
     id: ChannelId,
     mut options: AiChannelOptions,
 ) -> Result<(), ChannelError> {
-    let model = env::var("LLM_MODEL").unwrap_or_else(|_| "muse-ember-1.0".into());
+    let model = env::var("LLM_MODEL").unwrap_or_else(|_| "muse-ember-1.1".into());
     options.reasoning_effort = Some("minimal".into());
     kit.register_channel(AiChannel::new(id, muse(&model)?, options)?)?;
     println!("LLM | Meta | {model} | effort minimal");
