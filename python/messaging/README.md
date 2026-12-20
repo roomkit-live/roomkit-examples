@@ -5,6 +5,10 @@ Connect SMS, chat applications and other messaging channels. [All Python example
 Run from `roomkit-examples/python/`. Check the source for credentials, devices,
 extra software and arguments before running an example.
 
+The SMS webhook demo processes four sample messages offline.
+The Twilio and VoiceMeUp demos also run without network access or credentials.
+Use `--extra providers` to install the native bindings.
+
 The email examples each send one real message. Set `EMAIL_FROM` to a verified
 sender and `EMAIL_TO` to the intended recipient. Set `SENDGRID_API_KEY` for
 SendGrid or `ELASTIC_EMAIL_API_KEY` for Elastic Email.
@@ -32,14 +36,15 @@ SendGrid or `ELASTIC_EMAIL_API_KEY` for Elastic Email.
 | [rich_content_buttons](rich_content_buttons.py) | Rich content with buttons, cards, and quick replies | `uv run --locked python -m messaging.rich_content_buttons` |
 | [shared_sms_number](shared_sms_number.py) | One SMS number, many customers: each conversation stays its own | `uv run --locked python -m messaging.shared_sms_number` |
 | [sendgrid](sendgrid.py) | Send one real email with SendGrid and check its message ID | `uv run --locked --extra providers python -m messaging.sendgrid` |
+| [sms_webhooks](sms_webhooks.py) | Receive the same SMS through Twilio, Telnyx, Sinch and VoiceMeUp offline | `uv run --locked --extra providers python -m messaging.sms_webhooks` |
 | [sms_and_agents](sms_and_agents.py) | A colleague on SMS in the same Room as your coding agent | `uv run --locked --extra console python -m messaging.sms_and_agents` |
 | [teams_bot](teams_bot.py) | Microsoft Teams bot example — receive and echo messages via Bot Framework | `uv run --locked --extra teams python -m messaging.teams_bot` |
 | [teams_echo](teams_echo.py) | Microsoft Teams echo bot — minimal example using MockTeamsProvider | `uv run --locked python -m messaging.teams_echo` |
 | [telegram_bot](telegram_bot.py) | Telegram Bot example — parse Telegram updates and read the Bot API | `uv run --locked --extra telegram python -m messaging.telegram_bot` |
-| [twilio_whatsapp](twilio_whatsapp.py) | Twilio WhatsApp example — one Twilio number on SMS and on WhatsApp | `uv run --locked python -m messaging.twilio_whatsapp` |
+| [twilio_whatsapp](twilio_whatsapp.py) | Twilio WhatsApp example — one Twilio number on SMS and on WhatsApp | `uv run --locked --extra providers python -m messaging.twilio_whatsapp` |
 | [typing_indicators](typing_indicators.py) | Typing indicators with the realtime backend | `uv run --locked python -m messaging.typing_indicators` |
-| [voicemeup_sms](voicemeup_sms.py) | VoiceMeUp SMS example — parse an inbound VoiceMeUp webhook into a room | `uv run --locked python -m messaging.voicemeup_sms` |
-| [webhook_signature_verification](webhook_signature_verification.py) | Verifying a webhook signature before trusting its payload | `uv run --locked python -m messaging.webhook_signature_verification` |
+| [voicemeup_sms](voicemeup_sms.py) | VoiceMeUp SMS example — parse an inbound VoiceMeUp webhook into a room | `uv run --locked --extra providers python -m messaging.voicemeup_sms` |
+| [webhook_signature_verification](webhook_signature_verification.py) | Verifying a webhook signature before trusting its payload | `uv run --locked --extra providers python -m messaging.webhook_signature_verification` |
 | [websocket_streaming](websocket_streaming.py) | WebSocket streaming text delivery | `uv run --locked python -m messaging.websocket_streaming` |
 | [whatsapp_personal_neonize](whatsapp_personal_neonize.py) | WhatsApp Personal example — bidirectional messaging via neonize | `uv run --locked --extra whatsapp-personal python -m messaging.whatsapp_personal_neonize` |
 

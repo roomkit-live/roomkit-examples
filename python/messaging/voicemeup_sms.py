@@ -8,15 +8,15 @@ whatever the room then broadcasts to that channel goes out through
 ``provider.send``.
 
 Run with:
-    uv run --locked python -m messaging.voicemeup_sms
+    uv run --locked --extra providers python -m messaging.voicemeup_sms
 """
 
 from __future__ import annotations
 
 import asyncio
 
-from roomkit import InboundMessage, RoomKit, SMSChannel, WebSocketChannel
-from roomkit.providers.voicemeup import VoiceMeUpConfig, VoiceMeUpSMSProvider
+from roomkit import RoomKit, SMSChannel, WebSocketChannel
+from roomkit_providers.sms.voicemeup import VoiceMeUpConfig, VoiceMeUpSMS
 
 
 async def main() -> None:
@@ -27,7 +27,7 @@ async def main() -> None:
         from_number="+15145551234",
         environment="sandbox",
     )
-    provider = VoiceMeUpSMSProvider(config)
+    provider = VoiceMeUpSMS(config)
 
     # --- RoomKit setup -------------------------------------------------------
     kit = RoomKit()
@@ -40,7 +40,7 @@ async def main() -> None:
     await kit.attach_channel("demo-room", "sms-main")
     await kit.attach_channel("demo-room", "ws-agent")
 
-    print(f"Provider ready — base URL: {config.base_url}")
+    print(f"VoiceMeUp environment: {config.environment}")
     print(f"From number: {config.from_number}")
 
     # --- Simulate inbound webhook --------------------------------------------
@@ -53,7 +53,9 @@ async def main() -> None:
         "datetime_transmission": "2026-01-27T14:30:00Z",
     }
 
-    inbound: InboundMessage = provider.parse_inbound(raw_webhook, channel_id="sms-main")  # type: ignore[assignment]
+    inbound = provider.parse_inbound(raw_webhook, channel_id="sms-main")
+    if inbound is None:
+        raise RuntimeError("Expected a complete SMS in the demo payload")
     print(f"\nParsed inbound message from {inbound.sender_id}:")
     print(f"  Body: {inbound.content.body}")  # type: ignore[union-attr]
     print(f"  External ID: {inbound.external_id}")

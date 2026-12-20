@@ -12,7 +12,7 @@ and rejecting a request whose URL does not match.
 
 Run::
 
-    uv run --locked python -m messaging.webhook_signature_verification
+    uv run --locked --extra providers python -m messaging.webhook_signature_verification
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ import hashlib
 import hmac
 from urllib.parse import quote_plus
 
-from roomkit.providers.twilio import TwilioConfig, TwilioSMSProvider
+from roomkit_providers.sms.twilio import TwilioConfig, TwilioSMS
 
 WEBHOOK_URL = "https://example.com/webhooks/sms"
 AUTH_TOKEN = "example-auth-token-not-a-real-one"  # noqa: S105
@@ -47,7 +47,7 @@ def _twilio_signature(url: str, params: dict[str, str], token: str) -> str:
 
 
 async def main() -> None:
-    provider = TwilioSMSProvider(
+    provider = TwilioSMS(
         TwilioConfig(
             account_sid="ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
             auth_token=AUTH_TOKEN,
@@ -85,6 +85,8 @@ async def main() -> None:
 
     print("In a real endpoint, read the RAW body before any framework parses")
     print("it, and pass the PUBLIC url — behind a proxy, request.url is not it:")
+    print()
+    print("    from roomkit_providers.sms import extract_sms_meta")
     print()
     print('    @app.post("/webhooks/sms")')
     print("    async def inbound(request: Request):")

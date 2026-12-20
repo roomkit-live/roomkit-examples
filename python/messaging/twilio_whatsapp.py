@@ -6,7 +6,7 @@ example parses an SMS and a WhatsApp webhook from the same customer and routes
 them: each channel gets its own room, its binding naming the customer by the
 same E.164 number, so the WhatsApp room replies through
 ``TwilioWhatsAppProvider`` (which sends to ``whatsapp:+1...``) and the SMS room
-through ``TwilioSMSProvider``.
+through ``TwilioSMS``.
 
 Offline demo: no agent answers, so nothing is sent and no network call is
 made. To send for real, put your Twilio credentials and a WhatsApp-enabled
@@ -17,7 +17,7 @@ verifies ``X-Twilio-Signature`` with ``provider.verify_signature`` and picks
 the channel by the ``From`` prefix, as below.
 
 Run with:
-    uv run --locked python -m messaging.twilio_whatsapp
+    uv run --locked --extra providers python -m messaging.twilio_whatsapp
 """
 
 from __future__ import annotations
@@ -26,12 +26,8 @@ import asyncio
 
 from roomkit import RoomKit
 from roomkit.channels import SMSChannel, WhatsAppChannel
-from roomkit.providers.twilio import (
-    TwilioConfig,
-    TwilioSMSProvider,
-    TwilioWhatsAppProvider,
-    parse_twilio_webhook,
-)
+from roomkit.providers.twilio import TwilioConfig, TwilioWhatsAppProvider
+from roomkit_providers.sms.twilio import TwilioSMS, parse_twilio_webhook
 
 from shared import setup_logging
 
@@ -47,9 +43,10 @@ def channel_for(payload: dict[str, str]) -> str:
 
 
 async def main() -> None:
+    # The native SMS provider accepts the SDK config shared with its WhatsApp adapter.
     config = TwilioConfig(account_sid="ACdemo", auth_token="demo-token", from_number=BUSINESS)
     kit = RoomKit()
-    kit.register_channel(SMSChannel("sms", provider=TwilioSMSProvider(config)))
+    kit.register_channel(SMSChannel("sms", provider=TwilioSMS(config)))
     kit.register_channel(WhatsAppChannel("whatsapp", provider=TwilioWhatsAppProvider(config)))
 
     webhooks = [
