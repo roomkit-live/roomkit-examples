@@ -1,4 +1,7 @@
-"""Try a scheduled briefing with fixture data. Use --review or --live to decide locally."""
+"""Try a scheduled briefing with fixture data. Use --review or --live to decide locally.
+
+Include ``--extra providers`` when running with vLLM.
+"""
 
 import argparse
 import asyncio
@@ -99,9 +102,9 @@ async def chat(tool, store):
         TextContent,
         WebSocketChannel,
     )
-    from roomkit.providers.vllm import VLLMConfig, create_vllm_provider
+    from roomkit_providers.llm.vllm import VLLM, VLLMConfig
 
-    provider = create_vllm_provider(
+    provider = VLLM(
         VLLMConfig(
             base_url=os.environ["OPENAI_BASE_URL"],
             model=os.environ["OPENAI_MODEL"],

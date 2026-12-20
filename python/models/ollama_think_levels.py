@@ -29,7 +29,7 @@ succeeds (e.g. no Ollama server at ``OLLAMA_HOST``, or an unknown model).
 
 Run with:
     OLLAMA_HOST=http://localhost:11434 OLLAMA_MODEL=qwen3:8b \\
-        uv run --locked --extra ollama python -m models.ollama_think_levels
+        uv run --locked --extra providers python -m models.ollama_think_levels
 """
 
 from __future__ import annotations
@@ -38,14 +38,10 @@ import asyncio
 import os
 import sys
 import time
-from typing import Any
+from typing import Any, Literal
 
 from roomkit.providers.ai import AIContext, AIMessage  # noqa: E402
-from roomkit.providers.ollama import (  # noqa: E402
-    OllamaAIProvider,
-    OllamaConfig,
-    ThinkEffort,
-)
+from roomkit_providers.llm.ollama import Ollama, OllamaConfig  # noqa: E402
 
 from shared import setup_logging  # noqa: E402
 
@@ -60,6 +56,8 @@ _PROMPT = (
     "each box weigh? Solve step by step, then verify your answer."
 )
 
+type ThinkEffort = Literal["low", "medium", "high"]
+
 _LEVELS: list[tuple[str, bool | ThinkEffort | None]] = [
     ("off", False),
     ("default", True),
@@ -70,7 +68,7 @@ _LEVELS: list[tuple[str, bool | ThinkEffort | None]] = [
 
 
 async def _run_one(host: str, model: str, label: str, think: Any) -> dict[str, Any]:
-    provider = OllamaAIProvider(OllamaConfig(host=host, model=model, think=think))
+    provider = Ollama(OllamaConfig(host=host, model=model, think=think))
     try:
         t0 = time.monotonic()
         response = await provider.generate(

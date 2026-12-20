@@ -23,7 +23,7 @@ Speak French, English or any of the recogniser's 85+ languages: it detects
 the language and the model answers in it. Set VOICE_LANGUAGE to pin one.
 
 Requirements:
-    pip install roomkit[gemini,local-audio]
+    pip install "roomkit[gemini,local-audio]" roomkit-providers
 
 Run with:
     GEMINI_API_KEY=... uv run --locked --extra gemini --extra local-audio python -m voice.assistants.voice_gemini
@@ -46,11 +46,11 @@ import asyncio
 import os
 
 from roomkit import AIChannel, ChannelCategory, HookResult, HookTrigger, RoomKit, VoiceChannel
-from roomkit.providers.gemini import GeminiAIProvider, GeminiConfig
 from roomkit.voice import VoiceBackend
 from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.stt import GeminiTranscribeConfig, GeminiTranscribeProvider
 from roomkit.voice.tts import GeminiTTSConfig, GeminiTTSProvider
+from roomkit_providers.llm.gemini import Gemini, GeminiConfig
 
 from shared import require_env, run_until_stopped, setup_logging, voice_language
 
@@ -97,7 +97,7 @@ def build_channels(api_key: str, backend: VoiceBackend) -> tuple[VoiceChannel, A
 
     ai = AIChannel(
         "ai",
-        provider=GeminiAIProvider(
+        provider=Gemini(
             # "low" is the lowest thinking level 3.8 Flash takes: a voice reply
             # is not worth seconds of reasoning.
             GeminiConfig(api_key=api_key, model="gemini-3.8-flash", thinking_level="low")

@@ -15,7 +15,7 @@ Audio flows through the full pipeline:
   → sherpa-onnx STT → Local LLM → sherpa-onnx TTS → [Recorder tap] → Speaker
 
 Requirements:
-    pip install roomkit[local-audio,vllm,sherpa-onnx]
+    pip install "roomkit[local-audio,sherpa-onnx]" roomkit-providers
     Optional: roomkit[webrtc-aec] for AEC=webrtc, roomkit[smart-turn] for
     SMART_TURN=1
     A local LLM server — pick one:
@@ -124,7 +124,7 @@ Environment variables:
 
     --- Turn detection (optional) ---
     SMART_TURN          1 enables audio-native turn detection (smart-turn-v3.2-cpu)
-                        (default: 0). Requires: pip install roomkit[smart-turn]
+                        (default: 0). Requires: pip install "roomkit[smart-turn]" roomkit-providers
     SMART_TURN_THRESHOLD  Completion probability threshold 0-1 (default: 0.5)
 
     --- Other ---
@@ -149,7 +149,6 @@ from roomkit import (
     RoomKit,
     VoiceChannel,
 )
-from roomkit.providers.vllm import VLLMConfig, create_vllm_provider
 from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import (
     AudioPipelineConfig,
@@ -162,6 +161,7 @@ from roomkit.voice.pipeline import (
 )
 from roomkit.voice.stt import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
 from roomkit.voice.tts import SherpaOnnxTTSConfig, SherpaOnnxTTSProvider
+from roomkit_providers.llm.vllm import VLLM, VLLMConfig
 
 from shared import (
     env_bool,
@@ -371,7 +371,7 @@ async def main() -> None:
     # --- LLM (local via OpenAI-compatible API: Ollama, vLLM, etc.) ------------
     llm_model = env["LLM_MODEL"]
     llm_base_url = os.environ.get("LLM_BASE_URL", "http://localhost:11434/v1")
-    ai_provider = create_vllm_provider(
+    ai_provider = VLLM(
         VLLMConfig(
             model=llm_model,
             base_url=llm_base_url,

@@ -7,23 +7,23 @@ provider end-to-end before wiring it into a larger application.
 
 Examples:
     # Streaming chat with whatever the model's default for thinking is
-    uv run --locked --extra ollama python -m models.ollama_cli --model qwen3:8b
+    uv run --locked --extra providers python -m models.ollama_cli --model qwen3:8b
 
     # Force thinking off (fast non-reasoning behavior)
-    uv run --locked --extra ollama python -m models.ollama_cli --model qwen3:8b --no-think
+    uv run --locked --extra providers python -m models.ollama_cli --model qwen3:8b --no-think
 
     # Disable streaming (one big response at the end)
-    uv run --locked --extra ollama python -m models.ollama_cli --model qwen3:8b --no-stream
+    uv run --locked --extra providers python -m models.ollama_cli --model qwen3:8b --no-stream
 
     # Wire in MCP tools from a running server
-    uv run --locked --extra ollama python -m models.ollama_cli --model qwen3:8b \\
+    uv run --locked --extra providers python -m models.ollama_cli --model qwen3:8b \\
         --mcp http://localhost:8080/mcp
 
 Type a message at the prompt. ``/help`` lists commands. ``/quit`` (or ``quit``,
 ``exit``, Ctrl+D) exits.
 
 Run with:
-    uv run --locked --extra ollama python -m models.ollama_cli [flags]
+    uv run --locked --extra providers python -m models.ollama_cli [flags]
 """
 
 from __future__ import annotations
@@ -51,7 +51,7 @@ from roomkit.providers.ai import (  # noqa: E402
     StreamThinkingDelta,
     StreamToolCall,
 )
-from roomkit.providers.ollama import OllamaAIProvider, OllamaConfig  # noqa: E402
+from roomkit_providers.llm.ollama import Ollama, OllamaConfig  # noqa: E402
 
 from shared import setup_logging  # noqa: E402
 
@@ -217,7 +217,7 @@ async def _exec_tool(
 
 async def _run_turn(
     *,
-    provider: OllamaAIProvider,
+    provider: Ollama,
     history: list[AIMessage],
     system_prompt: str,
     tools: list[AITool],
@@ -299,7 +299,7 @@ async def _run_turn(
 
 
 async def _wrap_generate_as_stream(
-    provider: OllamaAIProvider, context: AIContext
+    provider: Ollama, context: AIContext
 ) -> AsyncIterator[StreamEvent]:
     """Adapter for --no-stream that still yields the same event types."""
     response = await provider.generate(context)
@@ -351,7 +351,7 @@ Anything else is sent to the model as a user message.
 async def _repl(args: argparse.Namespace) -> None:
     renderer = _Renderer()
 
-    provider = OllamaAIProvider(
+    provider = Ollama(
         OllamaConfig(
             host=args.host,
             model=args.model,

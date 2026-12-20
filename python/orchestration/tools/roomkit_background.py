@@ -4,6 +4,8 @@ Default: scripted models, real tools, completion and cancellation checks.
 --live: the same automatic checks with vLLM. --chat: interactive vLLM chat.
 --hold: explicitly pause code_outline until /release, useful for trying /cancel.
 The worker profile is registered once; RoomKit creates a new room per task.
+
+Include ``--extra providers`` when running with vLLM.
 """
 
 from __future__ import annotations
@@ -822,13 +824,13 @@ async def interactive(root, speaker, worker, held):
 
 
 def live_provider():
-    from roomkit.providers.vllm import VLLMConfig, create_vllm_provider
+    from roomkit_providers.llm.vllm import VLLM, VLLMConfig
 
     require(
         os.getenv("OPENAI_BASE_URL") and os.getenv("OPENAI_MODEL"),
         "set OPENAI_BASE_URL and OPENAI_MODEL for vLLM",
     )
-    return create_vllm_provider(
+    return VLLM(
         VLLMConfig(
             base_url=os.environ["OPENAI_BASE_URL"],
             model=os.environ["OPENAI_MODEL"],

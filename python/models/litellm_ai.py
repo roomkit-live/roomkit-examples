@@ -11,7 +11,7 @@ The proxy speaks the OpenAI Chat Completions API and normalises reasoning into
 the answer when ``show_thinking`` is on.
 
 Requires:
-    pip install roomkit[litellm]   (and roomkit[console] for colored output)
+    pip install roomkit roomkit-providers   (and roomkit[console] for colored output)
 
     A running LiteLLM proxy. Quickest start (no upstream key needed — the
     proxy mocks the response):
@@ -31,8 +31,8 @@ Environment:
     LITELLM_MODEL    — public model name as the proxy configures it
 
 Run with:
-    LITELLM_API_KEY=sk-... uv run --locked --extra litellm python -m models.litellm_ai --model mock-model
-    LITELLM_API_KEY=sk-... uv run --locked --extra litellm python -m models.litellm_ai --list-models
+    LITELLM_API_KEY=sk-... uv run --locked --extra providers python -m models.litellm_ai --model mock-model
+    LITELLM_API_KEY=sk-... uv run --locked --extra providers python -m models.litellm_ai --list-models
 
 Type a message at the prompt. Type ``quit`` (or Ctrl+D) to exit.
 """
@@ -44,12 +44,12 @@ import asyncio
 import os
 
 from roomkit import AIChannel, ChannelCategory, CLIChannel, RoomKit
-from roomkit.providers.litellm import LiteLLMAIProvider, LiteLLMConfig
+from roomkit_providers.llm.litellm import LiteLLM, LiteLLMConfig
 
 from shared import require_env, setup_logging
 
 
-async def list_models(provider: LiteLLMAIProvider) -> None:
+async def list_models(provider: LiteLLM) -> None:
     """Print the deployment's models with the metadata /model/info reports."""
     for model in await provider.list_models():
         window = f"{model.context_window:,} tokens" if model.context_window else "window unknown"
@@ -65,7 +65,7 @@ async def list_models(provider: LiteLLMAIProvider) -> None:
 async def main(args: argparse.Namespace) -> None:
     env = require_env("LITELLM_API_KEY")
 
-    provider = LiteLLMAIProvider(
+    provider = LiteLLM(
         LiteLLMConfig(
             api_key=env["LITELLM_API_KEY"],
             base_url=os.environ.get("LITELLM_BASE_URL", "http://localhost:4000"),

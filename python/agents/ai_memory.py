@@ -18,6 +18,7 @@ Run with:
 from __future__ import annotations
 
 import asyncio
+from contextlib import AsyncExitStack
 
 from roomkit import (
     AIChannel,
@@ -138,62 +139,65 @@ async def main() -> None:
     env = require_env("ANTHROPIC_API_KEY")
     api_key = env["ANTHROPIC_API_KEY"]
 
-    # Main provider for generation
-    main_provider = Anthropic(AnthropicConfig(api_key=api_key, model="claude-opus-5"))
+    async with AsyncExitStack() as stack:
+        # Main provider for generation
+        main_provider = Anthropic(AnthropicConfig(api_key=api_key, model="claude-opus-5"))
 
-    # Lightweight provider for summarization (Haiku — fast and cheap)
-    summary_provider = Anthropic(
-        AnthropicConfig(api_key=api_key, model="claude-haiku-5-5")
-    )
+        stack.push_async_callback(main_provider.close)
 
-    # Tier 2 keeps recent events within (half of what the turn leaves -
-    # summary_max_tokens) tokens but never fewer than min_events. With about
-    # 100 tokens and min_events=2, exactly the last question and answer stay
-    # verbatim, so the summarized part ends on an answer: one ending on a
-    # question gets it answered, not summarized. summary_max_tokens also
-    # leaves room for every city asked about so far.
-    memory = UsageReport(
-        SummarizingMemory(
-            inner=SlidingWindowMemory(max_events=MAX_EVENTS),
-            provider=summary_provider,
-            max_context_tokens=WINDOW,
-            tier1_ratio=TIER1_RATIO,
-            tier2_ratio=TIER2_RATIO,
-            summary_max_tokens=400,
-            min_events=2,
+        # Lightweight provider for summarization (Haiku — fast and cheap)
+        summary_provider = Anthropic(
+            AnthropicConfig(api_key=api_key, model="claude-haiku-5-5")
         )
-    )
 
-    kit = RoomKit()
+        stack.push_async_callback(summary_provider.close)
 
-    cli = CLIChannel("cli")
-    ai = AIChannel(
-        "ai-assistant",
-        provider=main_provider,
-        system_prompt="You are a helpful assistant.",
-        memory=memory,
-    )
+        # Tier 2 keeps recent events within (half of what the turn leaves -
+        # summary_max_tokens) tokens but never fewer than min_events. With about
+        # 100 tokens and min_events=2, exactly the last question and answer stay
+        # verbatim, so the summarized part ends on an answer: one ending on a
+        # question gets it answered, not summarized. summary_max_tokens also
+        # leaves room for every city asked about so far.
+        memory = UsageReport(
+            SummarizingMemory(
+                inner=SlidingWindowMemory(max_events=MAX_EVENTS),
+                provider=summary_provider,
+                max_context_tokens=WINDOW,
+                tier1_ratio=TIER1_RATIO,
+                tier2_ratio=TIER2_RATIO,
+                summary_max_tokens=400,
+                min_events=2,
+            )
+        )
 
-    kit.register_channel(cli)
-    kit.register_channel(ai)
+        kit = await stack.enter_async_context(RoomKit())
 
-    await kit.create_room(room_id="memory-room")
-    await kit.attach_channel("memory-room", "cli")
-    await kit.attach_channel("memory-room", "ai-assistant", category=ChannelCategory.INTELLIGENCE)
+        cli = CLIChannel("cli")
+        ai = AIChannel(
+            "ai-assistant",
+            provider=main_provider,
+            system_prompt="You are a helpful assistant.",
+            memory=memory,
+        )
 
-    await cli.run(
-        kit,
-        room_id="memory-room",
-        welcome=(
-            "\nMemory demo — SummarizingMemory compresses old messages.\n"
-            "The window is 1,300 tokens, about 1,000 of them left to the history:\n"
-            "past half of that, older exchanges are summarized by Haiku, so\n"
-            "compression triggers after a few exchanges.\n"
-            "Context usage (and each summary) is shown after each turn.\n"
-        ),
-    )
+        kit.register_channel(cli)
+        kit.register_channel(ai)
 
-    await kit.close()
+        await kit.create_room(room_id="memory-room")
+        await kit.attach_channel("memory-room", "cli")
+        await kit.attach_channel("memory-room", "ai-assistant", category=ChannelCategory.INTELLIGENCE)
+
+        await cli.run(
+            kit,
+            room_id="memory-room",
+            welcome=(
+                "\nMemory demo — SummarizingMemory compresses old messages.\n"
+                "The window is 1,300 tokens, about 1,000 of them left to the history:\n"
+                "past half of that, older exchanges are summarized by Haiku, so\n"
+                "compression triggers after a few exchanges.\n"
+                "Context usage (and each summary) is shown after each turn.\n"
+            ),
+        )
 
 
 if __name__ == "__main__":

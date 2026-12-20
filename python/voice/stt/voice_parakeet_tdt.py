@@ -11,7 +11,7 @@ Audio pipeline:
   Mic → [Denoiser] → VAD → Parakeet TDT STT → Local LLM → TTS → Speaker
 
 Prerequisites:
-    pip install roomkit[local-audio,vllm,sherpa-onnx]
+    pip install "roomkit[local-audio,sherpa-onnx]" roomkit-providers
 
 Models (download once, while online; Parakeet is about 490 MB):
     python -m roomkit.local_models download parakeet-tdt-0.6b-v3-int8 ten-vad \\
@@ -52,7 +52,6 @@ from roomkit import (
     RoomKit,
     VoiceChannel,
 )
-from roomkit.providers.vllm import VLLMConfig, create_vllm_provider
 from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import (
     AudioPipelineConfig,
@@ -63,6 +62,7 @@ from roomkit.voice.pipeline import (
 )
 from roomkit.voice.stt import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
 from roomkit.voice.tts import SherpaOnnxTTSConfig, SherpaOnnxTTSProvider
+from roomkit_providers.llm.vllm import VLLM, VLLMConfig
 
 from shared import (
     require_env,
@@ -143,7 +143,7 @@ async def main() -> None:
     tts = SherpaOnnxTTSProvider(tts_config)
 
     # --- LLM (local via OpenAI-compatible API) --------------------------------
-    ai_provider = create_vllm_provider(
+    ai_provider = VLLM(
         VLLMConfig(
             model=env["LLM_MODEL"],
             base_url=os.environ.get("LLM_BASE_URL", "http://localhost:11434/v1"),

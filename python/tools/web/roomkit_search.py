@@ -6,6 +6,8 @@ model. --service exa, ollama or openai enables a real search service independent
 this application and explicitly passed to the backend, never by the tools.
 OpenAI requires OPENAI_SEARCH_API_KEY and OPENAI_SEARCH_MODEL, separate from
 the vLLM connection. --service fixture-openai tests Responses locally without a key.
+
+Include ``--extra providers`` when running with vLLM.
 """
 
 from __future__ import annotations
@@ -398,11 +400,11 @@ def cli(argv=None):
         parser.error("Set OPENAI_SEARCH_API_KEY and OPENAI_SEARCH_MODEL for OpenAI search")
     provider = None
     if args.live:
-        from roomkit.providers.vllm import VLLMConfig, create_vllm_provider
+        from roomkit_providers.llm.vllm import VLLM, VLLMConfig
 
         if not os.getenv("OPENAI_BASE_URL") or not os.getenv("OPENAI_MODEL"):
             parser.error("Set OPENAI_BASE_URL and OPENAI_MODEL for live mode")
-        provider = create_vllm_provider(
+        provider = VLLM(
             VLLMConfig(
                 base_url=os.environ["OPENAI_BASE_URL"],
                 model=os.environ["OPENAI_MODEL"],

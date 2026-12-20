@@ -8,7 +8,7 @@ Audio flow:
     Mic -> [Pipeline] -> VAD -> STT -> LLM -> Qwen3-TTS (voice clone) -> Speaker
 
 Requirements:
-    pip install roomkit[local-audio,openai,sherpa-onnx,qwen-tts]
+    pip install "roomkit[local-audio,openai,sherpa-onnx,qwen-tts]" roomkit-providers
 
     System dependencies:
     - CUDA GPU with 4GB+ VRAM (for Qwen3-TTS 1.7B model)
@@ -69,11 +69,11 @@ from roomkit import (
     RoomKit,
     VoiceChannel,
 )
-from roomkit.providers.vllm import VLLMConfig, create_vllm_provider
 from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import AudioPipelineConfig, SherpaOnnxVADConfig, SherpaOnnxVADProvider
 from roomkit.voice.stt import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
 from roomkit.voice.tts import Qwen3TTSConfig, Qwen3TTSProvider, Qwen3VoiceCloneConfig
+from roomkit_providers.llm.vllm import VLLM, VLLMConfig
 
 from shared import (
     require_env,
@@ -152,7 +152,7 @@ async def main() -> None:
     # --- LLM (local via OpenAI-compatible API) --------------------------------
     llm_model = env["LLM_MODEL"]
     llm_base_url = os.environ.get("LLM_BASE_URL", "http://localhost:11434/v1")
-    ai_provider = create_vllm_provider(
+    ai_provider = VLLM(
         VLLMConfig(
             model=llm_model,
             base_url=llm_base_url,

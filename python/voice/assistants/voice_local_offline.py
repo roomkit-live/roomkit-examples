@@ -9,7 +9,7 @@ knows their files, pinned to their SHA-256, and downloads them once.
     Mic → RNNoise → TEN-VAD → zipformer STT → Smart Turn → SmolLM2 → Kokoro → Speaker
 
 Requirements:
-    pip install roomkit[sherpa-onnx,smart-turn,llamacpp,rnnoise,local-audio]
+    pip install "roomkit[sherpa-onnx,smart-turn,rnnoise,local-audio]" roomkit-providers
 
 Once, while online (about 220 MB):
     python -m roomkit.local_models download \\
@@ -41,7 +41,6 @@ import asyncio
 import os
 
 from roomkit import Agent, ChannelCategory, HookResult, HookTrigger, RoomKit, VoiceChannel
-from roomkit.providers.llamacpp import LlamaCppAIProvider, LlamaCppConfig
 from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import (
     AudioPipelineConfig,
@@ -52,6 +51,7 @@ from roomkit.voice.pipeline import (
 from roomkit.voice.pipeline.turn import SmartTurnConfig, SmartTurnDetector
 from roomkit.voice.stt import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
 from roomkit.voice.tts import SherpaOnnxTTSConfig, SherpaOnnxTTSProvider
+from roomkit_providers.llm.llamacpp import LlamaCpp, LlamaCppConfig
 
 from shared import require_local_models, run_until_stopped, setup_logging
 
@@ -92,7 +92,7 @@ async def main() -> None:
     stt, tts = build_speech()
     pipeline = build_pipeline()
     # CPU on purpose: the point is a loop that needs no GPU anywhere.
-    llm = LlamaCppAIProvider(
+    llm = LlamaCpp(
         LlamaCppConfig(
             model=os.environ.get("LLM_MODEL", "bartowski/SmolLM2-135M-Instruct-GGUF:Q8_0"),
             max_tokens=80,

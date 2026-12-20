@@ -13,7 +13,7 @@ is ready, it's injected into the advisor's context and shared on the next turn.
     SIP Call → VoiceChannel → Triage → Advisor → (background: Insurance lookup)
 
 Requirements:
-    pip install roomkit[sip,gemini,deepgram,elevenlabs,sherpa-onnx]
+    pip install "roomkit[sip,gemini,deepgram,elevenlabs,sherpa-onnx]" roomkit-providers
 
 Models (download once, while online):
     python -m roomkit.local_models download ten-vad
@@ -58,12 +58,12 @@ from roomkit import (
 )
 from roomkit.memory import SlidingWindowMemory
 from roomkit.orchestration import HandoffMemoryProvider
-from roomkit.providers.gemini import GeminiAIProvider, GeminiConfig
 from roomkit.tasks import DelegateHandler, build_delegate_tool, setup_delegation
 from roomkit.voice.backends import SIPVoiceBackend
 from roomkit.voice.pipeline import AudioPipelineConfig, SherpaOnnxVADConfig, SherpaOnnxVADProvider
 from roomkit.voice.stt import DeepgramConfig, DeepgramSTTProvider
 from roomkit.voice.tts import ElevenLabsConfig, ElevenLabsTTSProvider, StripInternalTags
+from roomkit_providers.llm.gemini import Gemini, GeminiConfig
 
 from shared import (
     require_env,
@@ -169,7 +169,7 @@ async def main() -> None:
 
     triage = Agent(
         "agent-triage",
-        provider=GeminiAIProvider(gemini_config),
+        provider=Gemini(gemini_config),
         role="Triage receptionist",
         description="Routes callers to the right financial specialist",
         voice=VOICE_TRIAGE,
@@ -195,7 +195,7 @@ async def main() -> None:
 
     advisor = Agent(
         "agent-advisor",
-        provider=GeminiAIProvider(gemini_config),
+        provider=Gemini(gemini_config),
         role="Portfolio advisor",
         description="Provides financial and investment advice",
         voice=VOICE_ADVISOR,
@@ -216,7 +216,7 @@ async def main() -> None:
 
     insurance = Agent(
         "agent-insurance",
-        provider=GeminiAIProvider(gemini_config),
+        provider=Gemini(gemini_config),
         role="Insurance data specialist",
         description="Looks up client insurance policy details",
         system_prompt=(

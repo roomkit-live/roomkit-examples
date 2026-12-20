@@ -101,8 +101,6 @@ from roomkit import (
 )
 from roomkit.local_models import is_downloaded
 from roomkit.providers.ai import AIProvider
-from roomkit.providers.llamacpp import LlamaCppAIProvider, LlamaCppConfig
-from roomkit.providers.ollama import OllamaAIProvider, OllamaConfig
 from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import (
     AECProvider,
@@ -122,6 +120,8 @@ from roomkit.voice.tts import (
     VuiTTSProvider,
     VuiVoice,
 )
+from roomkit_providers.llm.llamacpp import LlamaCpp, LlamaCppConfig
+from roomkit_providers.llm.ollama import Ollama, OllamaConfig
 
 from shared import (
     build_debug_taps,
@@ -193,7 +193,7 @@ def build_llm() -> AIProvider:
     """The local LLM: llama.cpp run by RoomKit, or an Ollama server."""
     max_tokens = int(os.environ.get("LLM_MAX_TOKENS", "200"))
     if os.environ.get("LLM_BACKEND", "llamacpp") == "ollama":
-        return OllamaAIProvider(
+        return Ollama(
             OllamaConfig(
                 host=os.environ.get("OLLAMA_HOST", "http://localhost:11434"),
                 model=os.environ.get("LLM_MODEL", "qwen3:4b-instruct"),
@@ -201,7 +201,7 @@ def build_llm() -> AIProvider:
                 think=False,
             )
         )
-    return LlamaCppAIProvider(
+    return LlamaCpp(
         LlamaCppConfig(
             model=os.environ.get("LLM_MODEL", "unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M"),
             max_tokens=max_tokens,
@@ -212,7 +212,7 @@ def build_llm() -> AIProvider:
 
 async def start_llm(provider: AIProvider) -> None:
     """Load a llama.cpp model before the first word; an Ollama server is already up."""
-    if isinstance(provider, LlamaCppAIProvider):
+    if isinstance(provider, LlamaCpp):
         await provider.start()
 
 

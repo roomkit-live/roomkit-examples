@@ -13,16 +13,16 @@ returned by Chat Completions. List the catalog with ``models/list_models.py``.
 For Grok *voice* (speech-to-speech), see ``XAIRealtimeProvider`` instead.
 
 Requires:
-    pip install roomkit[xai]   (and roomkit[console] for colored output)
+    pip install roomkit roomkit-providers   (and roomkit[console] for colored output)
 
 Environment:
     XAI_API_KEY  — your xAI API key (https://console.x.ai)
     XAI_MODEL    — model id (default: grok-4.7)
 
 Run with:
-    XAI_API_KEY=xai-... uv run --locked --extra xai python -m models.xai_ai
-    XAI_API_KEY=xai-... uv run --locked --extra xai python -m models.xai_ai --model grok-4.3
-    XAI_API_KEY=xai-... uv run --locked --extra xai python -m models.xai_ai --effort low
+    XAI_API_KEY=xai-... uv run --locked --extra providers python -m models.xai_ai
+    XAI_API_KEY=xai-... uv run --locked --extra providers python -m models.xai_ai --model grok-4.3
+    XAI_API_KEY=xai-... uv run --locked --extra providers python -m models.xai_ai --effort low
 
 Type a message at the prompt. Type ``quit`` (or Ctrl+D) to exit.
 """
@@ -34,7 +34,7 @@ import asyncio
 import os
 
 from roomkit import AIChannel, ChannelCategory, CLIChannel, RoomKit
-from roomkit.providers.xai import XAIAIProvider, XAIConfig
+from roomkit_providers.llm.xai import XAI, XAIConfig
 
 from shared import require_env, setup_logging
 
@@ -42,7 +42,7 @@ from shared import require_env, setup_logging
 async def main(args: argparse.Namespace) -> None:
     env = require_env("XAI_API_KEY")
 
-    provider = XAIAIProvider(
+    provider = XAI(
         XAIConfig(
             api_key=env["XAI_API_KEY"],
             model=args.model,

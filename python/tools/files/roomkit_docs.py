@@ -2,6 +2,8 @@
 
 No plan or delegation tools are enabled. Their documentation is reference material.
 The file catalogue is a snapshot; create a new FileDocs backend to refresh it.
+
+Include ``--extra providers`` when running with vLLM.
 """
 
 import argparse
@@ -92,9 +94,9 @@ class ScriptedReader(MockAIProvider):
 
 
 def live_provider():
-    from roomkit.providers.vllm import VLLMConfig, create_vllm_provider
+    from roomkit_providers.llm.vllm import VLLM, VLLMConfig
 
-    return create_vllm_provider(
+    return VLLM(
         VLLMConfig(
             base_url=os.environ["OPENAI_BASE_URL"],
             model=os.environ["OPENAI_MODEL"],

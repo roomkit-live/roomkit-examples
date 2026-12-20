@@ -51,9 +51,6 @@ from roomkit import (
     WebSocketChannel,
 )
 from roomkit.providers.ai import AIContext, AIMessage, AIProvider, MockAIProvider
-from roomkit.providers.gemini import GeminiAIProvider, GeminiConfig
-from roomkit.providers.ollama import OllamaAIProvider, OllamaConfig
-from roomkit.providers.openai import OpenAIAIProvider, OpenAIConfig
 from roomkit.video import (
     GeminiVisionConfig,
     GeminiVisionProvider,
@@ -116,8 +113,10 @@ _URGENCY = {"urgent": True, "reason": "Threatens to cancel today."}
 def build_provider(name: str) -> AIProvider:
     """The provider named on the command line; the mock needs no key."""
     if name == "gemini":
+        from roomkit_providers.llm.gemini import Gemini, GeminiConfig
+
         env = require_env("GEMINI_API_KEY")
-        return GeminiAIProvider(GeminiConfig(api_key=env["GEMINI_API_KEY"]))
+        return Gemini(GeminiConfig(api_key=env["GEMINI_API_KEY"]))
     if name == "anthropic":
         from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
@@ -126,10 +125,14 @@ def build_provider(name: str) -> AIProvider:
             AnthropicConfig(api_key=env["ANTHROPIC_API_KEY"], model="claude-opus-5")
         )
     if name == "openai":
+        from roomkit_providers.llm.openai import OpenAI, OpenAIConfig
+
         env = require_env("OPENAI_API_KEY")
-        return OpenAIAIProvider(OpenAIConfig(api_key=env["OPENAI_API_KEY"], model="gpt-6.2-sol"))
+        return OpenAI(OpenAIConfig(api_key=env["OPENAI_API_KEY"], model="gpt-6.2-sol"))
     if name == "ollama":
-        return OllamaAIProvider(OllamaConfig())
+        from roomkit_providers.llm.ollama import Ollama, OllamaConfig
+
+        return Ollama(OllamaConfig())
     # One scripted answer per call, in the order the sections make them.
     answers = [_TRIAGE, _TRIAGE, _URGENCY]
     return MockAIProvider([json.dumps(a) for a in answers], response_schema=True)

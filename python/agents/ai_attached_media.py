@@ -26,6 +26,7 @@ import argparse
 import asyncio
 import struct
 import zlib
+from contextlib import AsyncExitStack
 
 from roomkit import (
     AIChannel,
@@ -157,15 +158,15 @@ async def report_store(kit: RoomKit) -> None:
 async def main(provider_name: str) -> None:
     files = FileStore()
     provider = provider_for(provider_name)
-    kit = await build_kit(files, provider)
-    try:
+    async with AsyncExitStack() as stack:
+        stack.push_async_callback(provider.close)
+        kit = await build_kit(files, provider)
+        stack.push_async_callback(kit.close)
         file_id = files.upload("room", "swatch-42", red_square_png())
         await converse(kit, file_id)
         if isinstance(provider, MockAIProvider):
             report_images_sent(provider)
         await report_store(kit)
-    finally:
-        await kit.close()
 
 
 if __name__ == "__main__":

@@ -2,6 +2,8 @@
 
 The memory store survives turns in this process only. /plans shows actual state;
 quit closes the conversation. Plan changes do not execute the described work.
+
+Include ``--extra providers`` when running with vLLM.
 """
 
 import argparse
@@ -130,9 +132,9 @@ class ScriptedPlanner(MockAIProvider):
 
 
 def live_provider():
-    from roomkit.providers.vllm import VLLMConfig, create_vllm_provider
+    from roomkit_providers.llm.vllm import VLLM, VLLMConfig
 
-    return create_vllm_provider(
+    return VLLM(
         VLLMConfig(
             base_url=os.environ["OPENAI_BASE_URL"],
             model=os.environ["OPENAI_MODEL"],

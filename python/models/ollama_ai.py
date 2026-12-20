@@ -1,6 +1,6 @@
 """Ollama AI example — AI-powered assistant via Ollama's native API.
 
-Uses ``roomkit.providers.ollama.OllamaAIProvider`` rather than the
+Uses ``roomkit_providers.llm.ollama.Ollama`` rather than the
 OpenAI-compatible shim, so the model's ``think`` parameter and the
 streamed ``thinking`` field actually work. Wires the provider into a
 :class:`roomkit.CLIChannel` with ``show_thinking=True`` so reasoning
@@ -13,12 +13,12 @@ through RoomKit's channel pipeline.
 
 Run with:
     OLLAMA_HOST=http://localhost:11434 OLLAMA_MODEL=qwen3:8b \\
-        uv run --locked --extra ollama python -m models.ollama_ai
+        uv run --locked --extra providers python -m models.ollama_ai
 
 Set ``CONSOLE=1`` for the branded console mode (startup banner with the
 RoomKit version and model, progressive Markdown, styled tool activity)::
 
-    CONSOLE=1 uv run --locked --extra ollama python -m models.ollama_ai
+    CONSOLE=1 uv run --locked --extra providers --extra console python -m models.ollama_ai
 
 Set ``OLLAMA_API_KEY`` to authenticate against a protected endpoint
 (Ollama Cloud/Turbo, or a self-hosted server behind a Bearer-checking
@@ -35,6 +35,7 @@ from __future__ import annotations
 
 import asyncio
 import os
+from typing import Literal
 
 from roomkit import (
     AIChannel,
@@ -42,11 +43,13 @@ from roomkit import (
     CLIChannel,
     RoomKit,
 )
-from roomkit.providers.ollama import OllamaAIProvider, OllamaConfig, ThinkEffort
+from roomkit_providers.llm.ollama import Ollama, OllamaConfig
 
 from shared import console_enabled, env_bool, setup_logging  # noqa: E402
 
 setup_logging("ollama_ai")
+
+type ThinkEffort = Literal["low", "medium", "high"]
 
 _EFFORT_MAP: dict[str, ThinkEffort] = {"low": "low", "medium": "medium", "high": "high"}
 
@@ -64,12 +67,11 @@ async def main() -> None:
     effort: ThinkEffort | None = _EFFORT_MAP.get(os.environ.get("OLLAMA_THINK", "").strip().lower())
     thinking_budget = 4096 if think_on else 0
 
-    # api_key=None when unset → the SDK still honors OLLAMA_API_KEY itself.
     # Pass it explicitly here to show how a key from a secret manager would
     # flow into the provider config. `or None` collapses an exported-but-empty
     # var to the clean no-auth path instead of an empty Bearer header.
     api_key = os.environ.get("OLLAMA_API_KEY") or None
-    provider = OllamaAIProvider(OllamaConfig(host=host, model=model, think=effort, api_key=api_key))
+    provider = Ollama(OllamaConfig(host=host, model=model, think=effort, api_key=api_key))
 
     kit = RoomKit()
 

@@ -8,7 +8,7 @@ Audio flow:
     Mic -> [Pipeline] -> VAD -> STT -> LLM -> NeuTTS (voice clone) -> Speaker
 
 Requirements:
-    pip install roomkit[local-audio,vllm,sherpa-onnx,neutts]
+    pip install "roomkit[local-audio,sherpa-onnx,neutts]" roomkit-providers
 
     System dependencies:
     - espeak-ng (required by neutts for phonemization)
@@ -73,11 +73,11 @@ from roomkit import (
     RoomKit,
     VoiceChannel,
 )
-from roomkit.providers.vllm import VLLMConfig, create_vllm_provider
 from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import AudioPipelineConfig, SherpaOnnxVADConfig, SherpaOnnxVADProvider
 from roomkit.voice.stt import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
 from roomkit.voice.tts import NeuTTSConfig, NeuTTSProvider, NeuTTSVoiceConfig
+from roomkit_providers.llm.vllm import VLLM, VLLMConfig
 
 from shared import (
     require_env,
@@ -170,7 +170,7 @@ async def main() -> None:
     # --- LLM (local via OpenAI-compatible API) --------------------------------
     llm_model = env["LLM_MODEL"]
     llm_base_url = os.environ.get("LLM_BASE_URL", "http://localhost:11434/v1")
-    ai_provider = create_vllm_provider(
+    ai_provider = VLLM(
         VLLMConfig(
             model=llm_model,
             base_url=llm_base_url,

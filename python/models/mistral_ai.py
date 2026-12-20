@@ -11,16 +11,16 @@ return reasoning as structured *thinking* chunks; the AIChannel's
 turns it off.
 
 Requires:
-    pip install roomkit[mistral]   (and roomkit[console] for colored output)
+    pip install roomkit roomkit-providers   (and roomkit[console] for colored output)
 
 Environment:
     MISTRAL_API_KEY   — your Mistral API key
     MISTRAL_MODEL     — model id (default: mistral-medium-3-5)
 
 Run with:
-    MISTRAL_API_KEY=... uv run --locked --extra mistral python -m models.mistral_ai
-    MISTRAL_API_KEY=... uv run --locked --extra mistral python -m models.mistral_ai --model mistral-small-latest
-    MISTRAL_API_KEY=... uv run --locked --extra mistral python -m models.mistral_ai --no-think
+    MISTRAL_API_KEY=... uv run --locked --extra providers python -m models.mistral_ai
+    MISTRAL_API_KEY=... uv run --locked --extra providers python -m models.mistral_ai --model mistral-small-latest
+    MISTRAL_API_KEY=... uv run --locked --extra providers python -m models.mistral_ai --no-think
 
 Type a message at the prompt. Type ``quit`` (or Ctrl+D) to exit.
 """
@@ -32,7 +32,7 @@ import asyncio
 import os
 
 from roomkit import AIChannel, ChannelCategory, CLIChannel, RoomKit
-from roomkit.providers.mistral import MistralAIProvider, MistralConfig
+from roomkit_providers.llm.mistral import Mistral, MistralConfig
 
 from shared import require_env, setup_logging
 
@@ -40,7 +40,7 @@ from shared import require_env, setup_logging
 async def main(args: argparse.Namespace) -> None:
     env = require_env("MISTRAL_API_KEY")
 
-    provider = MistralAIProvider(MistralConfig(api_key=env["MISTRAL_API_KEY"], model=args.model))
+    provider = Mistral(MistralConfig(api_key=env["MISTRAL_API_KEY"], model=args.model))
 
     kit = RoomKit()
 

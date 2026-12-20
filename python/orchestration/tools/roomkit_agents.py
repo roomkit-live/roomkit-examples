@@ -3,6 +3,8 @@
 Default: scripted providers with real RoomKit and Rust reads. --live uses vLLM;
 --chat is interactive. --dynamic selects the host resolver. Each delegation
 creates a new agent instance; follow-ups retain its conversation and configuration.
+
+Include ``--extra providers`` when running with vLLM.
 """
 
 from __future__ import annotations
@@ -131,11 +133,11 @@ class ScriptedSpeaker(MockAIProvider):
 
 
 def live_provider():
-    from roomkit.providers.vllm import VLLMConfig, create_vllm_provider
+    from roomkit_providers.llm.vllm import VLLM, VLLMConfig
 
     if not os.getenv("OPENAI_BASE_URL") or not os.getenv("OPENAI_MODEL"):
         raise RuntimeError("set OPENAI_BASE_URL and OPENAI_MODEL for vLLM")
-    return create_vllm_provider(
+    return VLLM(
         VLLMConfig(
             base_url=os.environ["OPENAI_BASE_URL"],
             model=os.environ["OPENAI_MODEL"],

@@ -1,7 +1,7 @@
 """Cerebras assistant using RoomKit's shared OpenAI-compatible transport.
 
 Run with:
-    CEREBRAS_API_KEY=... uv run --extra cerebras python -m models.cerebras_ai
+    CEREBRAS_API_KEY=... uv run --extra providers python -m models.cerebras_ai
 
 Optionally set CEREBRAS_MODEL and CEREBRAS_REASONING_EFFORT. GPT OSS accepts
 low/medium/high; qwen-3.8-27b also accepts none for shorter response latency.
@@ -13,17 +13,17 @@ import asyncio
 import logging
 import os
 import sys
+from contextlib import AsyncExitStack
 
 from roomkit import (
     AIChannel,
-    CerebrasAIProvider,
-    CerebrasConfig,
     InboundMessage,
     RoomEvent,
     RoomKit,
     TextContent,
     WebSocketChannel,
 )
+from roomkit_providers.llm.cerebras import Cerebras, CerebrasConfig
 
 from shared import require_env
 
@@ -32,14 +32,16 @@ logger = logging.getLogger("roomkit.examples.cerebras")
 
 async def main() -> None:
     env = require_env("CEREBRAS_API_KEY")
-    provider = CerebrasAIProvider(
+    provider = Cerebras(
         CerebrasConfig(
             api_key=env["CEREBRAS_API_KEY"],
             model=os.environ.get("CEREBRAS_MODEL", "gpt-oss-120b"),
             reasoning_effort=os.environ.get("CEREBRAS_REASONING_EFFORT", "low"),
         )
     )
-    async with RoomKit() as kit:
+    async with AsyncExitStack() as stack:
+        stack.push_async_callback(provider.close)
+        kit = await stack.enter_async_context(RoomKit())
         ws = WebSocketChannel("user")
         kit.register_channel(ws)
         kit.register_channel(

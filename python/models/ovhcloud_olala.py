@@ -3,13 +3,13 @@
 Olala 1.0 mini is OVHcloud's open-weights model (Apache 2.0, 6.8B parameters
 with about 1B active per token, 32K context, reasoning and tool calling).
 OVHcloud AI Endpoints serves it behind an OpenAI-compatible API, so RoomKit
-talks to it with ``OpenAIAIProvider`` and a ``base_url``. (Ollama and upstream
+talks to it with ``OpenAI`` and a ``base_url``. (Ollama and upstream
 llama.cpp do not load the model yet.)
 
 Create a key in the OVHcloud control panel (Public Cloud > AI Endpoints > API
 keys), then run:
 
-    OVH_AI_ENDPOINTS_ACCESS_TOKEN=... uv run --locked --extra openai python -m models.ovhcloud_olala
+    OVH_AI_ENDPOINTS_ACCESS_TOKEN=... uv run --locked --extra providers python -m models.ovhcloud_olala
 
 Try:
     - "Quelle heure est-il ?"
@@ -41,7 +41,7 @@ from roomkit import (  # noqa: E402
     RoomKit,
 )
 from roomkit.providers.ai import AITool  # noqa: E402
-from roomkit.providers.openai import OpenAIAIProvider, OpenAIConfig  # noqa: E402
+from roomkit_providers.llm.openai import OpenAI, OpenAIConfig  # noqa: E402
 
 from shared import console_enabled, log_tool_call, require_env, setup_logging  # noqa: E402
 
@@ -84,7 +84,7 @@ async def run_tool(name: str, arguments: dict[str, Any]) -> str:
 
 async def main() -> None:
     env = require_env("OVH_AI_ENDPOINTS_ACCESS_TOKEN")
-    provider = OpenAIAIProvider(
+    provider = OpenAI(
         OpenAIConfig(
             api_key=env["OVH_AI_ENDPOINTS_ACCESS_TOKEN"],
             base_url=BASE_URL,

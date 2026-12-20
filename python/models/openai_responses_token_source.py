@@ -11,10 +11,10 @@ are renewed, not a key fixed at startup. Shows:
   in the source's own words, and the provider never falls back to a key
 - a failure that repeats a token: the token is replaced by ``[***]``
 
-Runs without a key: a MockTransport stands in for the endpoint.
+Runs without a key: a loopback server stands in for the endpoint.
 
 Run with:
-    uv run --locked --extra openai python -m models.openai_responses_token_source
+    uv run --locked --extra providers python -m models.openai_responses_token_source
 """
 
 from __future__ import annotations
@@ -23,11 +23,10 @@ import asyncio
 import json
 from typing import Any
 
-import httpx2
 from roomkit import AIChannel, ChannelCategory, InboundMessage, RoomKit, TextContent
 from roomkit.channels import WebSocketChannel
 from roomkit.providers.ai import AIContext, AIMessage, AITool, ProviderError
-from roomkit.providers.openai import OpenAIAIProvider, OpenAIConfig
+from roomkit_providers.llm.openai import OpenAI, OpenAIConfig
 
 from shared import setup_logging
 
@@ -55,9 +54,9 @@ class Account:
         return f"user-token-{self.renewals:04d}"
 
 
-def stream(*events: dict[str, Any]) -> httpx2.Response:
+def stream(*events: dict[str, Any]) -> bytes:
     body = "".join(f"data: {json.dumps(event)}\n\n" for event in events)
-    return httpx2.Response(200, text=body, headers={"content-type": "text/event-stream"})
+    return body.encode()
 
 
 def completed(*output: dict[str, Any]) -> dict[str, Any]:
@@ -80,14 +79,36 @@ SAID = {
 }
 
 
-def endpoint(request: httpx2.Request) -> httpx2.Response:
-    """A Responses endpoint: a call first, then the answer once it has the
-    result; a request that sends back an expired token is told so."""
-    body = json.loads(request.content)
-    token = request.headers["authorization"].removeprefix("Bearer ")
+async def endpoint(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+    """Serve a single Responses request from the example client."""
+    try:
+        request = await reader.readuntil(b"\r\n\r\n")
+        line, *fields = request.decode("ascii").strip().split("\r\n")
+        headers = {
+            key.lower(): value.strip() for key, _, value in (h.partition(":") for h in fields)
+        }
+        size = int(headers["content-length"])
+        if line != "POST /v1/responses HTTP/1.1" or not 0 < size <= 65536:
+            return
+        body = json.loads(await reader.readexactly(size))
+        token = headers["authorization"].removeprefix("Bearer ")
+        data = answer(body, token)
+        writer.write(
+            b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\n"
+            + f"Content-Length: {len(data)}\r\nConnection: close\r\n\r\n".encode()
+            + data
+        )
+        await writer.drain()
+    finally:
+        writer.close()
+        await writer.wait_closed()
+
+
+def answer(body: dict[str, Any], token: str) -> bytes:
+    """Ask for a tool result, return an answer or simulate an expired token."""
     logger.info(
         "%s with the token ending %s, store=%s, %d input item(s)",
-        request.url.path,
+        "/v1/responses",
         token[-4:],
         body["store"],
         len(body["input"]),
@@ -105,15 +126,28 @@ async def lookup(name: str, arguments: dict[str, Any]) -> str:
 
 
 async def main() -> None:
+    async with await asyncio.start_server(endpoint, "127.0.0.1", 0) as server:
+        await demonstrate(f"http://127.0.0.1:{server.sockets[0].getsockname()[1]}/v1")
+
+
+async def demonstrate(base_url: str) -> None:
     account = Account()
     config = OpenAIConfig(
         model="gpt-6.2-sol",
+        base_url=base_url,
         api="responses",
         token_source=account.token,
         reasoning_effort="low",
     )
-    provider = OpenAIAIProvider(config, transport=httpx2.MockTransport(endpoint))
+    provider = OpenAI(config)
+    try:
+        await run_turn(provider, account)
+    finally:
+        await provider.close()
+    logger.info("The source gave %d token(s)", account.renewals)
 
+
+async def run_turn(provider: OpenAI, account: Account) -> None:
     async with RoomKit() as kit:
         kit.register_channel(WebSocketChannel("ws"))
         kit.register_channel(AIChannel("ai", provider=provider, tool_handler=lookup))
@@ -144,9 +178,6 @@ async def main() -> None:
         await provider.generate(context)
     except ProviderError as exc:
         logger.info("Signed out, nothing sent (before_request=%s): %s", exc.before_request, exc)
-    finally:
-        await provider.close()
-    logger.info("The source gave %d token(s)", account.renewals)
 
 
 if __name__ == "__main__":

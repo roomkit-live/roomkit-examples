@@ -1,7 +1,7 @@
 """RoomKit -- a voice agent on Mistral end to end: talk to it through your microphone.
 
     Voxtral Mini Transcribe Realtime 3  hears you  (VoxtralSTTProvider)
-    Mistral Small                       answers    (MistralAIProvider)
+    Mistral Small                       answers    (Mistral)
     Voxtral Speech 3                    speaks     (VoxtralTTSProvider)
 
 The realtime model detects the turns itself, so the pipeline runs no VAD: the
@@ -16,7 +16,7 @@ defaults, ``TURNS=default STREAMING_DELAY_MS=480``, it comes about 1.7 s after
 One Mistral API key serves the three models.
 
 Requirements:
-    pip install roomkit[mistral-voice,mistral,local-audio] aec-audio-processing
+    pip install "roomkit[mistral-voice,mistral,local-audio]" roomkit-providers aec-audio-processing
 
 Environment variables:
     MISTRAL_API_KEY       (required) Mistral API key
@@ -50,11 +50,11 @@ import os
 import sys
 
 from roomkit import AIChannel, ChannelCategory, HookResult, HookTrigger, RoomKit, VoiceChannel
-from roomkit.providers.mistral import MistralAIProvider, MistralConfig
 from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import AudioPipelineConfig
 from roomkit.voice.stt import VoxtralSTTConfig, VoxtralSTTProvider, VoxtralTurnDetection
 from roomkit.voice.tts import StripEmoji, VoxtralTTSConfig, VoxtralTTSProvider
+from roomkit_providers.llm.mistral import Mistral, MistralConfig
 
 from shared import (
     build_aec,
@@ -134,7 +134,7 @@ async def main() -> None:
     )
     ai = AIChannel(
         "ai",
-        provider=MistralAIProvider(
+        provider=Mistral(
             MistralConfig(
                 api_key=api_key,
                 model=os.environ.get("MODEL", "mistral-small-latest"),

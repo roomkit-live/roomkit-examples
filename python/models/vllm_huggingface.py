@@ -20,7 +20,7 @@ Start the vLLM server first:
         --enforce-eager --max-model-len 3072
 
 Then run:
-    uv run --locked --extra vllm python -m models.vllm_huggingface
+    uv run --locked --extra providers python -m models.vllm_huggingface
 
 Try:
     - "C'est quoi une chocolatine ?"
@@ -42,10 +42,11 @@ from __future__ import annotations
 
 import asyncio
 import os
+from contextlib import AsyncExitStack
 
 from roomkit import AIChannel, ChannelCategory, CLIChannel, RoomKit
 from roomkit.memory import SlidingWindowMemory
-from roomkit.providers.vllm import VLLMConfig, create_vllm_provider
+from roomkit_providers.llm.vllm import VLLM, VLLMConfig
 
 MODEL = os.environ.get("VLLM_MODEL", "jpacifico/Chocolatine-2-4B-Instruct-DPO-v2.1")
 BASE_URL = os.environ.get("VLLM_BASE_URL", "http://localhost:8000/v1")
@@ -54,7 +55,7 @@ API_KEY = os.environ.get("VLLM_API_KEY") or "none"  # "none" = no-auth local ser
 
 async def main() -> None:
     # --- vLLM provider --------------------------------------------------------
-    provider = create_vllm_provider(
+    provider = VLLM(
         VLLMConfig(
             model=MODEL,
             base_url=BASE_URL,
@@ -68,48 +69,47 @@ async def main() -> None:
     )
 
     # --- RoomKit setup --------------------------------------------------------
-    kit = RoomKit()
+    async with AsyncExitStack() as stack:
+        stack.push_async_callback(provider.close)
+        kit = await stack.enter_async_context(RoomKit())
+        cli = CLIChannel("cli")
+        ai = AIChannel(
+            "ai-assistant",
+            provider=provider,
+            temperature=0.8,
+            system_prompt=(
+                "Tu es un assistant francophone passionne de gastronomie francaise. "
+                "Tu adores debattre de la question 'pain au chocolat vs chocolatine' "
+                "et tu as un avis bien tranche (tu defends la chocolatine, evidemment). "
+                "Tu connais les patisseries, les fromages, les vins et la cuisine "
+                "regionale. Tu es drole, chaleureux et un peu chauvin sur la cuisine "
+                "francaise. Reponds toujours en francais, de facon concise."
+            ),
+            # Small-model context management: keep only the last 4 exchanges
+            # in context to stay within the tight token budget (~3072 tokens).
+            # On overflow, AIChannel auto-compacts by summarizing older messages.
+            memory=SlidingWindowMemory(max_events=4),
+            max_context_events=4,
+        )
 
-    cli = CLIChannel("cli")
-    ai = AIChannel(
-        "ai-assistant",
-        provider=provider,
-        temperature=0.8,
-        system_prompt=(
-            "Tu es un assistant francophone passionne de gastronomie francaise. "
-            "Tu adores debattre de la question 'pain au chocolat vs chocolatine' "
-            "et tu as un avis bien tranche (tu defends la chocolatine, evidemment). "
-            "Tu connais les patisseries, les fromages, les vins et la cuisine "
-            "regionale. Tu es drole, chaleureux et un peu chauvin sur la cuisine "
-            "francaise. Reponds toujours en francais, de facon concise."
-        ),
-        # Small-model context management: keep only the last 4 exchanges
-        # in context to stay within the tight token budget (~3072 tokens).
-        # On overflow, AIChannel auto-compacts by summarizing older messages.
-        memory=SlidingWindowMemory(max_events=4),
-        max_context_events=4,
-    )
+        kit.register_channel(cli)
+        kit.register_channel(ai)
 
-    kit.register_channel(cli)
-    kit.register_channel(ai)
+        await kit.create_room(room_id="chat-room")
+        await kit.attach_channel("chat-room", "cli")
+        await kit.attach_channel("chat-room", "ai-assistant", category=ChannelCategory.INTELLIGENCE)
 
-    await kit.create_room(room_id="chat-room")
-    await kit.attach_channel("chat-room", "cli")
-    await kit.attach_channel("chat-room", "ai-assistant", category=ChannelCategory.INTELLIGENCE)
-
-    await cli.run(
-        kit,
-        room_id="chat-room",
-        welcome=(
-            f"\nLocal AI chat (vLLM + HuggingFace)\n"
-            f"Model: {MODEL}\n"
-            f"Server: {BASE_URL}\n\n"
-            'Try: "Pain au chocolat ou chocolatine ?"\n'
-            ' or: "Quel est le meilleur fromage francais ?"\n'
-        ),
-    )
-
-    await kit.close()
+        await cli.run(
+            kit,
+            room_id="chat-room",
+            welcome=(
+                f"\nLocal AI chat (vLLM + HuggingFace)\n"
+                f"Model: {MODEL}\n"
+                f"Server: {BASE_URL}\n\n"
+                'Try: "Pain au chocolat ou chocolatine ?"\n'
+                ' or: "Quel est le meilleur fromage francais ?"\n'
+            ),
+        )
 
 
 if __name__ == "__main__":

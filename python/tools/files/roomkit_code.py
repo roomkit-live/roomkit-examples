@@ -4,6 +4,8 @@ Run with an installed roomkit-tools[roomkit] wheel. The default provider is
 scripted; tool calls, file changes and test processes are real. --live runs
 one vLLM turn; --chat uses the same project in an interactive vLLM chat.
 Each run owns a fresh temporary directory and removes it on exit.
+
+Include ``--extra providers`` when running with vLLM.
 """
 
 from __future__ import annotations
@@ -154,11 +156,11 @@ class CodingProvider(MockAIProvider):
 
 
 def live_provider() -> AIProvider:
-    from roomkit.providers.vllm import VLLMConfig, create_vllm_provider
+    from roomkit_providers.llm.vllm import VLLM, VLLMConfig
 
     if not os.getenv("OPENAI_BASE_URL") or not os.getenv("OPENAI_MODEL"):
         raise SystemExit("Set OPENAI_BASE_URL (ending in /v1) and OPENAI_MODEL for live mode.")
-    return create_vllm_provider(
+    return VLLM(
         VLLMConfig(
             base_url=os.environ["OPENAI_BASE_URL"],
             model=os.environ["OPENAI_MODEL"],

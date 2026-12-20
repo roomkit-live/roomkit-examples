@@ -1,12 +1,12 @@
 """RoomKit -- A local model with tools, and nothing to install or start beside it.
 
-LlamaCppAIProvider downloads the llama.cpp build for this machine (CUDA,
+LlamaCpp downloads the llama.cpp build for this machine (CUDA,
 Metal or CPU, checked against a pinned SHA-256) and the model on first run,
 starts llama-server on a local port, and stops it when the kit closes. Tool
 calls use the model's own format, so the usual AIChannel tools just work.
 
 Requirements:
-    pip install roomkit[llamacpp]
+    pip install roomkit roomkit-providers
     ~3 GB of disk for the default model; a GPU helps, the CPU works (slower)
 
 Run:
@@ -38,7 +38,7 @@ from roomkit import (
     WebSocketChannel,
 )
 from roomkit.providers.ai import AITool
-from roomkit.providers.llamacpp import LlamaCppAIProvider, LlamaCppConfig
+from roomkit_providers.llm.llamacpp import LlamaCpp, LlamaCppConfig
 
 from shared import setup_logging
 
@@ -90,7 +90,7 @@ async def turn_reply(replies: asyncio.Queue[str]) -> str:
 
 async def main() -> None:
     gpu_layers = os.environ.get("LLAMACPP_GPU_LAYERS")
-    provider = LlamaCppAIProvider(
+    provider = LlamaCpp(
         LlamaCppConfig(
             model=os.environ.get("LLAMACPP_MODEL", "unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M"),
             gpu_layers=int(gpu_layers) if gpu_layers else None,

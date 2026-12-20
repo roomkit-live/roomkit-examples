@@ -7,7 +7,7 @@ PIPEDA. It is the same Gemini, just authenticated via Application Default
 Credentials (ADC) instead of an API key.
 
 Requires:
-    pip install roomkit[gemini]
+    pip install roomkit roomkit-providers
     gcloud auth application-default login   # provides ADC
 
 Environment variables:
@@ -19,7 +19,7 @@ Environment variables:
                                project's charges by them, 24 to 48 h later
 
 Run with:
-    GOOGLE_CLOUD_PROJECT=my-proj uv run --locked --extra gemini python -m models.gemini_vertex_ai
+    GOOGLE_CLOUD_PROJECT=my-proj uv run --locked --extra providers python -m models.gemini_vertex_ai
 """
 
 from __future__ import annotations
@@ -27,6 +27,7 @@ from __future__ import annotations
 import asyncio
 import os
 import sys
+from contextlib import AsyncExitStack
 
 from roomkit import (
     AIChannel,
@@ -37,7 +38,7 @@ from roomkit import (
     TextContent,
     WebSocketChannel,
 )
-from roomkit.providers.gemini import GeminiVertexConfig, GeminiVertexProvider
+from roomkit_providers.llm.vertex import GeminiVertex, GeminiVertexConfig
 
 from shared import require_env
 
@@ -59,7 +60,7 @@ async def main() -> None:
     env = require_env("GOOGLE_CLOUD_PROJECT")
     labels = parse_labels(os.environ.get("GEMINI_VERTEX_LABELS", ""))
 
-    provider = GeminiVertexProvider(
+    provider = GeminiVertex(
         GeminiVertexConfig(
             project=env["GOOGLE_CLOUD_PROJECT"],
             # Pin the region for data residency — defaults to Montréal.
@@ -73,44 +74,45 @@ async def main() -> None:
     if labels:
         print(f"Requests carry billing labels: {labels}")
 
-    kit = RoomKit()
-
-    ws = WebSocketChannel("ws-user")
-    ai = AIChannel(
-        "ai-assistant",
-        provider=provider,
-        system_prompt="You are a helpful assistant running on Vertex AI.",
-    )
-
-    kit.register_channel(ws)
-    kit.register_channel(ai)
-
-    inbox: list[RoomEvent] = []
-
-    async def on_receive(_conn: str, event: RoomEvent) -> None:
-        inbox.append(event)
-
-    ws.register_connection("user-conn", on_receive, room_id="vertex-demo")
-
-    await kit.create_room(room_id="vertex-demo")
-    await kit.attach_channel("vertex-demo", "ws-user")
-    await kit.attach_channel("vertex-demo", "ai-assistant", category=ChannelCategory.INTELLIGENCE)
-
-    result = await kit.process_inbound(
-        InboundMessage(
-            channel_id="ws-user",
-            sender_id="user",
-            content=TextContent(
-                body="In one sentence, what is Vertex AI's data residency benefit?"
-            ),
+    async with AsyncExitStack() as stack:
+        stack.push_async_callback(provider.close)
+        kit = await stack.enter_async_context(RoomKit())
+        ws = WebSocketChannel("ws-user")
+        ai = AIChannel(
+            "ai-assistant",
+            provider=provider,
+            system_prompt="You are a helpful assistant running on Vertex AI.",
         )
-    )
-    print(f"Sent message -> blocked={result.blocked}")
-    if result.error is not None:
-        sys.exit(f"The AI call failed: {result.error}")
 
-    for ev in inbox:
-        print(f"  AI replied: {ev.content.body}")  # type: ignore[union-attr]
+        kit.register_channel(ws)
+        kit.register_channel(ai)
+
+        inbox: list[RoomEvent] = []
+
+        async def on_receive(_conn: str, event: RoomEvent) -> None:
+            inbox.append(event)
+
+        ws.register_connection("user-conn", on_receive, room_id="vertex-demo")
+
+        await kit.create_room(room_id="vertex-demo")
+        await kit.attach_channel("vertex-demo", "ws-user")
+        await kit.attach_channel("vertex-demo", "ai-assistant", category=ChannelCategory.INTELLIGENCE)
+
+        result = await kit.process_inbound(
+            InboundMessage(
+                channel_id="ws-user",
+                sender_id="user",
+                content=TextContent(
+                    body="In one sentence, what is Vertex AI's data residency benefit?"
+                ),
+            )
+        )
+        print(f"Sent message -> blocked={result.blocked}")
+        if result.error is not None:
+            sys.exit(f"The AI call failed: {result.error}")
+
+        for ev in inbox:
+            print(f"  AI replied: {ev.content.body}")  # type: ignore[union-attr]
 
 
 if __name__ == "__main__":

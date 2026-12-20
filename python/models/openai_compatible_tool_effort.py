@@ -20,7 +20,7 @@ that cannot read its own reasoning back fails on the second round.
 Run with:
     OPENAI_COMPAT_BASE_URL=https://api.inceptionlabs.ai/v1 \\
     OPENAI_COMPAT_API_KEY=... OPENAI_COMPAT_MODEL=mercury-2.5 \\
-        uv run --locked --extra openai python -m models.openai_compatible_tool_effort
+        uv run --locked --extra providers python -m models.openai_compatible_tool_effort
 
 ``OPENAI_COMPAT_EFFORT`` picks the effort (default ``low``), ``RUNS`` the runs
 per half (default 3).
@@ -43,7 +43,7 @@ from roomkit.providers.ai import (  # noqa: E402
     round_parts,
     thinking_parts_of,
 )
-from roomkit.providers.openai import OpenAIAIProvider, OpenAIConfig  # noqa: E402
+from roomkit_providers.llm.openai import OpenAI, OpenAIConfig  # noqa: E402
 
 from shared import require_env, setup_logging  # noqa: E402
 
@@ -77,14 +77,14 @@ def _next_round(question: AIMessage, called: AIResponse) -> list[AIMessage]:
     ]
 
 
-async def _timed(provider: OpenAIAIProvider, messages: list[AIMessage]) -> tuple[AIResponse, int]:
+async def _timed(provider: OpenAI, messages: list[AIMessage]) -> tuple[AIResponse, int]:
     """One round with the weather tool declared, and its wall time in ms."""
     started = time.monotonic()
     response = await provider.generate(AIContext(messages=messages, tools=[_WEATHER]))
     return response, int((time.monotonic() - started) * 1000)
 
 
-async def _run_loop(provider: OpenAIAIProvider) -> dict[str, Any]:
+async def _run_loop(provider: OpenAI) -> dict[str, Any]:
     """One tool loop: each round's reasoning tokens and time, the tool called,
     and whether the second round answered."""
     question = AIMessage(role="user", content=_PROMPT)
@@ -112,7 +112,7 @@ async def _run_half(label: str, config: OpenAIConfig, runs: int) -> None:
     """Every run of one half on one provider, printed as it lands."""
     print(f"\n{label}")
     print(f"  {'round 1 tok':>11} {'ms':>6}  {'tool':<12} {'round 2 tok':>11} {'ms':>6}  answered")
-    provider = OpenAIAIProvider(config)
+    provider = OpenAI(config)
     try:
         for _ in range(runs):
             try:

@@ -7,11 +7,11 @@ channel's ``server_instructions``, under a name of our choosing, which puts it
 in the model's system prompt, set apart as the server's.
 The model runs locally through llama.cpp, so nothing else needs to be running.
 
-    AIChannel ── LlamaCppAIProvider (local model)
+    AIChannel ── LlamaCpp (local model)
         └── tool_handler ── MCPToolProvider ── stdio ── tools/mcp/mcp_servers/notes_server.py
 
 Requirements:
-    pip install roomkit[llamacpp,mcp]
+    pip install "roomkit[mcp]" roomkit-providers
 
 Run:
     uv run --locked --extra llamacpp --extra mcp python -m tools.mcp.mcp_stdio_tools
@@ -39,8 +39,8 @@ from roomkit import (
     TextContent,
     WebSocketChannel,
 )
-from roomkit.providers.llamacpp import LlamaCppAIProvider, LlamaCppConfig
 from roomkit.tools import MCPToolProvider
+from roomkit_providers.llm.llamacpp import LlamaCpp, LlamaCppConfig
 
 from shared import setup_logging
 
@@ -62,7 +62,7 @@ async def turn_reply(replies: asyncio.Queue[str]) -> str:
 
 
 async def notes_room(
-    provider: LlamaCppAIProvider, mcp: MCPToolProvider
+    provider: LlamaCpp, mcp: MCPToolProvider
 ) -> tuple[RoomKit, asyncio.Queue[str]]:
     """A kit holding the user and the AI in the notes room, and the queue the
     AI's replies arrive on."""
@@ -112,7 +112,7 @@ async def converse(kit: RoomKit, replies: asyncio.Queue[str]) -> None:
 
 async def main() -> None:
     command = shlex.split(os.environ.get("MCP_COMMAND", f"{sys.executable} {NOTES_SERVER}"))
-    provider = LlamaCppAIProvider(
+    provider = LlamaCpp(
         LlamaCppConfig(
             model=os.environ.get("LLAMACPP_MODEL", "unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M")
         )

@@ -7,6 +7,8 @@ From roomkit-examples/python/ run
 The default model is scripted; the RoomKit turn and Rust file read are real.
 For vLLM, also install 'roomkit[vllm]>=0.112,<0.113', set OPENAI_BASE_URL and
 OPENAI_MODEL (optionally OPENAI_API_KEY), then add --live.
+
+Include ``--extra providers`` when running with vLLM.
 """
 
 from __future__ import annotations
@@ -40,11 +42,11 @@ from roomkit_tools import (
 
 def make_provider(live: bool) -> AIProvider:
     if live:
-        from roomkit.providers.vllm import VLLMConfig, create_vllm_provider
+        from roomkit_providers.llm.vllm import VLLM, VLLMConfig
 
         if not os.environ.get("OPENAI_BASE_URL") or not os.environ.get("OPENAI_MODEL"):
             raise SystemExit("Set OPENAI_BASE_URL (ending in /v1) and OPENAI_MODEL for --live.")
-        return create_vllm_provider(
+        return VLLM(
             VLLMConfig(
                 base_url=os.environ["OPENAI_BASE_URL"],
                 model=os.environ["OPENAI_MODEL"],

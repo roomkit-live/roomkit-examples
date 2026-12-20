@@ -2,6 +2,8 @@
 
 The model is scripted by default; --live uses the configured vLLM endpoint.
 All capture, archive reads, verification and cleanup use real native tools.
+
+Include ``--extra providers`` when running with vLLM.
 """
 
 from __future__ import annotations
@@ -175,11 +177,11 @@ def cli(argv: list[str] | None = None) -> None:
     args = parser.parse_args(argv)
     provider = ArchiveProvider()
     if args.live:
-        from roomkit.providers.vllm import VLLMConfig, create_vllm_provider
+        from roomkit_providers.llm.vllm import VLLM, VLLMConfig
 
         if not os.getenv("OPENAI_BASE_URL") or not os.getenv("OPENAI_MODEL"):
             parser.error("Set OPENAI_BASE_URL and OPENAI_MODEL for live mode")
-        provider = create_vllm_provider(
+        provider = VLLM(
             VLLMConfig(
                 base_url=os.environ["OPENAI_BASE_URL"],
                 model=os.environ["OPENAI_MODEL"],

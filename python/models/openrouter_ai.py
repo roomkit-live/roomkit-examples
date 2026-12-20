@@ -10,7 +10,7 @@ emit a thinking trace render inline (💭) above the answer when ``show_thinking
 is on. List every available slug with ``models/list_models.py``.
 
 Requires:
-    pip install roomkit[openrouter]   (and roomkit[console] for colored output)
+    pip install roomkit roomkit-providers   (and roomkit[console] for colored output)
 
 Environment:
     OPENROUTER_API_KEY  — your OpenRouter API key (https://openrouter.ai/keys)
@@ -19,9 +19,9 @@ Environment:
     OPENROUTER_APP_NAME — optional; sent as X-Title for app attribution
 
 Run with:
-    OPENROUTER_API_KEY=sk-or-... uv run --locked --extra openrouter python -m models.openrouter_ai
-    OPENROUTER_API_KEY=sk-or-... uv run --locked --extra openrouter python -m models.openrouter_ai --model openai/gpt-5.6-sol
-    OPENROUTER_API_KEY=sk-or-... uv run --locked --extra openrouter python -m models.openrouter_ai --no-think
+    OPENROUTER_API_KEY=sk-or-... uv run --locked --extra providers python -m models.openrouter_ai
+    OPENROUTER_API_KEY=sk-or-... uv run --locked --extra providers python -m models.openrouter_ai --model openai/gpt-5.6-sol
+    OPENROUTER_API_KEY=sk-or-... uv run --locked --extra providers python -m models.openrouter_ai --no-think
 
 Type a message at the prompt. Type ``quit`` (or Ctrl+D) to exit.
 """
@@ -33,7 +33,7 @@ import asyncio
 import os
 
 from roomkit import AIChannel, ChannelCategory, CLIChannel, RoomKit
-from roomkit.providers.openrouter import OpenRouterAIProvider, OpenRouterConfig
+from roomkit_providers.llm.openrouter import OpenRouter, OpenRouterConfig
 
 from shared import require_env, setup_logging
 
@@ -41,7 +41,7 @@ from shared import require_env, setup_logging
 async def main(args: argparse.Namespace) -> None:
     env = require_env("OPENROUTER_API_KEY")
 
-    provider = OpenRouterAIProvider(
+    provider = OpenRouter(
         OpenRouterConfig(
             api_key=env["OPENROUTER_API_KEY"],
             model=args.model,

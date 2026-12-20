@@ -3,14 +3,14 @@ on a server of your own.
 
 Kimi requires a tool round's ``reasoning_content`` back, so that the model follows
 its own reasoning. RoomKit sends none to a generic Chat
-Completions server, so the class is the choice: :class:`KimiAIProvider` sends it,
+Completions server, so the class is the choice: :class:`Kimi` sends it,
 for as long as a turn lasts.
 
 The example runs two turns: the first calls a tool, and the second reads that
 round again, with no reasoning stored.
 
 Requires:
-    pip install roomkit[kimi]
+    pip install roomkit roomkit-providers
 
 Environment:
     KIMI_API_KEY   your key (https://platform.kimi.ai), "unused" on your own server
@@ -18,13 +18,14 @@ Environment:
     KIMI_MODEL     model id (default: kimi-k3.1-pro); moonshotai/Kimi-K3 on vLLM for one
 
 Run with:
-    KIMI_API_KEY=... uv run --locked --extra kimi python -m models.kimi_ai
+    KIMI_API_KEY=... uv run --locked --extra providers python -m models.kimi_ai
 """
 
 from __future__ import annotations
 
 import asyncio
 import os
+from contextlib import AsyncExitStack
 from typing import Any
 
 from roomkit import (
@@ -37,7 +38,7 @@ from roomkit import (
     WebSocketChannel,
 )
 from roomkit.providers.ai import AITool
-from roomkit.providers.kimi import KimiAIProvider, KimiConfig
+from roomkit_providers.llm.kimi import Kimi, KimiConfig
 
 from shared import require_env, setup_logging
 
@@ -65,36 +66,37 @@ async def main() -> None:
     }
     if base_url := os.environ.get("KIMI_BASE_URL"):
         settings["base_url"] = base_url
-    provider = KimiAIProvider(KimiConfig(**settings))
+    provider = Kimi(KimiConfig(**settings))
 
-    kit = RoomKit()
-    user = WebSocketChannel("user")
-    kit.register_channel(user)
-    kit.register_channel(
-        AIChannel(
-            "assistant",
-            provider=provider,
-            system_prompt="Use the weather tool, then answer in a few words.",
-            tools=[WEATHER],
-            tool_handler=get_weather,
+    async with AsyncExitStack() as stack:
+        stack.push_async_callback(provider.close)
+        kit = await stack.enter_async_context(RoomKit())
+        user = WebSocketChannel("user")
+        kit.register_channel(user)
+        kit.register_channel(
+            AIChannel(
+                "assistant",
+                provider=provider,
+                system_prompt="Use the weather tool, then answer in a few words.",
+                tools=[WEATHER],
+                tool_handler=get_weather,
+            )
         )
-    )
 
-    async def on_event(_connection: str, event: RoomEvent) -> None:
-        if event.source.channel_id == "assistant" and isinstance(event.content, TextContent):
-            print(f"Assistant: {event.content.body}")
+        async def on_event(_connection: str, event: RoomEvent) -> None:
+            if event.source.channel_id == "assistant" and isinstance(event.content, TextContent):
+                print(f"Assistant: {event.content.body}")
 
-    user.register_connection("me", on_event, room_id="weather")
-    await kit.create_room(room_id="weather")
-    await kit.attach_channel("weather", "user")
-    await kit.attach_channel("weather", "assistant", category=ChannelCategory.INTELLIGENCE)
+        user.register_connection("me", on_event, room_id="weather")
+        await kit.create_room(room_id="weather")
+        await kit.attach_channel("weather", "user")
+        await kit.attach_channel("weather", "assistant", category=ChannelCategory.INTELLIGENCE)
 
-    for text in ("What is the weather in Montreal today?", "And in Quebec?"):
-        print(f"\nYou: {text}")
-        await kit.process_inbound(
-            InboundMessage(channel_id="user", sender_id="me", content=TextContent(body=text))
-        )
-    await kit.close()
+        for text in ("What is the weather in Montreal today?", "And in Quebec?"):
+            print(f"\nYou: {text}")
+            await kit.process_inbound(
+                InboundMessage(channel_id="user", sender_id="me", content=TextContent(body=text))
+            )
 
 
 if __name__ == "__main__":

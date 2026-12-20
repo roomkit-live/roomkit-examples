@@ -1,6 +1,6 @@
 """PolarGrid AI example — Canadian-hosted chat completions.
 
-Wires :class:`roomkit.providers.polargrid.PolarGridAIProvider` into a
+Wires :class:`roomkit_providers.llm.polargrid.PolarGrid` into a
 :class:`roomkit.CLIChannel`. PolarGrid serves OpenAI-shaped chat
 completions from regional edges in Toronto, Vancouver, and Montreal —
 useful when data residency on Canadian soil is a requirement.
@@ -34,7 +34,7 @@ a pilot edge you have access to. The default ``qwen-3.8-27b`` is text-only
 banner reflects the configured model.
 
 Run with:
-    POLARGRID_API_KEY=pg_... uv run --locked --extra polargrid python -m models.polargrid_ai
+    POLARGRID_API_KEY=pg_... uv run --locked --extra providers python -m models.polargrid_ai
 
 Optional overrides (defaults come from PolarGridConfig):
     POLARGRID_MODEL=qwen-3.8-27b
@@ -43,7 +43,7 @@ Optional overrides (defaults come from PolarGridConfig):
                                 # Unset to auto-route to the nearest edge
                                 #   already serving the configured model.
     POLARGRID_THINKING=1        # activate qwen reasoning (enable_thinking).
-    POLARGRID_DEBUG=1           # log the exact request sent + SDK HTTP debug.
+    POLARGRID_DEBUG=1           # log the selected model, region and thinking setting.
     TAVILY_API_KEY=tvly-...     # enable real web search (else Wikipedia).
 """
 
@@ -51,7 +51,6 @@ from __future__ import annotations
 
 import asyncio
 import base64
-import logging
 import mimetypes
 import os
 from pathlib import Path
@@ -64,7 +63,7 @@ from roomkit import (
     TextContent,
 )
 from roomkit.models import CompositeContent, EventContent, MediaContent
-from roomkit.providers.polargrid import PolarGridAIProvider, PolarGridConfig
+from roomkit_providers.llm.polargrid import PolarGrid, PolarGridConfig
 
 from shared import WebSearchTool, env_bool, require_env, setup_logging
 
@@ -98,13 +97,7 @@ def _build_content(line: str) -> EventContent | None:
     )
 
 
-# POLARGRID_DEBUG=1 logs the exact request we send (incl. enable_thinking)
-# plus the SDK's HTTP debug — handy to share with PolarGrid. Scoped to the
-# polargrid logger so asyncio/httpcore/httpx noise stays out.
-_DEBUG = env_bool("POLARGRID_DEBUG", default=False)
-setup_logging("polargrid_ai")
-if _DEBUG:
-    logging.getLogger("roomkit.providers.polargrid").setLevel(logging.DEBUG)
+logger = setup_logging("polargrid_ai")
 
 
 async def main() -> None:
@@ -123,7 +116,14 @@ async def main() -> None:
         if "POLARGRID_THINKING" in os.environ
         else None
     )
-    provider = PolarGridAIProvider(
+    if env_bool("POLARGRID_DEBUG", default=False):
+        logger.info(
+            "PolarGrid model=%s region=%s thinking=%s",
+            config_kwargs.get("model", "default"),
+            config_kwargs.get("region", "auto"),
+            thinking,
+        )
+    provider = PolarGrid(
         PolarGridConfig(
             **config_kwargs,
             thinking=thinking,
@@ -132,7 +132,6 @@ async def main() -> None:
             # (the read budget) stays sized for a slow generation. Tightened
             # here because every edge is on the same continent.
             connect_timeout=3.0,
-            debug=_DEBUG,
         )
     )
 

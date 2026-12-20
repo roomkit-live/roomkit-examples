@@ -33,7 +33,7 @@ answers about twice as fast and times every word to 100 ms, printed below the
 turns, on recordings of up to 30 minutes when it labels speakers.
 
 Requires:
-    pip install roomkit[gemini]
+    pip install "roomkit[gemini]" roomkit-providers
 
 Environment variables:
     GEMINI_API_KEY — Google Gemini API key
@@ -62,9 +62,9 @@ from roomkit import (
     TextContent,
     WebSocketChannel,
 )
-from roomkit.providers.gemini import GeminiAIProvider, GeminiConfig
 from roomkit.voice.stt import GeminiSTTConfig, GeminiSTTProvider, GeminiTranscript
 from roomkit.voice.tts import GeminiTTSConfig, GeminiTTSProvider
+from roomkit_providers.llm.gemini import Gemini, GeminiConfig
 
 from shared import pcm_from_wav_url, require_env, wav_bytes
 
@@ -130,7 +130,7 @@ async def main() -> None:
     ws = WebSocketChannel("ws-user")
     ai = AIChannel(
         "scribe",
-        provider=GeminiAIProvider(GeminiConfig(api_key=api_key, model="gemini-3.8-flash")),
+        provider=Gemini(GeminiConfig(api_key=api_key, model="gemini-3.8-flash")),
         system_prompt=MINUTES_PROMPT,
     )
     kit.register_channel(ws)

@@ -17,16 +17,16 @@ example uses the OpenAI-shaped one, which is the richer of the two: the
 Anthropic path drops prompt caching markers, images and the models listing.
 
 Requires:
-    pip install roomkit[deepseek]   (and roomkit[console] for colored output)
+    pip install roomkit roomkit-providers   (and roomkit[console] for colored output)
 
 Environment:
     DEEPSEEK_API_KEY  — your DeepSeek API key (https://platform.deepseek.com)
     DEEPSEEK_MODEL    — model id (default: deepseek-v4-pro)
 
 Run with:
-    DEEPSEEK_API_KEY=sk-... uv run --locked --extra deepseek python -m models.deepseek_ai
-    DEEPSEEK_API_KEY=sk-... uv run --locked --extra deepseek python -m models.deepseek_ai --model deepseek-v4-flash
-    DEEPSEEK_API_KEY=sk-... uv run --locked --extra deepseek python -m models.deepseek_ai --no-thinking
+    DEEPSEEK_API_KEY=sk-... uv run --locked --extra providers python -m models.deepseek_ai
+    DEEPSEEK_API_KEY=sk-... uv run --locked --extra providers python -m models.deepseek_ai --model deepseek-v4-flash
+    DEEPSEEK_API_KEY=sk-... uv run --locked --extra providers python -m models.deepseek_ai --no-thinking
 
 Type a message at the prompt. Type ``quit`` (or Ctrl+D) to exit.
 """
@@ -38,7 +38,7 @@ import asyncio
 import os
 
 from roomkit import AIChannel, ChannelCategory, CLIChannel, RoomKit
-from roomkit.providers.deepseek import DeepSeekAIProvider, DeepSeekConfig
+from roomkit_providers.llm.deepseek import DeepSeek, DeepSeekConfig
 
 from shared import require_env, setup_logging
 
@@ -46,7 +46,7 @@ from shared import require_env, setup_logging
 async def main(args: argparse.Namespace) -> None:
     env = require_env("DEEPSEEK_API_KEY")
 
-    provider = DeepSeekAIProvider(
+    provider = DeepSeek(
         DeepSeekConfig(
             api_key=env["DEEPSEEK_API_KEY"],
             model=args.model,

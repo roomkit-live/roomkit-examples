@@ -71,9 +71,9 @@ async def show(topic: str | None, model: str) -> AsyncGenerator[DialogueTurn]:
         return
 
     from roomkit.providers.ai import AIContext, AIMessage
-    from roomkit.providers.ollama import OllamaAIProvider, OllamaConfig
+    from roomkit_providers.llm.ollama import Ollama, OllamaConfig
 
-    writer = OllamaAIProvider(OllamaConfig(model=model))
+    writer = Ollama(OllamaConfig(model=model))
     context = AIContext(
         messages=[AIMessage(role="user", content=topic)],
         system_prompt=(

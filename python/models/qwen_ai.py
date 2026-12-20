@@ -19,7 +19,7 @@ workspace-scoped ``https://{WorkspaceId}.{region}.maas.aliyuncs.com/
 compatible-mode/v1`` form.
 
 Requires:
-    pip install roomkit[qwen-ai]   (and roomkit[console] for colored output)
+    pip install roomkit roomkit-providers   (and roomkit[console] for colored output)
 
 Environment:
     DASHSCOPE_API_KEY  — your Model Studio API key (https://bailian.console.aliyun.com)
@@ -27,9 +27,9 @@ Environment:
     QWEN_BASE_URL      — endpoint override for your region/workspace
 
 Run with:
-    DASHSCOPE_API_KEY=sk-... uv run --locked --extra qwen-ai python -m models.qwen_ai
-    DASHSCOPE_API_KEY=sk-... uv run --locked --extra qwen-ai python -m models.qwen_ai --model qwen3.7-plus
-    DASHSCOPE_API_KEY=sk-... uv run --locked --extra qwen-ai python -m models.qwen_ai --thinking-budget 2048
+    DASHSCOPE_API_KEY=sk-... uv run --locked --extra providers python -m models.qwen_ai
+    DASHSCOPE_API_KEY=sk-... uv run --locked --extra providers python -m models.qwen_ai --model qwen3.7-plus
+    DASHSCOPE_API_KEY=sk-... uv run --locked --extra providers python -m models.qwen_ai --thinking-budget 2048
 
 Type a message at the prompt. Type ``quit`` (or Ctrl+D) to exit.
 """
@@ -41,7 +41,7 @@ import asyncio
 import os
 
 from roomkit import AIChannel, ChannelCategory, CLIChannel, RoomKit
-from roomkit.providers.qwen import QwenAIProvider, QwenConfig
+from roomkit_providers.llm.qwen import Qwen, QwenConfig
 
 from shared import require_env, setup_logging
 
@@ -51,7 +51,7 @@ _DEFAULT_BASE_URL = "https://dashscope-intl.aliyuncs.com/compatible-mode/v1"
 async def main(args: argparse.Namespace) -> None:
     env = require_env("DASHSCOPE_API_KEY")
 
-    provider = QwenAIProvider(
+    provider = Qwen(
         QwenConfig(
             api_key=env["DASHSCOPE_API_KEY"],
             model=args.model,

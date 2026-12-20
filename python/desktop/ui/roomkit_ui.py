@@ -2,6 +2,8 @@
 
 Run without credentials for a scripted tour, or use --live --prompt '...' with
 OPENAI_BASE_URL and OPENAI_MODEL to let a tool-calling model design the view.
+
+Include ``--extra providers`` when running with vLLM.
 """
 
 from __future__ import annotations
@@ -273,11 +275,11 @@ class WalkDemo(MockAIProvider):
 def provider(live):
     if not live:
         return WalkDemo()
-    from roomkit.providers.vllm import VLLMConfig, create_vllm_provider
+    from roomkit_providers.llm.vllm import VLLM, VLLMConfig
 
     if not os.getenv("OPENAI_BASE_URL") or not os.getenv("OPENAI_MODEL"):
         raise SystemExit("Set OPENAI_BASE_URL and OPENAI_MODEL for --live.")
-    return create_vllm_provider(
+    return VLLM(
         VLLMConfig(
             base_url=os.environ["OPENAI_BASE_URL"],
             model=os.environ["OPENAI_MODEL"],

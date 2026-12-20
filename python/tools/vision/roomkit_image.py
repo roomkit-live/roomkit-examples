@@ -3,6 +3,8 @@
 The default scripted provider checks receipt of a multimodal image part. It
 does not perform visual recognition. The generated fixture contains only shapes;
 its contents are not described in the prompt or filename.
+
+Include ``--extra providers`` when running with vLLM.
 """
 
 import argparse
@@ -94,9 +96,9 @@ class ScriptedVision(MockAIProvider):
 
 
 def live_provider():
-    from roomkit.providers.vllm import VLLMConfig, create_vllm_provider
+    from roomkit_providers.llm.vllm import VLLM, VLLMConfig
 
-    return create_vllm_provider(
+    return VLLM(
         VLLMConfig(
             base_url=os.environ["OPENAI_BASE_URL"],
             model=os.environ["OPENAI_MODEL"],

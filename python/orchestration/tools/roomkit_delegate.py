@@ -4,6 +4,8 @@ Install roomkit-tools[roomkit], then run this file. The default providers are
 scripted; delegation and the Rust read are real. For --live, also install
 roomkit[vllm] and set OPENAI_BASE_URL, OPENAI_MODEL and optionally OPENAI_API_KEY.
 See roomkit_agents.py for dynamic resolution, follow-ups and concurrent missions.
+
+Include ``--extra providers`` when running with vLLM.
 """
 
 import argparse
@@ -44,9 +46,9 @@ def call(name, arguments):
 def provider(live, responses):
     if not live:
         return MockAIProvider(ai_responses=responses)
-    from roomkit.providers.vllm import VLLMConfig, create_vllm_provider
+    from roomkit_providers.llm.vllm import VLLM, VLLMConfig
 
-    return create_vllm_provider(
+    return VLLM(
         VLLMConfig(
             base_url=os.environ["OPENAI_BASE_URL"],
             model=os.environ["OPENAI_MODEL"],
