@@ -89,7 +89,7 @@ python3 realtime/providers/audio_telemetry.py --preview
 ```
 
 **RoomKit publisher** — Send the same signals through `AudioTelemetry` with
-the following command. The first run builds the [pinned Rust bindings](https://github.com/roomkit-live/roomkit-providers/blob/5d775aaf636e89bf0f041cdde6f6f50f3156a3b0/CONTRIBUTING.md#development-environment)
+the following command. The first run builds the [pinned Rust bindings](https://github.com/roomkit-live/roomkit-providers/blob/c3e39bf78dcf56e2a79d95244814e557388297db/CONTRIBUTING.md#development-environment)
 and needs their native build tools, including Rust 1.98+ on Apple Silicon.
 
 ```sh

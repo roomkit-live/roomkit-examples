@@ -1,7 +1,7 @@
 # Python examples
 
 Run commands from `roomkit-examples/python/` with Python 3.12+ and
-[uv](https://docs.astral.sh/uv/). The lockfile selects [RoomKit 82d701e2](https://github.com/roomkit-live/roomkit/commit/82d701e2beb420705f9f6a879bc05d7b101b1a0e).
+[uv](https://docs.astral.sh/uv/). The lockfile selects [RoomKit 74e0cda0](https://github.com/roomkit-live/roomkit/commit/74e0cda0e573a3608c38653695c04ebb9174b1bc).
 Start with one of these local examples. They require no credentials or devices.
 
 ```sh
