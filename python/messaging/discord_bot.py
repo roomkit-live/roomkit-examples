@@ -1,7 +1,7 @@
 """Discord bot example — bidirectional messaging via the gateway.
 
-A single ``discord.Client`` is owned by the gateway source and reused by the
-provider for outbound sends (one connection, both directions).
+The native gateway receives messages over WebSocket. Its paired bot
+uses the Discord REST API for replies.
 
 Setup (Discord Developer Portal — https://discord.com/developers/applications):
     1. Create an application, then add a Bot to it and copy its token.
@@ -12,7 +12,7 @@ Setup (Discord Developer Portal — https://discord.com/developers/applications)
        Read Message History, Add Reactions).
 
 Requires:
-    pip install roomkit[discord]
+    pip install roomkit "roomkit-providers>=0.2.0"
 
 Run with:
     DISCORD_BOT_TOKEN=... uv run --locked --extra discord python -m messaging.discord_bot
@@ -35,8 +35,7 @@ from roomkit import (
     TextContent,
 )
 from roomkit.models import MediaContent
-from roomkit.providers.discord import DiscordBotProvider, DiscordConfig
-from roomkit.sources import DiscordGatewaySource
+from roomkit_providers.discord.bot import DiscordBot, DiscordConfig, DiscordGateway
 
 from shared import require_env, run_until_stopped, setup_logging
 
@@ -58,10 +57,19 @@ async def main() -> None:
 
     # --- Source + Provider + Channel -----------------------------------------
     config = DiscordConfig(bot_token=env["DISCORD_BOT_TOKEN"])
-    source = DiscordGatewaySource(config, channel_id=channel_id, on_event=on_discord_event)
-    provider = DiscordBotProvider(source)
+    source = DiscordGateway(config, channel_id=channel_id, on_event=on_discord_event)
+    provider = DiscordBot(source)
 
     kit = RoomKit()
+    register_echo(kit, channel_id, provider)
+    await kit.attach_source(channel_id, source, auto_restart=True)
+    logger.info("Discord gateway source attached (channel=%s)", channel_id)
+    logger.info("Waiting for messages... Press Ctrl+C to stop.")
+    await run_until_stopped(kit)
+
+
+def register_echo(kit: RoomKit, channel_id: str, provider: DiscordBot) -> None:
+    """Register the bot and reply in the originating Discord conversation."""
     kit.register_channel(DiscordChannel(channel_id, provider=provider))
 
     # --- Echo hook — reply in the same Discord channel -----------------------
@@ -74,27 +82,19 @@ async def main() -> None:
         if isinstance(c, TextContent):
             logger.info("[%s] %s", name, c.body)
             if discord_channel:
-                await provider.send(_reply(f"echo: {c.body}"), to=discord_channel)
+                await provider.send(_reply(event, f"echo: {c.body}"), to=discord_channel)
         elif isinstance(c, MediaContent):
             logger.info("[%s] %s %s", name, c.mime_type, c.url)
         else:
             logger.info("[%s] %s", name, type(c).__name__)
         return HookResult.allow()
 
-    # --- Attach and run ------------------------------------------------------
-    await kit.attach_source(channel_id, source, auto_restart=True)
 
-    logger.info("Discord gateway source attached (channel=%s)", channel_id)
-    logger.info("Waiting for messages... Press Ctrl+C to stop.")
-
-    await run_until_stopped(kit)
-
-
-def _reply(text: str) -> RoomEvent:
+def _reply(event: RoomEvent, text: str) -> RoomEvent:
     """Build a minimal outbound RoomEvent carrying ``text``."""
     return RoomEvent(
-        room_id="discord-echo",
-        source=EventSource(channel_id="discord-main", channel_type=ChannelType.DISCORD),
+        room_id=event.room_id,
+        source=EventSource(channel_id=event.source.channel_id, channel_type=ChannelType.DISCORD),
         content=TextContent(body=text),
     )
 

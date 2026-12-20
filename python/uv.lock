@@ -1334,19 +1334,6 @@ wheels = [
 ]
 
 [[package]]
-name = "discord-py"
-version = "2.7.1"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "aiohttp" },
-    { name = "audioop-lts", marker = "python_full_version >= '3.13' or (extra == 'extra-16-roomkit-examples-neutts' and extra == 'extra-16-roomkit-examples-qwen-asr') or (extra == 'extra-16-roomkit-examples-neutts' and extra == 'extra-16-roomkit-examples-qwen-tts') or (extra == 'extra-16-roomkit-examples-neutts' and extra == 'extra-16-roomkit-examples-smart-turn') or (extra == 'extra-16-roomkit-examples-qwen-asr' and extra == 'extra-16-roomkit-examples-qwen-tts') or (extra == 'extra-16-roomkit-examples-qwen-asr' and extra == 'extra-16-roomkit-examples-smart-turn') or (extra == 'extra-16-roomkit-examples-qwen-tts' and extra == 'extra-16-roomkit-examples-smart-turn')" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/ef/57/9a2d9abdabdc9db8ef28ce0cf4129669e1c8717ba28d607b5ba357c4de3b/discord_py-2.7.1.tar.gz", hash = "sha256:24d5e6a45535152e4b98148a9dd6b550d25dc2c9fb41b6d670319411641249da", size = 1106326, upload-time = "2026-03-03T18:40:46.24Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/f7/a7/17208c3b3f92319e7fad259f1c6d5a5baf8fd0654c54846ced329f83c3eb/discord_py-2.7.1-py3-none-any.whl", hash = "sha256:849dca2c63b171146f3a7f3f8acc04248098e9e6203412ce3cf2745f284f7439", size = 1227550, upload-time = "2026-03-03T18:40:44.492Z" },
-]
-
-[[package]]
 name = "distro"
 version = "1.9.0"
 source = { registry = "https://pypi.org/simple" }
@@ -5577,9 +5564,6 @@ deepgram = [
 deepseek = [
     { name = "openai" },
 ]
-discord = [
-    { name = "discord-py" },
-]
 elevenlabs = [
     { name = "elevenlabs" },
     { name = "websockets" },
@@ -5815,7 +5799,7 @@ deepseek = [
     { name = "roomkit", extra = ["deepseek"] },
 ]
 discord = [
-    { name = "roomkit", extra = ["discord"] },
+    { name = "roomkit-providers" },
 ]
 elevenlabs = [
     { name = "roomkit", extra = ["elevenlabs"] },
@@ -6033,7 +6017,6 @@ requires-dist = [
     { name = "roomkit", extras = ["console"], marker = "extra == 'console'", git = "https://github.com/roomkit-live/roomkit.git?rev=9fc2d4a20559bb4e8b8a2e5157dd2cc153ee7b5c" },
     { name = "roomkit", extras = ["deepgram"], marker = "extra == 'deepgram'", git = "https://github.com/roomkit-live/roomkit.git?rev=9fc2d4a20559bb4e8b8a2e5157dd2cc153ee7b5c" },
     { name = "roomkit", extras = ["deepseek"], marker = "extra == 'deepseek'", git = "https://github.com/roomkit-live/roomkit.git?rev=9fc2d4a20559bb4e8b8a2e5157dd2cc153ee7b5c" },
-    { name = "roomkit", extras = ["discord"], marker = "extra == 'discord'", git = "https://github.com/roomkit-live/roomkit.git?rev=9fc2d4a20559bb4e8b8a2e5157dd2cc153ee7b5c" },
     { name = "roomkit", extras = ["elevenlabs"], marker = "extra == 'elevenlabs'", git = "https://github.com/roomkit-live/roomkit.git?rev=9fc2d4a20559bb4e8b8a2e5157dd2cc153ee7b5c" },
     { name = "roomkit", extras = ["fastrtc"], marker = "extra == 'fastrtc'", git = "https://github.com/roomkit-live/roomkit.git?rev=9fc2d4a20559bb4e8b8a2e5157dd2cc153ee7b5c" },
     { name = "roomkit", extras = ["fish-audio"], marker = "extra == 'fish-audio'", git = "https://github.com/roomkit-live/roomkit.git?rev=9fc2d4a20559bb4e8b8a2e5157dd2cc153ee7b5c" },
@@ -6090,6 +6073,7 @@ requires-dist = [
     { name = "roomkit", extras = ["whatsapp-personal"], marker = "extra == 'whatsapp-personal'", git = "https://github.com/roomkit-live/roomkit.git?rev=9fc2d4a20559bb4e8b8a2e5157dd2cc153ee7b5c" },
     { name = "roomkit", extras = ["xai"], marker = "extra == 'xai'", git = "https://github.com/roomkit-live/roomkit.git?rev=9fc2d4a20559bb4e8b8a2e5157dd2cc153ee7b5c" },
     { name = "roomkit", extras = ["yolo"], marker = "extra == 'yolo'", git = "https://github.com/roomkit-live/roomkit.git?rev=9fc2d4a20559bb4e8b8a2e5157dd2cc153ee7b5c" },
+    { name = "roomkit-providers", marker = "extra == 'discord'", git = "https://github.com/roomkit-live/roomkit-providers.git?rev=5d775aaf636e89bf0f041cdde6f6f50f3156a3b0" },
     { name = "roomkit-providers", marker = "extra == 'providers'", git = "https://github.com/roomkit-live/roomkit-providers.git?rev=5d775aaf636e89bf0f041cdde6f6f50f3156a3b0" },
     { name = "roomkit-providers", marker = "extra == 'teams'", git = "https://github.com/roomkit-live/roomkit-providers.git?rev=5d775aaf636e89bf0f041cdde6f6f50f3156a3b0" },
     { name = "roomkit-providers", marker = "extra == 'telegram'", git = "https://github.com/roomkit-live/roomkit-providers.git?rev=5d775aaf636e89bf0f041cdde6f6f50f3156a3b0" },
