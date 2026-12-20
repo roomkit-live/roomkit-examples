@@ -27,7 +27,7 @@ model.
 
 Run with:
     uv run --locked --extra typesafe python -m conferencing.thinking_while_listening
-    CLASSIFIER=jev THINKER=anthropic uv run --locked --extra typesafe python -m conferencing.thinking_while_listening
+    CLASSIFIER=jev THINKER=anthropic uv run --locked --extra providers --extra typesafe python -m conferencing.thinking_while_listening
 """
 
 from __future__ import annotations
@@ -56,7 +56,6 @@ from roomkit import (
     ThoughtEvent,
 )
 from roomkit.providers.ai import MockAIProvider
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
 from roomkit.providers.sms import MockSMSProvider
 
 from shared import require_env, setup_logging
@@ -97,9 +96,11 @@ def make_classifier() -> Classifier:
 
 def make_thinker() -> Thinker:
     if os.environ.get("THINKER", "mock") == "anthropic":
+        from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
+
         key = require_env("ANTHROPIC_API_KEY")["ANTHROPIC_API_KEY"]
         config = AnthropicConfig(api_key=key, model="claude-haiku-5-5")
-        return LLMThinker(AnthropicAIProvider(config))
+        return LLMThinker(Anthropic(config))
     return MockThinker([PRICE], delay=0.4)  # about what Claude Haiku takes
 
 

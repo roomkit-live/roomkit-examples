@@ -11,7 +11,7 @@ binding it to another interface (MJPEG_HOST=0.0.0.0) shows your webcam
 to anyone who can reach that address.
 
 Requires:
-    pip install roomkit[local-video,local-audio,deepgram,sherpa-onnx,anthropic]
+    pip install roomkit[local-video,local-audio,deepgram,sherpa-onnx] roomkit-providers
 
 Models (download once, while online):
     python -m roomkit.local_models download ten-vad
@@ -24,7 +24,7 @@ Environment variables:
 
 Run with:
     DEEPGRAM_API_KEY=... ANTHROPIC_API_KEY=... \\
-        uv run --locked --extra local-video --extra local-audio --extra deepgram --extra sherpa-onnx --extra anthropic python -m media.video.video_live_subtitles
+        uv run --locked --extra local-video --extra local-audio --extra deepgram --extra sherpa-onnx --extra providers python -m media.video.video_live_subtitles
 """
 
 from __future__ import annotations
@@ -39,13 +39,13 @@ import cv2
 import numpy as np
 from roomkit import HookExecution, HookTrigger, RoomKit, VideoChannel, VoiceChannel
 from roomkit.providers.ai import AIContext, AIMessage
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
 from roomkit.video import VideoFrame, VideoPipelineConfig, get_local_video_backend
 from roomkit.video.pipeline.filter import FilterContext, VideoFilterProvider
 from roomkit.video.pipeline.overlay import Overlay, OverlayPosition, SubtitleManager
 from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import AudioPipelineConfig, SherpaOnnxVADConfig, SherpaOnnxVADProvider
 from roomkit.voice.stt import DeepgramConfig, DeepgramSTTProvider
+from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 from shared import require_local_models, run_until_stopped, setup_logging
 from shared.env import require_env
@@ -172,7 +172,7 @@ async def main() -> None:
 
     # --- Translation (Claude Haiku) --------------------------------------
 
-    translator = AnthropicAIProvider(
+    translator = Anthropic(
         AnthropicConfig(
             api_key=env["ANTHROPIC_API_KEY"],
             model="claude-haiku-5-5",

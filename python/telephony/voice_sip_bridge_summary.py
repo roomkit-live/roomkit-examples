@@ -24,11 +24,11 @@ summary, then detached: attached during the call, it would answer every
 transcribed sentence.
 
 Requirements:
-    pip install roomkit[sip,deepgram,anthropic]
+    pip install roomkit[sip,deepgram] roomkit-providers
 
 Run with:
     DEEPGRAM_API_KEY=... ANTHROPIC_API_KEY=... \
-        uv run --locked --extra sip --extra deepgram --extra anthropic python -m telephony.voice_sip_bridge_summary
+        uv run --locked --extra sip --extra deepgram --extra providers python -m telephony.voice_sip_bridge_summary
 
 Environment variables:
     DEEPGRAM_API_KEY   — Deepgram API key (required)
@@ -61,9 +61,9 @@ from roomkit import (
     TextContent,
     VoiceChannel,
 )
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
 from roomkit.voice.backends import SIPVoiceBackend
 from roomkit.voice.stt import DeepgramConfig, DeepgramSTTProvider
+from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 # ---------------------------------------------------------------------------
 # Configuration
@@ -130,7 +130,7 @@ async def main() -> None:
     # --- AI summarizer: registered once, attached only to summarize ----------
     ai = AIChannel(
         "ai-summarizer",
-        provider=AnthropicAIProvider(
+        provider=Anthropic(
             AnthropicConfig(
                 api_key=env["ANTHROPIC_API_KEY"],
                 model=CLAUDE_MODEL,

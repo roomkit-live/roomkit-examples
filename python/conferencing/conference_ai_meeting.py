@@ -106,7 +106,7 @@ async def main() -> None:
         ),
         tts=MockTTSProvider(),
     )
-    # A real deployment swaps MockAIProvider for AnthropicAIProvider (or any
+    # A real deployment swaps MockAIProvider for Anthropic (or any
     # other) and changes nothing else — see conferencing/conference_livekit.py for
     # that wiring against a real SFU.
     provider = MockAIProvider(

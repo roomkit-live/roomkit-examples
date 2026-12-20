@@ -1,5 +1,7 @@
 """Who takes a message that names nobody: a discussion's dispatch policy (RFC §19.7.5 rule 18).
 
+Add ``--extra providers`` to the uv command when selecting Anthropic.
+
 An on-call engineer chats with four agents (investigator, sre, dev, comms)
 and names nobody. The same eight messages run twice:
 
@@ -65,7 +67,6 @@ from roomkit import (
     WebSocketChannel,
 )
 from roomkit.providers.ai import AIResponse, MockAIProvider
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
 
 from shared import require_env, setup_logging
 
@@ -163,9 +164,11 @@ def make_classifier(kind: str) -> Classifier:
     if kind == "gemini":
         return GeminiClassifier(require_env("GEMINI_API_KEY")["GEMINI_API_KEY"])
     if kind == "anthropic":
+        from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
+
         key = require_env("ANTHROPIC_API_KEY")["ANTHROPIC_API_KEY"]
         return LLMClassifier(
-            AnthropicAIProvider(AnthropicConfig(api_key=key, model="claude-haiku-5-5"))
+            Anthropic(AnthropicConfig(api_key=key, model="claude-haiku-5-5"))
         )
     return MockClassifier(JEV_RUN)
 

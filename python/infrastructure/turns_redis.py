@@ -1,5 +1,7 @@
 """An agent's turns run in another process, carried by Redis (RFC §10.6).
 
+Add ``--extra providers`` to the uv command when selecting Anthropic.
+
 The room's owner (this process) holds the agent by its declaration alone. An
 executor in a second process (this script, run as ``executor``) builds the
 agent and runs its turns. Redis carries everything between them; the store stays
@@ -17,7 +19,7 @@ With ANTHROPIC_API_KEY set the agent is Claude Haiku; without, a scripted
 model streams its answers, so the example runs without keys.
 
 Requirements:
-    pip install roomkit[redis]          (and roomkit[anthropic] for Claude)
+    pip install roomkit[redis]          (and roomkit-providers for Claude)
     a Redis server: docker run --rm -d -p 6379:6379 redis:7, or set REDIS_URL
 
 Run with:
@@ -58,7 +60,6 @@ from roomkit.providers.ai import (
     StreamEvent,
     StreamTextDelta,
 )
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
 from roomkit.turns import TurnExecutor, TurnTimeouts
 
 from shared import setup_logging
@@ -122,7 +123,9 @@ class ScriptedModel(AIProvider):
 def build_agent(executor_id: str) -> Any:
     """The executor's factory: the agent, with its live provider."""
     if os.environ.get("ANTHROPIC_API_KEY"):
-        provider: AIProvider = AnthropicAIProvider(
+        from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
+
+        provider: AIProvider = Anthropic(
             AnthropicConfig(api_key=os.environ["ANTHROPIC_API_KEY"], model="claude-haiku-4-5")
         )
     else:

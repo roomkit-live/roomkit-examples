@@ -15,7 +15,7 @@ skill's full instructions and any later one returns a short ack — the body has
 moved into the system prompt, where each turn's rebuild carries it for free.
 
 Run with:
-    ANTHROPIC_API_KEY=sk-... uv run --locked --extra anthropic python -m tools.skills.agent_skills
+    ANTHROPIC_API_KEY=sk-... uv run --locked --extra providers python -m tools.skills.agent_skills
 """
 
 from __future__ import annotations
@@ -30,8 +30,8 @@ from roomkit import (
     HookTrigger,
     RoomKit,
 )
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
 from roomkit.skills import SkillRegistry
+from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 from shared import log_tool_call, require_env
 
@@ -54,7 +54,7 @@ async def main() -> None:
     cli = CLIChannel("cli")
     ai = AIChannel(
         "ai-assistant",
-        provider=AnthropicAIProvider(
+        provider=Anthropic(
             AnthropicConfig(
                 api_key=env["ANTHROPIC_API_KEY"],
                 model="claude-opus-5",

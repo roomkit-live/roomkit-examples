@@ -1,5 +1,7 @@
 """A real conference: two humans, one bot, a LiveKit SFU.
 
+Add ``--extra providers`` to the uv command when selecting Anthropic.
+
 The mock quickstart (``conference_quickstart.py``) proves the wiring; this
 example is what you run to see the thing work. Your browser connects straight
 to the SFU — RoomKit is never in the media path between humans (RFC §12.10.1).
@@ -34,7 +36,7 @@ Environment, per mode (every variable is optional; extras add to ``livekit``):
                 — without the key, a stubbed STT
     TTS         ELEVENLABS_API_KEY, ELEVENLABS_VOICE_ID         roomkit[elevenlabs]
                 — without the key, a 440 Hz beep
-    AI          ANTHROPIC_API_KEY, ANTHROPIC_MODEL              roomkit[anthropic]
+    AI          ANTHROPIC_API_KEY, ANTHROPIC_MODEL              roomkit-providers
                 (claude-haiku-5-5)
     Realtime    ROOMKIT_REALTIME=1 with GEMINI_API_KEY          roomkit[realtime-gemini]
                 (GEMINI_MODEL, default gemini-3.8-live) or OPENAI_API_KEY
@@ -343,7 +345,7 @@ def build_ai(notes: list[str]) -> Any | None:
         )
         return None
     from roomkit import AIChannel
-    from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
+    from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
     # Named explicitly rather than left to the provider default, and defaulted
     # to Haiku: a spoken answer is judged by its latency before its depth, and
@@ -352,7 +354,7 @@ def build_ai(notes: list[str]) -> Any | None:
     notes.append(f"AI: Anthropic {model} — speak to the meeting and the bot answers out loud")
     return AIChannel(
         "ai",
-        provider=AnthropicAIProvider(
+        provider=Anthropic(
             AnthropicConfig(api_key=os.environ["ANTHROPIC_API_KEY"], model=model)
         ),
         system_prompt=(

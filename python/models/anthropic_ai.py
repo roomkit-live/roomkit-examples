@@ -1,7 +1,7 @@
 """Anthropic AI example — AI-powered assistant using Anthropic Claude.
 
 Run with:
-    ANTHROPIC_API_KEY=sk-... uv run --locked --extra anthropic python -m models.anthropic_ai
+    ANTHROPIC_API_KEY=sk-... uv run --locked --extra providers python -m models.anthropic_ai
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ from roomkit import (
     TextContent,
     WebSocketChannel,
 )
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
+from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 from shared import require_env
 
@@ -28,11 +28,17 @@ async def main() -> None:
     env = require_env("ANTHROPIC_API_KEY")
 
     config = AnthropicConfig(api_key=env["ANTHROPIC_API_KEY"], model="claude-opus-5")
-    provider = AnthropicAIProvider(config)
 
     # --- RoomKit setup -------------------------------------------------------
-    kit = RoomKit()
+    provider = Anthropic(config)
+    try:
+        async with RoomKit() as kit:
+            await run_turn(kit, provider)
+    finally:
+        await provider.close()
 
+
+async def run_turn(kit: RoomKit, provider: Anthropic) -> None:
     ws = WebSocketChannel("ws-user")
     ai = AIChannel(
         "ai-assistant",

@@ -18,7 +18,7 @@ Reference image: no portrait ships with the examples. Put one (PNG/JPEG) at
 neither, a solid blue placeholder is used.
 
 Prerequisites:
-    pip install roomkit[sip,video,video-overlay,local-video,webrtc-aec,deepgram,elevenlabs,anthropic]
+    pip install roomkit[sip,video,video-overlay,local-video,webrtc-aec,deepgram,elevenlabs] roomkit-providers
     # --avatar-url also needs: pip install roomkit[websocket]
 
 Environment variables:
@@ -39,9 +39,9 @@ Environment variables:
     DEBUG                Set to 1 for verbose logging
 
 Run with:
-    uv run --locked --extra sip --extra video --extra video-overlay --extra local-video --extra webrtc-aec --extra deepgram --extra elevenlabs --extra anthropic python -m media.video.avatar_call
-    uv run --locked --extra sip --extra video --extra video-overlay --extra local-video --extra webrtc-aec --extra deepgram --extra elevenlabs --extra anthropic python -m media.video.avatar_call --image path/to/portrait.png
-    uv run --locked --extra sip --extra video --extra video-overlay --extra local-video --extra webrtc-aec --extra deepgram --extra elevenlabs --extra anthropic python -m media.video.avatar_call --avatar-url http://gpu-server:8765
+    uv run --locked --extra sip --extra video --extra video-overlay --extra local-video --extra webrtc-aec --extra deepgram --extra elevenlabs --extra providers python -m media.video.avatar_call
+    uv run --locked --extra sip --extra video --extra video-overlay --extra local-video --extra webrtc-aec --extra deepgram --extra elevenlabs --extra providers python -m media.video.avatar_call --image path/to/portrait.png
+    uv run --locked --extra sip --extra video --extra video-overlay --extra local-video --extra webrtc-aec --extra deepgram --extra elevenlabs --extra providers python -m media.video.avatar_call --avatar-url http://gpu-server:8765
 
 Press Ctrl+C to stop.
 """
@@ -63,7 +63,6 @@ from roomkit import (
     ChannelCategory,
     RoomKit,
 )
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
 from roomkit.recorder import MediaRecordingConfig, PyAVMediaRecorder, RoomRecorderBinding
 from roomkit.video.avatar import AvatarProvider, MockAvatarProvider, WebSocketAvatarProvider
 from roomkit.video.backends import SIPVideoBackend
@@ -75,6 +74,7 @@ from roomkit.voice.pipeline import AudioPipelineConfig
 from roomkit.voice.pipeline.aec import WebRTCAECProvider
 from roomkit.voice.stt import DeepgramConfig, DeepgramSTTProvider
 from roomkit.voice.tts import ElevenLabsConfig, ElevenLabsTTSProvider
+from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 from shared import env_bool, require_env, run_until_stopped, setup_logging, voice_language
 
@@ -172,7 +172,7 @@ async def main() -> None:
     # --- AI: Claude -------------------------------------------------------------
     # A fast model: replies are one or two spoken sentences (256 tokens).
     ai_model = os.environ.get("AI_MODEL", "claude-haiku-5-5")
-    ai_provider = AnthropicAIProvider(
+    ai_provider = Anthropic(
         AnthropicConfig(
             api_key=anthropic_key,
             model=ai_model,

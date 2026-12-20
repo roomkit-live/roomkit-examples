@@ -1,5 +1,7 @@
 """Narrow judgments composed in code: a classifier decides whether Nova speaks.
 
+Add ``--extra providers`` to the uv command when selecting Anthropic.
+
 Two people and an agent, Nova, talk in one room. On each message the example asks
 a classifier three questions together, in one call (RFC §6.8):
 
@@ -61,7 +63,6 @@ from roomkit import (
     SystemOneClassifier,
     YesNoQuestion,
 )
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
 from roomkit.providers.llamacpp import LlamaCppConfig
 
 from shared import require_env, setup_logging
@@ -129,9 +130,11 @@ def make_classifier() -> Classifier:
     if kind == "gemini":
         return GeminiClassifier(require_env("GEMINI_API_KEY")["GEMINI_API_KEY"])
     if kind == "anthropic":
+        from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
+
         key = require_env("ANTHROPIC_API_KEY")["ANTHROPIC_API_KEY"]
         config = AnthropicConfig(api_key=key, model="claude-haiku-5-5")
-        return LLMClassifier(AnthropicAIProvider(config))
+        return LLMClassifier(Anthropic(config))
     if kind == "system-one":
         server = require_env("SYSTEM_ONE_URL", "SYSTEM_ONE_MODEL")
         return SystemOneClassifier(

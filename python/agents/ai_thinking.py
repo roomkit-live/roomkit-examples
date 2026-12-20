@@ -37,7 +37,7 @@ async def main() -> None:
     ws = WebSocketChannel("ws-user")
 
     # MockAIProvider with thinking content simulates a reasoning model.
-    # In production, use AnthropicAIProvider or create_vllm_provider().
+    # In production, use Anthropic or create_vllm_provider().
     mock = MockAIProvider(
         ai_responses=[
             AIResponse(

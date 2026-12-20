@@ -14,8 +14,8 @@ speak queue.
 Logs go to ``discussion_console.log`` while the screen is up.
 
 Requires the console extra and an Anthropic key:
-    pip install roomkit[console,anthropic]
-    ANTHROPIC_API_KEY=... uv run --locked --extra console --extra anthropic python -m orchestration.discussion_console
+    pip install roomkit[console] roomkit-providers
+    ANTHROPIC_API_KEY=... uv run --locked --extra console --extra providers python -m orchestration.discussion_console
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ import asyncio
 
 from roomkit import Agent, Discussion, RoomKit, WebSocketChannel
 from roomkit.console import DiscussionConsole
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
+from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 from shared import require_env
 
@@ -54,7 +54,7 @@ async def main() -> None:
     agents = [
         Agent(
             handle,
-            provider=AnthropicAIProvider(
+            provider=Anthropic(
                 AnthropicConfig(api_key=env["ANTHROPIC_API_KEY"], model="claude-sonnet-5-5")
             ),
             role=role,

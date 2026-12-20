@@ -7,7 +7,7 @@ search it (``query="..."``) for the lines that contain a text: one call
 instead of every page, and "no match" is a sure answer.
 
 Run with:
-    ANTHROPIC_API_KEY=sk-... uv run --locked --extra anthropic python -m agents.ai_eviction
+    ANTHROPIC_API_KEY=sk-... uv run --locked --extra providers python -m agents.ai_eviction
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ from roomkit import (
     HookTrigger,
     RoomKit,
 )
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
+from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 from shared import log_tool_call, require_env
 
@@ -70,7 +70,7 @@ async def main() -> None:
     cli = CLIChannel("cli")
     ai = AIChannel(
         "ai-assistant",
-        provider=AnthropicAIProvider(
+        provider=Anthropic(
             AnthropicConfig(
                 api_key=env["ANTHROPIC_API_KEY"],
                 model="claude-opus-5",

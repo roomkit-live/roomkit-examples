@@ -25,7 +25,7 @@ response schemas.
 Run with:
     uv run --locked python -m agents.ai_response_schema                     # offline, mock
     GEMINI_API_KEY=... uv run --locked --extra gemini python -m agents.ai_response_schema gemini
-    ANTHROPIC_API_KEY=... uv run --locked --extra anthropic python -m agents.ai_response_schema anthropic
+    ANTHROPIC_API_KEY=... uv run --locked --extra providers python -m agents.ai_response_schema anthropic
     OPENAI_API_KEY=... uv run --locked --extra openai python -m agents.ai_response_schema openai
     uv run --locked --extra ollama python -m agents.ai_response_schema ollama              # local server
 
@@ -51,7 +51,6 @@ from roomkit import (
     WebSocketChannel,
 )
 from roomkit.providers.ai import AIContext, AIMessage, AIProvider, MockAIProvider
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
 from roomkit.providers.gemini import GeminiAIProvider, GeminiConfig
 from roomkit.providers.ollama import OllamaAIProvider, OllamaConfig
 from roomkit.providers.openai import OpenAIAIProvider, OpenAIConfig
@@ -120,8 +119,10 @@ def build_provider(name: str) -> AIProvider:
         env = require_env("GEMINI_API_KEY")
         return GeminiAIProvider(GeminiConfig(api_key=env["GEMINI_API_KEY"]))
     if name == "anthropic":
+        from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
+
         env = require_env("ANTHROPIC_API_KEY")
-        return AnthropicAIProvider(
+        return Anthropic(
             AnthropicConfig(api_key=env["ANTHROPIC_API_KEY"], model="claude-opus-5")
         )
     if name == "openai":

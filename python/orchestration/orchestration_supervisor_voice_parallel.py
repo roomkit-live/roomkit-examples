@@ -12,11 +12,11 @@ The framework handles everything:
     Human (voice) → Grok → [Technical | Business] → Grok → Human (voice)
 
 Requirements:
-    pip install "roomkit[local-audio,webrtc-aec,websocket,anthropic]"
+    pip install "roomkit[local-audio,webrtc-aec,websocket] roomkit-providers"
 
 Run with:
     XAI_API_KEY=xai-... ANTHROPIC_API_KEY=sk-... \\
-        uv run --locked --extra local-audio --extra webrtc-aec --extra websocket --extra anthropic python -m orchestration.orchestration_supervisor_voice_parallel
+        uv run --locked --extra local-audio --extra webrtc-aec --extra websocket --extra providers python -m orchestration.orchestration_supervisor_voice_parallel
 
 Environment variables:
     XAI_API_KEY         (required) xAI API key
@@ -45,11 +45,11 @@ from roomkit import (
     WebRTCNoiseSuppressorProvider,
 )
 from roomkit.memory import SlidingWindowMemory
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
 from roomkit.providers.xai import XAIRealtimeConfig, XAIRealtimeProvider
 from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import AudioPipelineConfig
 from roomkit.voice.pipeline.aec import WebRTCAECProvider
+from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 from shared import require_env, run_until_stopped, setup_console, setup_logging
 
@@ -104,7 +104,7 @@ async def main() -> None:
     # Workers — text agents in child rooms
     technical = Agent(
         "agent-technical",
-        provider=AnthropicAIProvider(haiku_config),
+        provider=Anthropic(haiku_config),
         role="Technical analyst",
         system_prompt=(
             "You are a technical analyst. Analyze the given topic: "
@@ -116,7 +116,7 @@ async def main() -> None:
 
     business = Agent(
         "agent-business",
-        provider=AnthropicAIProvider(haiku_config),
+        provider=Anthropic(haiku_config),
         role="Business analyst",
         system_prompt=(
             "You are a business analyst. Analyze the given topic: "

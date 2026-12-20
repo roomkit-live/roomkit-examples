@@ -8,7 +8,7 @@ the user to a specialist, who can then hand off to a resolver.
 Requires ``ANTHROPIC_API_KEY`` environment variable.
 
 Run with:
-    ANTHROPIC_API_KEY=sk-... uv run --locked --extra anthropic python -m orchestration.orchestration_pipeline_cli
+    ANTHROPIC_API_KEY=sk-... uv run --locked --extra providers python -m orchestration.orchestration_pipeline_cli
 """
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ from roomkit import (
 )
 from roomkit.memory import SlidingWindowMemory
 from roomkit.orchestration import HandoffMemoryProvider
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
+from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 from shared import require_env, setup_logging
 
@@ -49,7 +49,7 @@ async def main() -> None:
 
     triage = Agent(
         "agent-triage",
-        provider=AnthropicAIProvider(haiku_config),
+        provider=Anthropic(haiku_config),
         role="Triage receptionist",
         description="Routes incoming requests to the right specialist",
         system_prompt=(
@@ -62,7 +62,7 @@ async def main() -> None:
 
     handler = Agent(
         "agent-handler",
-        provider=AnthropicAIProvider(haiku_config),
+        provider=Anthropic(haiku_config),
         role="Request handler",
         description="Handles and investigates customer requests",
         system_prompt=(
@@ -75,7 +75,7 @@ async def main() -> None:
 
     resolver = Agent(
         "agent-resolver",
-        provider=AnthropicAIProvider(haiku_config),
+        provider=Anthropic(haiku_config),
         role="Resolution specialist",
         description="Confirms resolution and closes requests",
         system_prompt=(

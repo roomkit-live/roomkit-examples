@@ -9,7 +9,7 @@ and the cycle repeats until all approve or max iterations are reached.
 Requires ``ANTHROPIC_API_KEY`` environment variable.
 
 Run with:
-    ANTHROPIC_API_KEY=sk-... uv run --locked --extra anthropic python -m orchestration.orchestration_loop_cli
+    ANTHROPIC_API_KEY=sk-... uv run --locked --extra providers python -m orchestration.orchestration_loop_cli
 """
 
 from __future__ import annotations
@@ -30,7 +30,7 @@ from roomkit import (
     get_conversation_state,
 )
 from roomkit.memory import SlidingWindowMemory
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
+from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 from shared import require_env, setup_logging
 
@@ -60,7 +60,7 @@ async def main() -> None:
 
     writer = Agent(
         "agent-writer",
-        provider=AnthropicAIProvider(haiku_config),
+        provider=Anthropic(haiku_config),
         role="Technical writer",
         system_prompt=(
             "You write technical content. On your first attempt, write "
@@ -74,7 +74,7 @@ async def main() -> None:
 
     quality = Agent(
         "agent-quality",
-        provider=AnthropicAIProvider(haiku_config),
+        provider=Anthropic(haiku_config),
         role="Quality reviewer",
         system_prompt=(
             "You review content for overall quality and clarity. "
@@ -86,7 +86,7 @@ async def main() -> None:
 
     accuracy = Agent(
         "agent-accuracy",
-        provider=AnthropicAIProvider(haiku_config),
+        provider=Anthropic(haiku_config),
         role="Accuracy reviewer",
         system_prompt=(
             "You review content for factual accuracy. "
@@ -98,7 +98,7 @@ async def main() -> None:
 
     style = Agent(
         "agent-style",
-        provider=AnthropicAIProvider(haiku_config),
+        provider=Anthropic(haiku_config),
         role="Style reviewer",
         system_prompt=(
             "You review content for writing style and tone. "

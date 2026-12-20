@@ -19,7 +19,7 @@ Uses CLIChannel for interactive exploration. Try asking:
   - "Show me its git log"
 
 Run with:
-    ANTHROPIC_API_KEY=sk-... uv run --locked --extra anthropic python -m tools.execution.sandbox_executor
+    ANTHROPIC_API_KEY=sk-... uv run --locked --extra providers python -m tools.execution.sandbox_executor
 """
 
 from __future__ import annotations
@@ -41,8 +41,8 @@ from roomkit import (
     SandboxExecutor,
     SandboxResult,
 )
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
 from roomkit.sandbox import SANDBOX_TOOL_SCHEMAS
+from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 from shared import log_tool_call, require_env
 
@@ -155,7 +155,7 @@ async def run(api_key: str, workdir: str) -> None:
     cli = CLIChannel("cli")
     ai = AIChannel(
         "ai-assistant",
-        provider=AnthropicAIProvider(AnthropicConfig(api_key=api_key, model="claude-opus-5")),
+        provider=Anthropic(AnthropicConfig(api_key=api_key, model="claude-opus-5")),
         system_prompt=(
             "You are a helpful developer assistant with shell access to a scratch "
             "directory on the user's machine. You can read files, search code, run "

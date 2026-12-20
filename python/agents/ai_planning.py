@@ -6,7 +6,7 @@ plan rides every turn's input, after the user's words, so the AI always
 knows where it left off.
 
 Run with:
-    ANTHROPIC_API_KEY=sk-... uv run --locked --extra anthropic python -m agents.ai_planning
+    ANTHROPIC_API_KEY=sk-... uv run --locked --extra providers python -m agents.ai_planning
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ from roomkit import (
     HookTrigger,
     RoomKit,
 )
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
+from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 from shared import log_tool_call, require_env
 
@@ -33,7 +33,7 @@ async def main() -> None:
     cli = CLIChannel("cli")
     ai = AIChannel(
         "ai-assistant",
-        provider=AnthropicAIProvider(
+        provider=Anthropic(
             AnthropicConfig(api_key=env["ANTHROPIC_API_KEY"], model="claude-opus-5")
         ),
         system_prompt=(

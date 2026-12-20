@@ -21,13 +21,13 @@ Tags used here (v4 documents many more):
   [excited]   — energetic delivery
 
 Requirements:
-    pip install roomkit[elevenlabs,local-audio,anthropic,deepgram]
+    pip install roomkit[elevenlabs,local-audio,deepgram] roomkit-providers
 
 Run with:
     ANTHROPIC_API_KEY=... \\
     DEEPGRAM_API_KEY=... \\
     ELEVENLABS_API_KEY=... \\
-    uv run --locked --extra elevenlabs --extra local-audio --extra anthropic --extra deepgram python -m voice.tts.voice_expressive
+    uv run --locked --extra elevenlabs --extra local-audio --extra providers --extra deepgram python -m voice.tts.voice_expressive
 
 Environment variables:
     ANTHROPIC_API_KEY    (required) Anthropic API key
@@ -43,10 +43,10 @@ import asyncio
 import os
 
 from roomkit import AIChannel, ChannelCategory, HookExecution, HookTrigger, RoomKit, VoiceChannel
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
 from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.stt import DeepgramConfig, DeepgramSTTProvider
 from roomkit.voice.tts import ElevenLabsConfig, ElevenLabsTTSProvider
+from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 from shared import require_env, run_until_stopped, setup_console, setup_logging
 
@@ -80,7 +80,7 @@ async def main() -> None:
     # --- AI (Claude) ----------------------------------------------------------
     ai = AIChannel(
         "ai",
-        provider=AnthropicAIProvider(
+        provider=Anthropic(
             AnthropicConfig(
                 api_key=env["ANTHROPIC_API_KEY"],
                 model="claude-opus-5",

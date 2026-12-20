@@ -9,7 +9,7 @@ delegates work; the framework controls the execution flow.
 Requires ``ANTHROPIC_API_KEY`` environment variable.
 
 Run with:
-    ANTHROPIC_API_KEY=sk-... uv run --locked --extra anthropic python -m orchestration.orchestration_supervisor_sequential_content_workflow
+    ANTHROPIC_API_KEY=sk-... uv run --locked --extra providers python -m orchestration.orchestration_supervisor_sequential_content_workflow
 """
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ from roomkit import (
     TextContent,
 )
 from roomkit.memory import SlidingWindowMemory
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
+from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 from shared import require_env, setup_logging
 
@@ -62,7 +62,7 @@ async def main() -> None:
 
     coordinator = Agent(
         "agent-coordinator",
-        provider=AnthropicAIProvider(haiku_config),
+        provider=Anthropic(haiku_config),
         role="Project coordinator",
         system_prompt=(
             "You coordinate content creation. Your researcher has no web access or "
@@ -76,7 +76,7 @@ async def main() -> None:
 
     researcher = Agent(
         "agent-researcher",
-        provider=AnthropicAIProvider(haiku_config),
+        provider=Anthropic(haiku_config),
         role="Research analyst",
         system_prompt=(
             "You are a research analyst with no web access. From your own "
@@ -88,7 +88,7 @@ async def main() -> None:
 
     writer = Agent(
         "agent-writer",
-        provider=AnthropicAIProvider(haiku_config),
+        provider=Anthropic(haiku_config),
         role="Content writer",
         system_prompt=(
             "You are a content writer. Write a clear, engaging article "

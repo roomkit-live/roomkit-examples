@@ -10,12 +10,12 @@ a different specialist.
 Requires ``ANTHROPIC_API_KEY`` environment variable.
 
 Run with:
-    ANTHROPIC_API_KEY=sk-... uv run --locked --extra anthropic python -m orchestration.orchestration_swarm_cli
+    ANTHROPIC_API_KEY=sk-... uv run --locked --extra providers python -m orchestration.orchestration_swarm_cli
 
 Set ``CONSOLE=1`` for the branded console mode (startup banner, progressive
 Markdown, styled tool activity)::
 
-    CONSOLE=1 ANTHROPIC_API_KEY=sk-... uv run --locked --extra anthropic python -m orchestration.orchestration_swarm_cli
+    CONSOLE=1 ANTHROPIC_API_KEY=sk-... uv run --locked --extra providers python -m orchestration.orchestration_swarm_cli
 """
 
 from __future__ import annotations
@@ -36,7 +36,7 @@ from roomkit import (
 )
 from roomkit.memory import SlidingWindowMemory
 from roomkit.orchestration import HandoffMemoryProvider
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
+from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 from shared import console_enabled, require_env, setup_logging
 
@@ -56,7 +56,7 @@ async def main() -> None:
 
     sales = Agent(
         "agent-sales",
-        provider=AnthropicAIProvider(haiku_config),
+        provider=Anthropic(haiku_config),
         role="Sales agent",
         description="Handles product inquiries, pricing, and upselling",
         system_prompt=(
@@ -69,7 +69,7 @@ async def main() -> None:
 
     support = Agent(
         "agent-support",
-        provider=AnthropicAIProvider(haiku_config),
+        provider=Anthropic(haiku_config),
         role="Support agent",
         description="Handles technical issues and troubleshooting",
         system_prompt=(
@@ -82,7 +82,7 @@ async def main() -> None:
 
     billing = Agent(
         "agent-billing",
-        provider=AnthropicAIProvider(haiku_config),
+        provider=Anthropic(haiku_config),
         role="Billing agent",
         description="Handles billing, invoices, and payment issues",
         system_prompt=(

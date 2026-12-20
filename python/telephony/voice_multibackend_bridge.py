@@ -31,11 +31,11 @@ Live analysis feed: a WebSocket client on ws://localhost:8000/ws/analysis
 receives each analysis as JSON.
 
 Requirements:
-    pip install roomkit[sip,fastrtc,deepgram,anthropic]
+    pip install roomkit[sip,fastrtc,deepgram] roomkit-providers
 
 Run with:
     DEEPGRAM_API_KEY=... ANTHROPIC_API_KEY=... \
-        uv run --locked --extra sip --extra fastrtc --extra deepgram --extra anthropic python -m telephony.voice_multibackend_bridge
+        uv run --locked --extra sip --extra fastrtc --extra deepgram --extra providers python -m telephony.voice_multibackend_bridge
 
 Environment variables:
     DEEPGRAM_API_KEY   -- Deepgram API key (required)
@@ -78,10 +78,10 @@ from roomkit import (
     VoiceChannel,
 )
 from roomkit.providers.ai import AIContext, AIMessage
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
 from roomkit.voice import AudioBridgeConfig
 from roomkit.voice.backends import FastRTCVoiceBackend, SIPVoiceBackend, mount_fastrtc_voice
 from roomkit.voice.stt import DeepgramConfig, DeepgramSTTProvider
+from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 # ---------------------------------------------------------------------------
 # Configuration
@@ -180,7 +180,7 @@ kit.register_channel(voice)
 # Claude, used twice: a live read of the transcript every few lines (called
 # directly, nothing enters the room), and the summary once the room empties
 # (an AI channel attached for that one turn).
-claude = AnthropicAIProvider(
+claude = Anthropic(
     AnthropicConfig(api_key=ANTHROPIC_API_KEY, model=CLAUDE_MODEL, max_tokens=1024)
 )
 summarizer = AIChannel("ai-summarizer", provider=claude, system_prompt=SUMMARY_PROMPT)

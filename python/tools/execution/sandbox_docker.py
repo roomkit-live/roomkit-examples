@@ -17,7 +17,7 @@ Try asking:
   - "Write a hello.py file and run it"
 
 Run with:
-    ANTHROPIC_API_KEY=sk-... uv run --locked --extra anthropic --with "roomkit-sandbox[docker]" python -m tools.execution.sandbox_docker
+    ANTHROPIC_API_KEY=sk-... uv run --locked --extra providers --with "roomkit-sandbox[docker]" python -m tools.execution.sandbox_docker
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ from __future__ import annotations
 import asyncio
 
 from roomkit import AIChannel, ChannelCategory, CLIChannel, HookTrigger, RoomKit
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
+from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 from shared import log_tool_call, require_env
 
@@ -52,7 +52,7 @@ async def main() -> None:
     cli = CLIChannel("cli")
     ai = AIChannel(
         "ai-assistant",
-        provider=AnthropicAIProvider(
+        provider=Anthropic(
             AnthropicConfig(api_key=env["ANTHROPIC_API_KEY"], model="claude-opus-5")
         ),
         system_prompt=(

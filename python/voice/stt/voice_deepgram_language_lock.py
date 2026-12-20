@@ -16,7 +16,7 @@ the signal it works from (``event.language``) and where it left the session
 call ``voice.set_stt_language`` from the same hook.
 
 Requirements:
-    pip install roomkit[local-audio,anthropic,deepgram,elevenlabs] aec-audio-processing
+    pip install roomkit[local-audio,deepgram,elevenlabs] roomkit-providers aec-audio-processing
 
 Environment variables:
     ANTHROPIC_API_KEY   (required) Anthropic API key
@@ -38,7 +38,7 @@ Environment variables:
 
 Run with:
     ANTHROPIC_API_KEY=... DEEPGRAM_API_KEY=... ELEVENLABS_API_KEY=... \\
-        uv run --locked --extra local-audio --extra anthropic --extra deepgram --extra elevenlabs python -m voice.stt.voice_deepgram_language_lock
+        uv run --locked --extra local-audio --extra providers --extra deepgram --extra elevenlabs python -m voice.stt.voice_deepgram_language_lock
 
 Speak French, then English: the log shows the language Deepgram reported,
 the language the next stream opens with, and when the lock lets go.
@@ -60,11 +60,11 @@ from roomkit import (
     STTLanguageLock,
     VoiceChannel,
 )
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
 from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import AudioPipelineConfig
 from roomkit.voice.stt import DeepgramConfig, DeepgramSTTProvider
 from roomkit.voice.tts import ElevenLabsConfig, ElevenLabsTTSProvider
+from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 from shared import (
     build_aec,
@@ -163,7 +163,7 @@ async def main() -> None:
     )
     ai = AIChannel(
         "ai",
-        provider=AnthropicAIProvider(
+        provider=Anthropic(
             AnthropicConfig(
                 api_key=env["ANTHROPIC_API_KEY"],
                 model="claude-haiku-5-5",

@@ -23,7 +23,7 @@ Uses CLIChannel for interactive exploration. Try:
     is unavailable
 
 Run with:
-    ANTHROPIC_API_KEY=sk-... uv run --locked --extra anthropic python -m tools.skills.skill_visibility
+    ANTHROPIC_API_KEY=sk-... uv run --locked --extra providers python -m tools.skills.skill_visibility
 """
 
 from __future__ import annotations
@@ -42,8 +42,8 @@ from roomkit import (
     RoomKit,
     TextContent,
 )
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
 from roomkit.skills import SkillRegistry
+from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 from shared import log_tool_call, require_env
 
@@ -81,7 +81,7 @@ async def main() -> None:
     cli = CLIChannel("cli")
     ai = AIChannel(
         "ai-assistant",
-        provider=AnthropicAIProvider(
+        provider=Anthropic(
             AnthropicConfig(
                 api_key=env["ANTHROPIC_API_KEY"],
                 model="claude-opus-5",

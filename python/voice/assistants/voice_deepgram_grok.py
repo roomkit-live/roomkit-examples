@@ -6,7 +6,7 @@ and xAI Grok for text-to-speech:
   Mic -> [Pipeline] -> Deepgram STT -> Claude Haiku -> Grok TTS -> Speaker
 
 Requirements:
-    pip install roomkit[local-audio,anthropic,deepgram,websocket,webrtc-aec]
+    pip install roomkit[local-audio,deepgram,websocket,webrtc-aec] roomkit-providers
     Optional, for RECORDING_DIR as MP4: pip install roomkit[video]
 
 Environment variables:
@@ -34,7 +34,7 @@ Environment variables:
 
 Run with:
     ANTHROPIC_API_KEY=... DEEPGRAM_API_KEY=... XAI_API_KEY=... \\
-        uv run --locked --extra local-audio --extra anthropic --extra deepgram --extra websocket --extra webrtc-aec python -m voice.assistants.voice_deepgram_grok
+        uv run --locked --extra local-audio --extra providers --extra deepgram --extra websocket --extra webrtc-aec python -m voice.assistants.voice_deepgram_grok
 
 Press Ctrl+C to stop.
 """
@@ -54,12 +54,12 @@ from roomkit import (
     RoomKit,
     VoiceChannel,
 )
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
 from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import AudioPipelineConfig, WebRTCNoiseSuppressorProvider
 from roomkit.voice.pipeline.aec import WebRTCAECProvider
 from roomkit.voice.stt import DeepgramConfig, DeepgramSTTProvider
 from roomkit.voice.tts import GrokTTSConfig, GrokTTSProvider
+from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 from shared import (
     env_bool,
@@ -133,7 +133,7 @@ async def main() -> None:
     logger.info("TTS: Grok (voice=%s, lang=%s, %dHz PCM)", grok_voice, language, sample_rate)
 
     # --- Claude Haiku AI ------------------------------------------------------
-    ai_provider = AnthropicAIProvider(
+    ai_provider = Anthropic(
         AnthropicConfig(
             api_key=env["ANTHROPIC_API_KEY"],
             model="claude-haiku-5-5",

@@ -15,13 +15,13 @@ http://localhost:8000/ is ``voice_agent_ui.html``: open its settings, pick
 This module is an ASGI app, not a script: start it with uvicorn.
 
 Requirements:
-    pip install roomkit[fastrtc,anthropic,deepgram,elevenlabs]
+    pip install roomkit[fastrtc,deepgram,elevenlabs] roomkit-providers
 
 Run with:
     ANTHROPIC_API_KEY=... \\
     DEEPGRAM_API_KEY=... \\
     ELEVENLABS_API_KEY=... \\
-    uv run --locked --extra fastrtc --extra anthropic --extra deepgram --extra elevenlabs uvicorn voice.assistants.voice_fastrtc:app
+    uv run --locked --extra fastrtc --extra providers --extra deepgram --extra elevenlabs uvicorn voice.assistants.voice_fastrtc:app
 
 Environment variables:
     ANTHROPIC_API_KEY   (required) Anthropic API key
@@ -50,11 +50,11 @@ from roomkit import (
     RoomKit,
     VoiceChannel,
 )
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
 from roomkit.voice.backends import FastRTCVoiceBackend, mount_fastrtc_voice
 from roomkit.voice.pipeline import AudioPipelineConfig, EnergyVADProvider
 from roomkit.voice.stt import DeepgramConfig, DeepgramSTTProvider
 from roomkit.voice.tts import ElevenLabsConfig, ElevenLabsTTSProvider
+from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 from shared import require_env, setup_console, setup_logging
 
@@ -109,7 +109,7 @@ tts = ElevenLabsTTSProvider(
 )
 
 # --- Claude AI ---
-ai_provider = AnthropicAIProvider(
+ai_provider = Anthropic(
     AnthropicConfig(
         api_key=env["ANTHROPIC_API_KEY"],
         model="claude-opus-5",

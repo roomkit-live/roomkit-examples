@@ -12,13 +12,13 @@ before and after, and waits for every ``AFTER_DELIVER``.
 
 Requires a running Redis instance, an Anthropic key and::
 
-    pip install roomkit[redis,anthropic]
+    pip install roomkit[redis] roomkit-providers
 
 Start a throwaway Redis with:
     docker run --rm -d --name roomkit-redis -p 6379:6379 redis:7
 
 Run with:
-    ANTHROPIC_API_KEY=sk-... uv run --locked --extra redis --extra anthropic python -m infrastructure.delivery_redis
+    ANTHROPIC_API_KEY=sk-... uv run --locked --extra redis --extra providers python -m infrastructure.delivery_redis
 
 Environment variables:
     ANTHROPIC_API_KEY  Anthropic API key (required)
@@ -46,7 +46,7 @@ from roomkit import (
     WebSocketChannel,
 )
 from roomkit.delivery import RedisDeliveryBackend
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
+from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 from shared import require_env, setup_logging
 
@@ -103,7 +103,7 @@ async def main() -> None:
 
     assistant = Agent(
         "agent-assistant",
-        provider=AnthropicAIProvider(config),
+        provider=Anthropic(config),
         role="Assistant",
         system_prompt=(
             "You receive background job results. Tell the user about each one in one sentence."

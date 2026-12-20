@@ -17,12 +17,12 @@ extra software and arguments before running an example.
 | [sip_video_bridge](sip_video_bridge.py) | Bridge two SIP audio+video calls | `uv run --locked --extra sip --extra video python -m telephony.sip_video_bridge` |
 | [sip_video_call](sip_video_call.py) | SIP audio+video call handler | `uv run --locked --extra sip --extra video python -m telephony.sip_video_call` |
 | [voice_bridge_with_ai](voice_bridge_with_ai.py) | Bridge a multi-party call with an AI moderator that can speak | `uv run --locked python -m telephony.voice_bridge_with_ai` |
-| [voice_multibackend_bridge](voice_multibackend_bridge.py) | Multi-transport audio bridge: SIP phones and browsers in one room, with a live analyst | `uv run --locked --extra sip --extra fastrtc --extra deepgram --extra anthropic python -m telephony.voice_multibackend_bridge` |
+| [voice_multibackend_bridge](voice_multibackend_bridge.py) | Multi-transport audio bridge: SIP phones and browsers in one room, with a live analyst | `uv run --locked --extra sip --extra fastrtc --extra deepgram --extra providers python -m telephony.voice_multibackend_bridge` |
 | [voice_rtp](voice_rtp.py) | RTP voice backend demo | `uv run --locked --extra rtp python -m telephony.voice_rtp` |
 | [voice_sip](voice_sip.py) | SIP voice backend example | `uv run --locked --extra sip python -m telephony.voice_sip` |
 | [voice_sip_auth](voice_sip_auth.py) | SIP voice backend with authentication and registrar support | `uv run --locked --extra sip python -m telephony.voice_sip_auth` |
 | [voice_sip_bridge](voice_sip_bridge.py) | Bridge two SIP calls with live transcription | `uv run --locked --extra sip python -m telephony.voice_sip_bridge` |
-| [voice_sip_bridge_summary](voice_sip_bridge_summary.py) | Bridge SIP calls with live transcription and AI meeting summary | `uv run --locked --extra sip --extra deepgram --extra anthropic python -m telephony.voice_sip_bridge_summary` |
+| [voice_sip_bridge_summary](voice_sip_bridge_summary.py) | Bridge SIP calls with live transcription and AI meeting summary | `uv run --locked --extra sip --extra deepgram --extra providers python -m telephony.voice_sip_bridge_summary` |
 | [voice_sip_comfort_noise](voice_sip_comfort_noise.py) | SIP voice backend with RFC 3389 comfort noise on outbound silence | `uv run --locked --extra sip python -m telephony.voice_sip_comfort_noise` |
 | [voice_sip_dial](voice_sip_dial.py) | Outbound SIP call with Gemini Live speech-to-speech AI | `uv run --locked --extra sip --extra realtime-gemini python -m telephony.voice_sip_dial` |
 | [voice_sip_dtmf](voice_sip_dtmf.py) | Send DTMF tones during a SIP call via AI tool calling | `uv run --locked --extra sip python -m telephony.voice_sip_dtmf` |

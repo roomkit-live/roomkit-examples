@@ -15,7 +15,7 @@ Audio flows through the full pipeline:
   -> Deepgram STT -> Claude -> ElevenLabs TTS -> [Recorder tap] -> Speaker
 
 Requirements:
-    pip install roomkit[local-audio,anthropic,deepgram,elevenlabs,sherpa-onnx,webrtc-aec]
+    pip install roomkit[local-audio,deepgram,elevenlabs,sherpa-onnx,webrtc-aec] roomkit-providers
     System (optional): libspeexdsp (apt install libspeexdsp1) for Speex AEC
     System (optional): librnnoise (apt install librnnoise0) for the default
                        RNNoise denoiser -- without it the denoiser is skipped
@@ -25,7 +25,7 @@ Run with:
     DEEPGRAM_API_KEY=... \\
     ELEVENLABS_API_KEY=... \\
     VAD_MODEL=path/to/ten-vad.onnx \\
-    uv run --locked --extra local-audio --extra anthropic --extra deepgram --extra elevenlabs --extra sherpa-onnx --extra webrtc-aec python -m voice.assistants.voice_cloud
+    uv run --locked --extra local-audio --extra providers --extra deepgram --extra elevenlabs --extra sherpa-onnx --extra webrtc-aec python -m voice.assistants.voice_cloud
 
 Environment variables:
     ANTHROPIC_API_KEY   (required) Anthropic API key
@@ -110,7 +110,6 @@ from roomkit import (
     RoomKit,
     VoiceChannel,
 )
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
 from roomkit.voice import InterruptionConfig, InterruptionStrategy
 from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import (
@@ -126,6 +125,7 @@ from roomkit.voice.pipeline import (
 )
 from roomkit.voice.stt import DeepgramConfig, DeepgramSTTProvider
 from roomkit.voice.tts import ElevenLabsConfig, ElevenLabsTTSProvider
+from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 from shared import (
     build_denoiser,
@@ -332,7 +332,7 @@ async def main() -> None:
     logger.info("TTS: ElevenLabs (voice=%s, format=%s)", voice_id, tts_format)
 
     # --- Claude AI ------------------------------------------------------------
-    ai_provider = AnthropicAIProvider(
+    ai_provider = Anthropic(
         AnthropicConfig(
             api_key=env["ANTHROPIC_API_KEY"],
             model="claude-opus-5",

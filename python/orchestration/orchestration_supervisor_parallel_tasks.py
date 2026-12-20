@@ -9,7 +9,7 @@ delegates work; the framework controls the execution flow.
 Requires ``ANTHROPIC_API_KEY`` environment variable.
 
 Run with:
-    ANTHROPIC_API_KEY=sk-... uv run --locked --extra anthropic python -m orchestration.orchestration_supervisor_parallel_tasks
+    ANTHROPIC_API_KEY=sk-... uv run --locked --extra providers python -m orchestration.orchestration_supervisor_parallel_tasks
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ from roomkit import (
     Supervisor,
 )
 from roomkit.memory import SlidingWindowMemory
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
+from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 from shared import require_env, setup_logging
 
@@ -49,7 +49,7 @@ async def main() -> None:
 
     supervisor = Agent(
         "agent-supervisor",
-        provider=AnthropicAIProvider(haiku_config),
+        provider=Anthropic(haiku_config),
         role="Project supervisor",
         system_prompt="You coordinate analysis. Present a combined summary to the user.",
         memory=SlidingWindowMemory(max_events=50),
@@ -57,7 +57,7 @@ async def main() -> None:
 
     technical = Agent(
         "agent-technical",
-        provider=AnthropicAIProvider(haiku_config),
+        provider=Anthropic(haiku_config),
         role="Technical analyst",
         system_prompt=(
             "You are a technical analyst. Analyze the given topic: "
@@ -70,7 +70,7 @@ async def main() -> None:
 
     business = Agent(
         "agent-business",
-        provider=AnthropicAIProvider(haiku_config),
+        provider=Anthropic(haiku_config),
         role="Business analyst",
         system_prompt=(
             "You are a business analyst. Analyze the given topic: "

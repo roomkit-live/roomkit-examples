@@ -44,7 +44,7 @@ Environment variables (first configured provider wins):
                        system temp directory); the paths are printed at the end
 
 Run with:
-    uv run --locked --extra openai python -m media.images.image_generation
+    uv run --locked --extra providers --extra openai python -m media.images.image_generation
 """
 
 from __future__ import annotations
@@ -210,9 +210,9 @@ def build_image_provider() -> ImageProvider:
 def build_ai_provider() -> Any:
     """Whoever holds the conversation. Never the one that draws."""
     if api_key := os.environ.get("ANTHROPIC_API_KEY"):
-        from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
+        from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
-        return AnthropicAIProvider(AnthropicConfig(api_key=api_key, model="claude-haiku-5-5"))
+        return Anthropic(AnthropicConfig(api_key=api_key, model="claude-haiku-5-5"))
     return MockAIProvider(
         ai_responses=[
             AIResponse(

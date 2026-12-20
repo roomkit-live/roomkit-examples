@@ -22,7 +22,7 @@ Requirements:
 Run:
     uv run --locked --extra mcp python -m tools.mcp.mcp_skills
     uv run --locked --extra mcp python -m tools.mcp.mcp_skills --skill hf:hf-cli
-    ANTHROPIC_API_KEY=sk-... uv run --locked --extra mcp python -m tools.mcp.mcp_skills --chat
+    ANTHROPIC_API_KEY=sk-... uv run --locked --extra providers --extra mcp python -m tools.mcp.mcp_skills --chat
 """
 
 from __future__ import annotations
@@ -31,7 +31,6 @@ import argparse
 import asyncio
 
 from roomkit import AIChannel, ChannelCategory, CLIChannel, HookTrigger, RoomKit
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
 from roomkit.skills import SkillRegistry
 from roomkit.tools import MCPToolProvider
 
@@ -59,12 +58,14 @@ async def inspect(registry: SkillRegistry, name: str) -> None:
 
 async def chat(registry: SkillRegistry) -> None:
     """A CLI conversation with an agent that activates served skills."""
+    from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
+
     env = require_env("ANTHROPIC_API_KEY")
     kit = RoomKit()
     cli = CLIChannel("cli")
     ai = AIChannel(
         "ai-assistant",
-        provider=AnthropicAIProvider(
+        provider=Anthropic(
             AnthropicConfig(
                 api_key=env["ANTHROPIC_API_KEY"], model="claude-opus-5", max_tokens=4096
             )

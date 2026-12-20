@@ -8,7 +8,7 @@ extra software and arguments before running an example.
 | Source | Scenario | Launch command |
 | --- | --- | --- |
 | [ai_router_local_or_hosted](ai_router_local_or_hosted.py) | Each turn on a local or a hosted model, picked by a router (RFC §6.4) | `uv run --locked python -m models.ai_router_local_or_hosted` |
-| [anthropic_ai](anthropic_ai.py) | Anthropic AI example — AI-powered assistant using Anthropic Claude | `uv run --locked --extra anthropic python -m models.anthropic_ai` |
+| [anthropic_ai](anthropic_ai.py) | Anthropic AI example — Claude over the native Anthropic provider | `uv run --locked --extra providers python -m models.anthropic_ai` |
 | [azure_ai](azure_ai.py) | Azure AI Studio provider example | `uv run --locked --extra azure python -m models.azure_ai` |
 | [cerebras_ai](cerebras_ai.py) | Cerebras assistant using RoomKit's shared OpenAI-compatible transport | `uv run --locked --extra cerebras python -m models.cerebras_ai` |
 | [deepseek_ai](deepseek_ai.py) | Interactive DeepSeek CLI — chat with a DeepSeek model through the full pipeline | `uv run --locked --extra deepseek python -m models.deepseek_ai` |

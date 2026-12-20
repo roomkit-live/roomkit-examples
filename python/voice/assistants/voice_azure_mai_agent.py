@@ -17,7 +17,7 @@ answers both providers with the same key. MAI-Transcribe-2-Streaming must be
 deployed on it (Foundry portal: Build, Models, Deploy a base model).
 
 Requirements:
-    pip install roomkit[azure-speech,anthropic,local-audio] aec-audio-processing
+    pip install roomkit[azure-speech,local-audio] roomkit-providers aec-audio-processing
 
 Environment variables:
     ANTHROPIC_API_KEY     (required) Anthropic API key
@@ -45,7 +45,7 @@ Environment variables:
 Run with:
     ANTHROPIC_API_KEY=... AZURE_SPEECH_KEY=... AZURE_SPEECH_REGION=swedencentral \\
     AZURE_MAI_ENDPOINT=https://<resource>.services.ai.azure.com \\
-        uv run --extra azure-speech --extra anthropic --extra local-audio \\
+        uv run --extra azure-speech --extra providers --extra local-audio \\
         --extra webrtc-aec python -m voice.assistants.voice_azure_mai_agent
 
 Use headphones, or keep AEC on: without echo cancellation the agent hears
@@ -59,11 +59,11 @@ import os
 import sys
 
 from roomkit import AIChannel, ChannelCategory, HookResult, HookTrigger, RoomKit, VoiceChannel
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
 from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import VADConfig
 from roomkit.voice.stt import AzureMAISTTConfig, AzureMAISTTProvider
 from roomkit.voice.tts import AzureSpeechTTSConfig, AzureSpeechTTSProvider
+from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 from shared import (
     build_aec,
@@ -152,7 +152,7 @@ async def main() -> None:
     )
     ai = AIChannel(
         "ai",
-        provider=AnthropicAIProvider(
+        provider=Anthropic(
             AnthropicConfig(
                 api_key=env["ANTHROPIC_API_KEY"],
                 model="claude-haiku-5-5",

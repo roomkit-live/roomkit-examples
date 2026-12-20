@@ -26,9 +26,9 @@ extra software and arguments before running an example.
 
 | Source | Scenario | Launch command |
 | --- | --- | --- |
-| [sandbox_docker](execution/sandbox_docker.py) | Sandbox with Docker — real container-based code execution | `uv run --locked --extra anthropic --with "roomkit-sandbox[docker]" python -m tools.execution.sandbox_docker` |
-| [sandbox_executor](execution/sandbox_executor.py) | Sandbox Executor — plug a command executor into an AIChannel | `uv run --locked --extra anthropic python -m tools.execution.sandbox_executor` |
-| [sandbox_smolbsd](execution/sandbox_smolbsd.py) | Sandbox with SmolBSD — VM-isolated code execution for local assistants | `uv run --locked --extra anthropic --with "roomkit-sandbox>=0.5.0" python -m tools.execution.sandbox_smolbsd` |
+| [sandbox_docker](execution/sandbox_docker.py) | Sandbox with Docker — real container-based code execution | `uv run --locked --extra providers --with "roomkit-sandbox[docker]" python -m tools.execution.sandbox_docker` |
+| [sandbox_executor](execution/sandbox_executor.py) | Sandbox Executor — plug a command executor into an AIChannel | `uv run --locked --extra providers python -m tools.execution.sandbox_executor` |
+| [sandbox_smolbsd](execution/sandbox_smolbsd.py) | Sandbox with SmolBSD — VM-isolated code execution for local assistants | `uv run --locked --extra providers --with "roomkit-sandbox>=0.5.0" python -m tools.execution.sandbox_smolbsd` |
 
 ## MCP
 
@@ -49,10 +49,10 @@ extra software and arguments before running an example.
 
 | Source | Scenario | Launch command |
 | --- | --- | --- |
-| [agent_skills](skills/agent_skills.py) | Agent Skills — give AI channels specialized knowledge packages | `uv run --locked --extra anthropic python -m tools.skills.agent_skills` |
+| [agent_skills](skills/agent_skills.py) | Agent Skills — give AI channels specialized knowledge packages | `uv run --locked --extra providers python -m tools.skills.agent_skills` |
 | [agent_skills_in_memory](skills/agent_skills_in_memory.py) | Skills from a store, a narrowed copy per agent, and the turn's measured footprint | `uv run --locked python -m tools.skills.agent_skills_in_memory` |
 | [skill_active_manifest](skills/skill_active_manifest.py) | A host manifest that knows what the room already loaded | `uv run --locked python -m tools.skills.skill_active_manifest` |
-| [skill_visibility](skills/skill_visibility.py) | Skill visibility — advertise less than you can activate | `uv run --locked --extra anthropic python -m tools.skills.skill_visibility` |
+| [skill_visibility](skills/skill_visibility.py) | Skill visibility — advertise less than you can activate | `uv run --locked --extra providers python -m tools.skills.skill_visibility` |
 
 ## RoomKit Tools
 

@@ -17,7 +17,7 @@ model received and what the store kept.
 
 Run with:
     uv run --locked python -m agents.ai_attached_media              # offline, mock
-    ANTHROPIC_API_KEY=... uv run --locked --extra anthropic python -m agents.ai_attached_media anthropic
+    ANTHROPIC_API_KEY=... uv run --locked --extra providers python -m agents.ai_attached_media anthropic
 """
 
 from __future__ import annotations
@@ -38,7 +38,6 @@ from roomkit import (
 )
 from roomkit.models import MediaContent
 from roomkit.providers.ai import AIImagePart, AIProvider, MockAIProvider
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
 
 from shared import require_env, setup_logging
 
@@ -87,8 +86,10 @@ def attached_files(event: RoomEvent) -> list[MediaContent]:
 
 def provider_for(name: str) -> AIProvider:
     if name == "anthropic":
+        from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
+
         env = require_env("ANTHROPIC_API_KEY")
-        return AnthropicAIProvider(
+        return Anthropic(
             AnthropicConfig(api_key=env["ANTHROPIC_API_KEY"], model="claude-haiku-5-5")
         )
     return MockAIProvider(responses=["It is red.", "Square."], vision=True)

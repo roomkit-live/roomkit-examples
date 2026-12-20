@@ -31,11 +31,11 @@ Try asking:
 
 Run with:
     ANTHROPIC_API_KEY=sk-... SMOLBSD_DIR=/path/to/smolBSD \\
-        uv run --locked --extra anthropic --with "roomkit-sandbox>=0.5.0" python -m tools.execution.sandbox_smolbsd
+        uv run --locked --extra providers --with "roomkit-sandbox>=0.5.0" python -m tools.execution.sandbox_smolbsd
 
 Delete the VM and its workspace:
     SMOLBSD_DIR=/path/to/smolBSD \\
-        uv run --locked --extra anthropic --with "roomkit-sandbox>=0.5.0" python -m tools.execution.sandbox_smolbsd --cleanup
+        uv run --locked --extra providers --with "roomkit-sandbox>=0.5.0" python -m tools.execution.sandbox_smolbsd --cleanup
 """
 
 from __future__ import annotations
@@ -46,7 +46,7 @@ import sys
 from importlib.metadata import PackageNotFoundError, version
 
 from roomkit import AIChannel, ChannelCategory, CLIChannel, HookTrigger, RoomKit
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
+from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 from shared import log_tool_call, require_env
 
@@ -68,7 +68,7 @@ def require_sandbox() -> None:
         found = f"found {installed}" if installed else "not installed"
         sys.exit(
             f"Error: this example needs roomkit-sandbox 0.5.0 or later ({found}): "
-            'uv run --locked --extra anthropic --with "roomkit-sandbox>=0.5.0" python -m tools.execution.sandbox_smolbsd'
+            'uv run --locked --extra providers --with "roomkit-sandbox>=0.5.0" python -m tools.execution.sandbox_smolbsd'
         )
 
 
@@ -106,7 +106,7 @@ async def main() -> None:
     cli = CLIChannel("cli")
     ai = AIChannel(
         "ai-assistant",
-        provider=AnthropicAIProvider(
+        provider=Anthropic(
             AnthropicConfig(api_key=env["ANTHROPIC_API_KEY"], model="claude-opus-5")
         ),
         system_prompt=(

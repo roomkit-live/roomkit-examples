@@ -1,5 +1,7 @@
 """A speak policy on judgments: whether Nova speaks, decided by a classifier.
 
+Add ``--extra providers`` to the uv command when selecting Anthropic.
+
 Two people meet in a room with an agent, Nova. Her AI channel carries a
 ``ClassifierSpeakPolicy``: on each message, one classifier call answers narrow
 questions about it (how directly is Nova brought in, did the speaker finish,
@@ -68,7 +70,6 @@ from roomkit import (
     TextContent,
 )
 from roomkit.providers.ai import MockAIProvider
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
 from roomkit.providers.sms import MockSMSProvider
 
 from shared import require_env, setup_logging
@@ -117,9 +118,11 @@ def make_classifier(kind: str) -> Classifier:
     if kind == "gemini":
         return GeminiClassifier(require_env("GEMINI_API_KEY")["GEMINI_API_KEY"])
     if kind == "anthropic":
+        from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
+
         key = require_env("ANTHROPIC_API_KEY")["ANTHROPIC_API_KEY"]
         config = AnthropicConfig(api_key=key, model="claude-haiku-5-5")
-        return LLMClassifier(AnthropicAIProvider(config))
+        return LLMClassifier(Anthropic(config))
     return MockClassifier(SCRIPT)
 
 

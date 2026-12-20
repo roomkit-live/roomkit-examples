@@ -20,11 +20,11 @@ Say something like: "My flight UA482 this morning — can you check it, and get
 me on something else if it's not running?"
 
 Requirements:
-    pip install roomkit[realtime-openai,anthropic,local-audio,webrtc-aec]
+    pip install roomkit[realtime-openai,local-audio,webrtc-aec] roomkit-providers
 
 Run with:
     OPENAI_API_KEY=... ANTHROPIC_API_KEY=... \\
-        uv run --locked --extra realtime-openai --extra anthropic --extra local-audio --extra webrtc-aec python -m realtime.realtime_voice_local_openai_live_backend
+        uv run --locked --extra realtime-openai --extra providers --extra local-audio --extra webrtc-aec python -m realtime.realtime_voice_local_openai_live_backend
 
 Environment variables:
     OPENAI_API_KEY      (required) OpenAI API key for GPT-Live
@@ -59,9 +59,9 @@ from roomkit import (
     RealtimeVoiceChannel,
     RoomKit,
 )
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
 from roomkit.providers.openai import IntegratorReasoning, OpenAILiveProvider
 from roomkit.voice.backends import LocalAudioBackend
+from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 from shared import (
     build_aec,
@@ -183,7 +183,7 @@ async def main() -> None:
     # --- The backend: a Claude agent, its tools the voice channel's ---
     reasoner = Agent(
         "flight-desk",
-        provider=AnthropicAIProvider(
+        provider=Anthropic(
             AnthropicConfig(
                 api_key=env["ANTHROPIC_API_KEY"],
                 model=os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-5"),

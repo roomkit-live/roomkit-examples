@@ -12,7 +12,7 @@ just a few exchanges. Ask about a few cities, then which one came first:
 the printed summary is what still knows.
 
 Run with:
-    ANTHROPIC_API_KEY=sk-... uv run --locked --extra anthropic python -m agents.ai_memory
+    ANTHROPIC_API_KEY=sk-... uv run --locked --extra providers python -m agents.ai_memory
 """
 
 from __future__ import annotations
@@ -36,7 +36,7 @@ from roomkit.memory import (
     estimate_event_tokens,
     history_budget,
 )
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
+from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 from shared import require_env
 
@@ -139,10 +139,10 @@ async def main() -> None:
     api_key = env["ANTHROPIC_API_KEY"]
 
     # Main provider for generation
-    main_provider = AnthropicAIProvider(AnthropicConfig(api_key=api_key, model="claude-opus-5"))
+    main_provider = Anthropic(AnthropicConfig(api_key=api_key, model="claude-opus-5"))
 
     # Lightweight provider for summarization (Haiku — fast and cheap)
-    summary_provider = AnthropicAIProvider(
+    summary_provider = Anthropic(
         AnthropicConfig(api_key=api_key, model="claude-haiku-5-5")
     )
 

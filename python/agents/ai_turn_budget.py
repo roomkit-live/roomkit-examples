@@ -12,7 +12,7 @@ The agent here is asked to look up thirty orders one by one on a budget
 of 2 cents, which it cannot finish.
 
 Run with:
-    ANTHROPIC_API_KEY=sk-... uv run --locked --extra anthropic python -m agents.ai_turn_budget
+    ANTHROPIC_API_KEY=sk-... uv run --locked --extra providers python -m agents.ai_turn_budget
 """
 
 from __future__ import annotations
@@ -33,7 +33,7 @@ from roomkit import (
     WebSocketChannel,
 )
 from roomkit.providers.ai import AITool
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
+from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 from shared import require_env, setup_logging
 
@@ -55,7 +55,7 @@ def assistant(api_key: str) -> AIChannel:
     """The agent, each of its turns capped at 2 cents."""
     return AIChannel(
         "ai-assistant",
-        provider=AnthropicAIProvider(AnthropicConfig(api_key=api_key, model="claude-sonnet-5")),
+        provider=Anthropic(AnthropicConfig(api_key=api_key, model="claude-sonnet-5")),
         tools=[LOOKUP],
         tool_handler=lookup_order,
         turn_budget_usd=0.02,  # this turn may cost at most 2 cents

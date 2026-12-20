@@ -411,25 +411,6 @@ wheels = [
 ]
 
 [[package]]
-name = "anthropic"
-version = "1.17.0"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "anyio" },
-    { name = "docstring-parser" },
-    { name = "httpx2" },
-    { name = "jiter" },
-    { name = "opentelemetry-api" },
-    { name = "pydantic" },
-    { name = "sniffio" },
-    { name = "typing-extensions" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/4e/66/4ec271f7607460005276bb09b0d1c749a9ed0cead35a488a8676f15ed6d5/anthropic-1.17.0.tar.gz", hash = "sha256:dcf77a74dde89a9fd12405fca798b012725a107f7c9488454234a74e275c2163", size = 1756371, upload-time = "2026-10-20T22:13:35.117Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/98/9d/b4d4e46ec05bf19bcfd46c1417337e7cf42b9ecb95c3c63f295e2e9fee4b/anthropic-1.17.0-py3-none-any.whl", hash = "sha256:ccb98b85e1a14f81cf1e2ba348393f341f342bad9e07e014f96c9b69f853aaa7", size = 2094718, upload-time = "2026-10-20T22:13:32.585Z" },
-]
-
-[[package]]
 name = "anyio"
 version = "4.16.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1358,15 +1339,6 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/76/49/900383b471c645a3c397f47b3211d1fcecb3a540c98f683494cdf86b33de/dnspython-2.9.2.tar.gz", hash = "sha256:8d4d39a513e649d634004ce4d39ade2352efcea472a0247535a5c2d18a9d7ba9", size = 455484, upload-time = "2026-11-03T23:56:53.601Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/1e/0c/5346358b3a20275d256978c35203ddc2c8617f78c1b23795b79ba22ced6d/dnspython-2.9.2-py3-none-any.whl", hash = "sha256:af15f7d385a6ae2fb35a796fde2138004c8c42c7389090e2addc83e3b3340fd8", size = 360455, upload-time = "2026-11-03T23:56:52.088Z" },
-]
-
-[[package]]
-name = "docstring-parser"
-version = "0.18.0"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/e0/4d/f332313098c1de1b2d2ff91cf2674415cc7cddab2ca1b01ae29774bd5fdf/docstring_parser-0.18.0.tar.gz", hash = "sha256:292510982205c12b1248696f44959db3cdd1740237a968ea1e2e7a900eeb2015", size = 29341, upload-time = "2026-04-14T04:09:19.867Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/a7/5f/ed01f9a3cdffbd5a008556fc7b2a08ddb1cc6ace7effa7340604b1d16699/docstring_parser-0.18.0-py3-none-any.whl", hash = "sha256:b3fcbed555c47d8479be0796ef7e19c2670d428d72e96da63f3a40122860374b", size = 22484, upload-time = "2026-04-14T04:09:18.638Z" },
 ]
 
 [[package]]
@@ -5538,9 +5510,6 @@ anam = [
     { name = "av" },
     { name = "numpy" },
 ]
-anthropic = [
-    { name = "anthropic" },
-]
 azure = [
     { name = "openai" },
 ]
@@ -5775,7 +5744,7 @@ anam = [
     { name = "roomkit", extra = ["anam"] },
 ]
 anthropic = [
-    { name = "roomkit", extra = ["anthropic"] },
+    { name = "roomkit-providers" },
 ]
 azure = [
     { name = "roomkit", extra = ["azure"] },
@@ -6010,7 +5979,6 @@ requires-dist = [
     { name = "roomkit", extras = ["acp"], marker = "extra == 'acp'", git = "https://github.com/roomkit-live/roomkit.git?rev=74e0cda0e573a3608c38653695c04ebb9174b1bc" },
     { name = "roomkit", extras = ["aicoustics"], marker = "extra == 'aicoustics'", git = "https://github.com/roomkit-live/roomkit.git?rev=74e0cda0e573a3608c38653695c04ebb9174b1bc" },
     { name = "roomkit", extras = ["anam"], marker = "extra == 'anam'", git = "https://github.com/roomkit-live/roomkit.git?rev=74e0cda0e573a3608c38653695c04ebb9174b1bc" },
-    { name = "roomkit", extras = ["anthropic"], marker = "extra == 'anthropic'", git = "https://github.com/roomkit-live/roomkit.git?rev=74e0cda0e573a3608c38653695c04ebb9174b1bc" },
     { name = "roomkit", extras = ["azure"], marker = "extra == 'azure'", git = "https://github.com/roomkit-live/roomkit.git?rev=74e0cda0e573a3608c38653695c04ebb9174b1bc" },
     { name = "roomkit", extras = ["azure-speech"], marker = "extra == 'azure-speech'", git = "https://github.com/roomkit-live/roomkit.git?rev=74e0cda0e573a3608c38653695c04ebb9174b1bc" },
     { name = "roomkit", extras = ["buzz"], marker = "extra == 'buzz'", git = "https://github.com/roomkit-live/roomkit.git?rev=74e0cda0e573a3608c38653695c04ebb9174b1bc" },
@@ -6074,6 +6042,7 @@ requires-dist = [
     { name = "roomkit", extras = ["whatsapp-personal"], marker = "extra == 'whatsapp-personal'", git = "https://github.com/roomkit-live/roomkit.git?rev=74e0cda0e573a3608c38653695c04ebb9174b1bc" },
     { name = "roomkit", extras = ["xai"], marker = "extra == 'xai'", git = "https://github.com/roomkit-live/roomkit.git?rev=74e0cda0e573a3608c38653695c04ebb9174b1bc" },
     { name = "roomkit", extras = ["yolo"], marker = "extra == 'yolo'", git = "https://github.com/roomkit-live/roomkit.git?rev=74e0cda0e573a3608c38653695c04ebb9174b1bc" },
+    { name = "roomkit-providers", marker = "extra == 'anthropic'", git = "https://github.com/roomkit-live/roomkit-providers.git?rev=c3e39bf78dcf56e2a79d95244814e557388297db" },
     { name = "roomkit-providers", marker = "extra == 'buzz'", git = "https://github.com/roomkit-live/roomkit-providers.git?rev=c3e39bf78dcf56e2a79d95244814e557388297db" },
     { name = "roomkit-providers", marker = "extra == 'discord'", git = "https://github.com/roomkit-live/roomkit-providers.git?rev=c3e39bf78dcf56e2a79d95244814e557388297db" },
     { name = "roomkit-providers", marker = "extra == 'providers'", git = "https://github.com/roomkit-live/roomkit-providers.git?rev=c3e39bf78dcf56e2a79d95244814e557388297db" },

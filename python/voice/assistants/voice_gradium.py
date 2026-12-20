@@ -19,7 +19,7 @@ No local VAD is needed — Gradium handles speech detection and
 turn-taking server-side via semantic VAD (inactivity_prob).
 
 Requirements:
-    pip install roomkit[local-audio,anthropic,gradium,webrtc-aec]
+    pip install roomkit[local-audio,gradium,webrtc-aec] roomkit-providers
     System (optional): libspeexdsp (apt install libspeexdsp1) for Speex AEC
     System (optional): librnnoise (apt install librnnoise0) for the default
                        RNNoise denoiser -- without it the denoiser is skipped
@@ -27,7 +27,7 @@ Requirements:
 Run with:
     ANTHROPIC_API_KEY=... \\
     GRADIUM_API_KEY=... \\
-    uv run --locked --extra local-audio --extra anthropic --extra gradium --extra webrtc-aec python -m voice.assistants.voice_gradium
+    uv run --locked --extra local-audio --extra providers --extra gradium --extra webrtc-aec python -m voice.assistants.voice_gradium
 
 Environment variables:
     ANTHROPIC_API_KEY   (required) Anthropic API key
@@ -87,7 +87,6 @@ from roomkit import (
     RoomKit,
     VoiceChannel,
 )
-from roomkit.providers.anthropic import AnthropicAIProvider, AnthropicConfig
 from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import (
     AudioPipelineConfig,
@@ -99,6 +98,7 @@ from roomkit.voice.pipeline import (
 )
 from roomkit.voice.stt import GradiumSTTConfig, GradiumSTTProvider
 from roomkit.voice.tts import GradiumTTSConfig, GradiumTTSProvider
+from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 from shared import (
     build_denoiser,
@@ -273,7 +273,7 @@ async def main() -> None:
     )
 
     # --- Claude AI ------------------------------------------------------------
-    ai_provider = AnthropicAIProvider(
+    ai_provider = Anthropic(
         AnthropicConfig(
             api_key=env["ANTHROPIC_API_KEY"],
             model="claude-haiku-5-5",
