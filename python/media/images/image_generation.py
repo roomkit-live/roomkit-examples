@@ -20,7 +20,7 @@ Set a key to draw for real.
 
 Requires:
     pip install roomkit            # mock path, no key
-    pip install "roomkit-providers>=0.5.0"   # all six image providers
+    pip install "roomkit-providers>=0.6.0"   # all six image providers
 
 Environment variables (first configured provider wins):
     OPENAI_API_KEY — draws with OpenAI (gpt-image-2 by default)

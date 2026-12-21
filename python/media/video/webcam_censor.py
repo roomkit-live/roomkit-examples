@@ -33,7 +33,7 @@ Prerequisites:
     pip install roomkit[local-video,video]
 
     # For Gemini vision (--gemini):
-    pip install "roomkit-providers>=0.5.0"
+    pip install "roomkit-providers>=0.6.0"
     export GEMINI_API_KEY=AIza...
 
     # For YOLO detection (--yolo):

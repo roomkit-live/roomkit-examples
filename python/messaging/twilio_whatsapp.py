@@ -5,7 +5,7 @@ webhook, and the WhatsApp addresses written ``whatsapp:+15145551234``. This
 example parses an SMS and a WhatsApp webhook from the same customer and routes
 them: each channel gets its own room, its binding naming the customer by the
 same E.164 number, so the WhatsApp room replies through
-``TwilioWhatsAppProvider`` (which sends to ``whatsapp:+1...``) and the SMS room
+``TwilioWhatsApp`` (which sends to ``whatsapp:+1...``) and the SMS room
 through ``TwilioSMS``.
 
 Offline demo: no agent answers, so nothing is sent and no network call is
@@ -26,8 +26,12 @@ import asyncio
 
 from roomkit import RoomKit
 from roomkit.channels import SMSChannel, WhatsAppChannel
-from roomkit.providers.twilio import TwilioConfig, TwilioWhatsAppProvider
 from roomkit_providers.sms.twilio import TwilioSMS, parse_twilio_webhook
+from roomkit_providers.whatsapp.twilio import (
+    TwilioConfig,
+    TwilioWhatsApp,
+    parse_twilio_whatsapp_webhook,
+)
 
 from shared import setup_logging
 
@@ -43,11 +47,11 @@ def channel_for(payload: dict[str, str]) -> str:
 
 
 async def main() -> None:
-    # The native SMS provider accepts the SDK config shared with its WhatsApp adapter.
+    # Both clients use the same Twilio account and sender.
     config = TwilioConfig(account_sid="ACdemo", auth_token="demo-token", from_number=BUSINESS)
     kit = RoomKit()
     kit.register_channel(SMSChannel("sms", provider=TwilioSMS(config)))
-    kit.register_channel(WhatsAppChannel("whatsapp", provider=TwilioWhatsAppProvider(config)))
+    kit.register_channel(WhatsAppChannel("whatsapp", provider=TwilioWhatsApp(config)))
 
     webhooks = [
         {"MessageSid": "SM1", "From": CUSTOMER, "To": BUSINESS, "Body": "Hi by SMS"},
@@ -59,9 +63,9 @@ async def main() -> None:
         },
     ]
     for payload in webhooks:
-        message = parse_twilio_webhook(
-            {**payload, "NumMedia": "0"}, channel_id=channel_for(payload)
-        )
+        channel = channel_for(payload)
+        parse = parse_twilio_whatsapp_webhook if channel == "whatsapp" else parse_twilio_webhook
+        message = parse({**payload, "NumMedia": "0"}, channel_id=channel)
         result = await kit.process_inbound(message)
         assert result.event is not None
         binding = await kit.store.get_binding(result.event.room_id, message.channel_id)

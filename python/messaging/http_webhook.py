@@ -17,8 +17,8 @@ import os
 
 from roomkit import InboundMessage, RoomKit, TextContent, WebSocketChannel
 from roomkit.channels import HTTPChannel
-from roomkit.providers.http import HTTPProvider, MockHTTPProvider, parse_http_webhook
-from roomkit_providers.http.webhook import HTTPProviderConfig, WebhookHTTP
+from roomkit.providers.http import HTTPProvider, MockHTTPProvider
+from roomkit_providers.http.webhook import HTTPProviderConfig, WebhookHTTP, parse_http_webhook
 
 
 async def main(*, send: bool = False) -> None:

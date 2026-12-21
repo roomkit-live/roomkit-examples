@@ -12,7 +12,7 @@ Setup (Discord Developer Portal — https://discord.com/developers/applications)
        Read Message History, Add Reactions).
 
 Requires:
-    pip install roomkit "roomkit-providers>=0.2.0"
+    pip install roomkit "roomkit-providers>=0.6.0"
 
 Run with:
     DISCORD_BOT_TOKEN=... uv run --locked --extra discord python -m messaging.discord_bot

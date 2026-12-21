@@ -17,7 +17,7 @@ Setup:
     the channel UUID.
 
 Requires:
-    pip install roomkit "roomkit-providers>=0.2.0"
+    pip install roomkit "roomkit-providers>=0.6.0"
 
 Run with:
     BUZZ_RELAY_URL=wss://your-community.communities.buzz.xyz \

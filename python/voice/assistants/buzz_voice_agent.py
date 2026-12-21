@@ -37,9 +37,9 @@ import asyncio
 import os
 
 from roomkit import RealtimeVoiceChannel, RoomKit
-from roomkit.providers.buzz import BuzzConfig
 from roomkit.providers.gemini import GeminiLiveProvider
 from roomkit.voice.backends import BuzzHuddleBackend, BuzzHuddleWatcher
+from roomkit_providers.buzz.relay import BuzzConfig
 
 from shared import require_env, run_until_stopped, setup_logging
 

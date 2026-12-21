@@ -56,7 +56,7 @@ Run against Telegram with:
     That one writes to your real bot; the rest of the demo only reads.
 
 Requires:
-    pip install "roomkit-providers>=0.2.0"
+    pip install "roomkit-providers>=0.6.0"
 """
 
 from __future__ import annotations

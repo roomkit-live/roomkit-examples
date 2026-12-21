@@ -8,7 +8,7 @@ The agent has two tools:
 - **describe_webcam** — capture a frame and analyze it with vision
 
 Requirements:
-    pip install roomkit[local-video] "roomkit-providers>=0.5.0"
+    pip install roomkit[local-video] "roomkit-providers>=0.6.0"
 
 Run with:
     ANTHROPIC_API_KEY=sk-... OPENAI_API_KEY=sk-... \

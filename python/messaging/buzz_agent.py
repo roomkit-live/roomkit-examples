@@ -22,7 +22,7 @@ uses, so this very script is deployable by a bash one-liner, a systemd unit,
 or a container entrypoint.
 
 Requires:
-    pip install roomkit "roomkit-providers>=0.2.0"
+    pip install roomkit "roomkit-providers>=0.6.0"
 
 Run with:
     BUZZ_RELAY_URL=wss://your-community.communities.buzz.xyz \

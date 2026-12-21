@@ -1,7 +1,7 @@
 """Microsoft Teams bot example — receive and echo messages via Bot Framework.
 
 Requires:
-    pip install roomkit "roomkit-providers>=0.2.0" aiohttp
+    pip install roomkit "roomkit-providers>=0.6.0" aiohttp
 
 Password auth:
     TEAMS_APP_ID=... TEAMS_APP_PASSWORD=... uv run --locked --extra teams python -m messaging.teams_bot

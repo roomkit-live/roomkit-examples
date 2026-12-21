@@ -21,11 +21,11 @@ Prerequisites:
     pip install roomkit[local-video]
 
     # For Gemini mode:
-    pip install "roomkit-providers>=0.5.0"
+    pip install "roomkit-providers>=0.6.0"
     export GEMINI_API_KEY=AIza...
 
     # For Ollama mode:
-    pip install "roomkit-providers>=0.5.0"
+    pip install "roomkit-providers>=0.6.0"
     ollama pull qwen3.5       # or qwen3-vl:8b, llava, etc.
 
 Run with:
