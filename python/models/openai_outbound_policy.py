@@ -3,14 +3,12 @@
 A host that lets its users name an OpenAI-compatible endpoint (a self-hosted
 model, a gateway) must not let that URL reach its own network: a cloud
 metadata address, a loopback service. The policy belongs where the address is
-dialled, so it judges every request, redirects included. Shows:
-- OpenAIAIProvider(config, transport=...): every request of the SDK goes
-  through the transport, inside the SDK's own default client. The SDK runs
-  on httpx2 (openai 3.x), so the transport is an httpx2 one
-- a transport wrapper that refuses a private address before a byte leaves
-- the same seam on AzureAIProvider, OpenRouterAIProvider, create_vllm_provider
-- the same transport on the clients that draw or look: OpenAIImageProvider
-  here, and the Azure, xAI and Meta image providers and OpenAIVisionProvider
+dialled, so it judges every request, redirects included.
+
+The native OpenAI chat client and the SDK's image client both accept an
+httpx2 transport. PublicOnly rejects a private destination before sending
+the request. The native client reports a refusal without leaking the
+underlying exception. The image client reports a failed attempt.
 
 Runs without a key: a MockTransport stands in for the endpoint.
 
@@ -26,12 +24,8 @@ import httpx2
 from roomkit.providers import validate_public_url
 from roomkit.providers.ai import AIContext, AIMessage, ProviderError
 from roomkit.providers.image import ImageGenerationError
-from roomkit.providers.openai import (
-    OpenAIAIProvider,
-    OpenAIConfig,
-    OpenAIImageConfig,
-    OpenAIImageProvider,
-)
+from roomkit.providers.openai import OpenAIImageConfig, OpenAIImageProvider
+from roomkit_providers.llm.openai import OpenAI, OpenAIConfig
 
 from shared import setup_logging
 
@@ -80,6 +74,9 @@ class PublicOnly(httpx2.AsyncBaseTransport):
             raise httpx2.ConnectError(str(refusal), request=request) from refusal
         return await self._inner.handle_async_request(request)
 
+    async def aclose(self) -> None:
+        await self._inner.aclose()
+
 
 def root_cause(exc: BaseException) -> BaseException:
     """The policy's refusal, under the SDK's connection error that carries it."""
@@ -91,12 +88,12 @@ def root_cause(exc: BaseException) -> BaseException:
 async def ask(base_url: str) -> None:
     endpoint = httpx2.MockTransport(lambda request: httpx2.Response(200, json=COMPLETION))
     config = OpenAIConfig(api_key="user-key", model="local-model", base_url=base_url)
-    provider = OpenAIAIProvider(config, transport=PublicOnly(endpoint))
+    provider = OpenAI(config, transport=PublicOnly(endpoint))
     try:
         reply = await provider.generate(AIContext(messages=[AIMessage(role="user", content="Hi")]))
         logger.info("%s answered: %s", base_url, reply.content)
     except ProviderError as exc:
-        logger.info("%s refused: %s", base_url, root_cause(exc))
+        logger.info("%s refused: %s", base_url, exc)
     finally:
         await provider.close()
 

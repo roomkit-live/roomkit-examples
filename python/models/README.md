@@ -31,8 +31,8 @@ uv run --locked --extra providers python -m models.openai_responses_token_source
 
 The first example exercises whole and streaming replies. The second refreshes
 a bearer token across a tool call and demonstrates a signed-out request.
-`openai_outbound_policy` keeps the SDK and its HTTP transport because the
-demonstration checks each destination before connecting.
+`openai_outbound_policy` applies the same HTTP transport policy to native chat
+and SDK image generation. It checks each destination before connecting.
 
 | Source | Scenario | Launch command |
 | --- | --- | --- |

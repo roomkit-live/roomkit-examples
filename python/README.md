@@ -35,10 +35,10 @@ real desktop. Run only the commands for the features you want to try.
 
 ## Tools and Providers
 
-The `providers` extra installs [RoomKit Providers 0.3.1](https://pypi.org/project/roomkit-providers/0.3.1/)
+The `providers` extra installs [RoomKit Providers 0.4.0](https://pypi.org/project/roomkit-providers/0.4.0/)
 from PyPI. Wheels are available for CPython 3.12+ on Linux x86-64 (glibc 2.34+)
 and macOS 26+ on Apple Silicon. For other targets, check the
-[build requirements](https://github.com/roomkit-live/roomkit-providers/blob/v0.3.1/CONTRIBUTING.md#development-environment)
+[build requirements](https://github.com/roomkit-live/roomkit-providers/blob/v0.4.0/CONTRIBUTING.md#development-environment)
 before installing from source. To read the catalogue offline, unset
 `OPENAI_API_KEY` and `OPENROUTER_API_KEY` first.
 

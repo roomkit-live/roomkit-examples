@@ -179,13 +179,27 @@ def test_examples_use_public_native_chat_clients() -> None:
             if names := _check_imports(path, native):
                 sdk[path.relative_to(root)] = names
     assert {"Anthropic", "OpenAI", "Gemini", "GeminiVertex", "Ollama", "VLLM", "LlamaCpp"} <= native
-    assert sdk == {Path("models/openai_outbound_policy.py"): {"OpenAIAIProvider"}}
+    assert sdk == {}
+
+
+async def test_outbound_policy_accepts_public_chat_and_refuses_metadata(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    from models import openai_outbound_policy as demo
+
+    with caplog.at_level("INFO", logger=demo.logger.name):
+        await demo.ask("https://models.example.com/v1")
+        await demo.ask("http://169.254.169.254/v1")
+    messages = [record.getMessage() for record in caplog.records if record.name == demo.logger.name]
+    assert messages[0] == "https://models.example.com/v1 answered: Hi!"
+    assert messages[1].startswith("http://169.254.169.254/v1 refused:")
+    assert len(messages) == 2
 
 
 def test_outbound_policy_covers_both_clients() -> None:
     demo = Path(__file__).resolve().parents[1] / "models/openai_outbound_policy.py"
     tree = ast.parse(demo.read_text(encoding="utf-8"))
-    clients = {"OpenAIAIProvider", "OpenAIImageProvider"}
+    clients = {"OpenAI", "OpenAIImageProvider"}
     checked = set()
     for call in ast.walk(tree):
         if not isinstance(call, ast.Call) or not isinstance(call.func, ast.Name):
