@@ -3,6 +3,8 @@
 import argparse
 import asyncio
 import re
+import tempfile
+import webbrowser
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -11,6 +13,42 @@ from typing import Any
 from roomkit.models import InboundMessage, InboundResult, RichContent, TextContent
 from roomkit.sources import EmitCallback, SourceStatus
 from roomkit_providers.whatsapp.personal import WhatsAppDevice, WhatsAppPersonalSourceProvider
+
+
+async def pair(device: WhatsAppDevice) -> None:
+    """Open each short-lived QR locally, only on an explicit pairing request."""
+    if device.account:
+        print("This device is already linked.")
+        return
+    if device.directory.is_symlink() or (
+        device.directory.exists()
+        and (not device.directory.is_dir() or any(device.directory.iterdir()))
+    ):
+        raise RuntimeError("Choose an empty directory for a new link.")
+    print("On the test account, open WhatsApp > Linked devices > Link a device.")
+    with tempfile.TemporaryDirectory() as directory:
+        pairing = device.pair()
+        try:
+            last = None
+            async with asyncio.timeout(180):
+                while True:
+                    state = pairing.poll()
+                    if state == "linked":
+                        print("Device linked. Run again without --pair.")
+                        return
+                    if state == "qr":
+                        png = pairing.qr_png()
+                        if png and png != last:
+                            image = Path(directory) / "whatsapp.png"
+                            image.write_bytes(png)
+                            if not webbrowser.open(image.as_uri()):
+                                print(f"Open {image} locally to scan the QR.")
+                            last = png
+                    elif state not in {"connecting", "saving"}:
+                        raise RuntimeError(f"Pairing failed ({state}).")
+                    await asyncio.sleep(0.25)
+        finally:
+            pairing.close()
 
 
 @asynccontextmanager
@@ -169,7 +207,8 @@ async def exchange(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("directory", type=Path, help="Directory of an existing linked test device")
+    parser.add_argument("directory", type=Path, help="Private test device directory")
+    parser.add_argument("--pair", action="store_true", help="Link a new test device and exit")
     parser.add_argument("--listen", action="store_true", help="Receive live texts without sending")
     parser.add_argument(
         "--list-groups", action="store_true", help="Display private group names, sizes and JIDs"
@@ -192,6 +231,10 @@ def main() -> None:
         "--buttons", action="store_true", help="Test reply buttons with --self-chat"
     )
     args = parser.parse_args()
+    if args.pair and any(
+        value for key, value in vars(args).items() if key not in {"pair", "directory"}
+    ):
+        parser.error("--pair must be used on its own")
     if args.list_groups and (args.listen or args.self_chat or args.typing_test or args.buttons):
         parser.error("--list-groups must be used on its own")
     if args.group and (not args.listen or args.self_chat):
@@ -202,10 +245,13 @@ def main() -> None:
         parser.error("--show-text requires --listen")
     if args.buttons and (args.listen or not args.self_chat):
         parser.error("--buttons requires --self-chat without --listen")
-    device = WhatsAppDevice(args.directory)
-    if not device.label:
-        raise SystemExit("Link a test device first.")
+    device = WhatsAppDevice(args.directory.expanduser())
     try:
+        if args.pair:
+            asyncio.run(pair(device))
+            return
+        if not device.label:
+            raise SystemExit("Link a test device with --pair first.")
         if args.list_groups:
             groups = asyncio.run(device.list_groups())
             print(f"{len(groups)} groups")

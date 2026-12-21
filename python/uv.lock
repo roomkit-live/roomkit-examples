@@ -610,19 +610,6 @@ wheels = [
 ]
 
 [[package]]
-name = "beautifulsoup4"
-version = "4.15.0"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "soupsieve" },
-    { name = "typing-extensions" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/43/65/318323f98dbee45d42dff61d8f047181bc6f2268a9068cfad035a46be5af/beautifulsoup4-4.15.0.tar.gz", hash = "sha256:288e3ca7d54b06f2ac191970bc275c1939cb46d450b255bf6718b04aa37ab4f7", size = 632571, upload-time = "2026-06-07T16:44:20.453Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/88/c6/92fcd42f1ba33e1184263f25bfabf3d27c383410470f169e4b8163bf9c17/beautifulsoup4-4.15.0-py3-none-any.whl", hash = "sha256:d6f88de62e1d4e38ecb1077eb9724cd0eff29d2a08ca16a401e9b9e93f117cf9", size = 109924, upload-time = "2026-06-07T16:44:21.566Z" },
-]
-
-[[package]]
 name = "blinker"
 version = "1.9.0"
 source = { registry = "https://pypi.org/simple" }
@@ -2535,19 +2522,6 @@ wheels = [
 ]
 
 [[package]]
-name = "linkpreview"
-version = "0.13.3"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "beautifulsoup4" },
-    { name = "requests" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/b3/d3/94fae369f5519e88ed534076f9fb0f404968ec61fdd5e1647d90c3a39fb7/linkpreview-0.13.3.tar.gz", hash = "sha256:0e0270f929bfa52ddca43ed86417fbe73875af639ada4b36af0842c67fcd194b", size = 16987, upload-time = "2026-11-10T03:53:49.131Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/76/f5/87e3bc8088ac137aba81e3294a509dde4c14b1a277ffcb47c6c377427093/linkpreview-0.13.3-py3-none-any.whl", hash = "sha256:1d4508e9a08b9c1093ee2629a04119c4d4a74aa905d2cecf09eb591d57a63152", size = 23219, upload-time = "2026-11-10T03:53:48.084Z" },
-]
-
-[[package]]
 name = "livekit"
 version = "1.4.0"
 source = { registry = "https://pypi.org/simple" }
@@ -3392,37 +3366,6 @@ wheels = [
 ]
 
 [[package]]
-name = "neonize"
-version = "0.12.4"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "cryptography" },
-    { name = "httpx" },
-    { name = "linkpreview" },
-    { name = "phonenumbers" },
-    { name = "pillow", version = "12.3.0", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-16-roomkit-examples-qwen-asr' or extra == 'extra-16-roomkit-examples-qwen-tts' or (extra == 'extra-16-roomkit-examples-neutts' and extra == 'extra-16-roomkit-examples-smart-turn')" },
-    { name = "pillow", version = "13.0.0", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-16-roomkit-examples-neutts' or (extra == 'extra-16-roomkit-examples-qwen-asr' and extra == 'extra-16-roomkit-examples-qwen-tts') or (extra == 'extra-16-roomkit-examples-qwen-asr' and extra == 'extra-16-roomkit-examples-smart-turn') or (extra == 'extra-16-roomkit-examples-qwen-tts' and extra == 'extra-16-roomkit-examples-smart-turn') or (extra != 'extra-16-roomkit-examples-qwen-asr' and extra != 'extra-16-roomkit-examples-qwen-tts')" },
-    { name = "protobuf" },
-    { name = "pycryptodome" },
-    { name = "python-magic", marker = "sys_platform != 'win32' or (extra == 'extra-16-roomkit-examples-neutts' and extra == 'extra-16-roomkit-examples-qwen-asr') or (extra == 'extra-16-roomkit-examples-neutts' and extra == 'extra-16-roomkit-examples-qwen-tts') or (extra == 'extra-16-roomkit-examples-neutts' and extra == 'extra-16-roomkit-examples-smart-turn') or (extra == 'extra-16-roomkit-examples-qwen-asr' and extra == 'extra-16-roomkit-examples-qwen-tts') or (extra == 'extra-16-roomkit-examples-qwen-asr' and extra == 'extra-16-roomkit-examples-smart-turn') or (extra == 'extra-16-roomkit-examples-qwen-tts' and extra == 'extra-16-roomkit-examples-smart-turn')" },
-    { name = "python-magic-bin", marker = "sys_platform == 'win32' or (extra == 'extra-16-roomkit-examples-neutts' and extra == 'extra-16-roomkit-examples-qwen-asr') or (extra == 'extra-16-roomkit-examples-neutts' and extra == 'extra-16-roomkit-examples-qwen-tts') or (extra == 'extra-16-roomkit-examples-neutts' and extra == 'extra-16-roomkit-examples-smart-turn') or (extra == 'extra-16-roomkit-examples-qwen-asr' and extra == 'extra-16-roomkit-examples-qwen-tts') or (extra == 'extra-16-roomkit-examples-qwen-asr' and extra == 'extra-16-roomkit-examples-smart-turn') or (extra == 'extra-16-roomkit-examples-qwen-tts' and extra == 'extra-16-roomkit-examples-smart-turn')" },
-    { name = "requests" },
-    { name = "segno" },
-    { name = "tqdm" },
-]
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/58/35/844fc06989ded5fce9e193b251e9dce3d15d080d938346b33e6ba9382633/neonize-0.12.4-py310-none-macosx_12_0_arm64.whl", hash = "sha256:7681db3bf8761835377f6740f93f4e4cbf5ce0da64ba51243bdf5e26c1ef4a24", size = 6834053, upload-time = "2026-11-20T10:21:25.864Z" },
-    { url = "https://files.pythonhosted.org/packages/6e/ca/dfcaccc09ee56f99a2b61b72fc5817f57dd78574227e7a38c3388d437c32/neonize-0.12.4-py310-none-macosx_12_0_x86_64.whl", hash = "sha256:3837835818ee564391555f6b2d2a2df2f06812ee5f15a1c405ca5b5b7feb288a", size = 7319602, upload-time = "2026-11-20T10:21:27.747Z" },
-    { url = "https://files.pythonhosted.org/packages/6d/a1/076a226c401fd4725fdc6908834b52afd19a26d02b4dffb39430ac3c3de1/neonize-0.12.4-py310-none-manylinux2014_aarch64.whl", hash = "sha256:c927658cdf7c724b48d2e4e239b017e117fbfe12f65c0f409c79f88b179fd02c", size = 6863576, upload-time = "2026-11-20T10:21:29.873Z" },
-    { url = "https://files.pythonhosted.org/packages/a6/aa/59688d80f6f5314bd21e13f1205445cca4dfa3a59f9e04e1c77cf879e683/neonize-0.12.4-py310-none-manylinux2014_i686.whl", hash = "sha256:1783562e74fbe5127a24fcfd60db12894629b76c491233a6a2d85ae882955038", size = 9992080, upload-time = "2026-11-20T10:21:32.787Z" },
-    { url = "https://files.pythonhosted.org/packages/fe/8c/d642ed15c3646217c6d45d073118eda8e4fcb928730d03f945ba1bd3abfe/neonize-0.12.4-py310-none-manylinux2014_s390x.whl", hash = "sha256:269c7529ee7de59d83af57e9a35c62cf31fc98251762aeef95c82342c98fa511", size = 7373954, upload-time = "2026-11-20T10:21:35.279Z" },
-    { url = "https://files.pythonhosted.org/packages/15/d7/043f91c95814f958b4faf3b20d9d2c8df47251a5c3b11313086482241dd3/neonize-0.12.4-py310-none-manylinux2014_x86_64.whl", hash = "sha256:cbdeab5a21d346e70f3862673417412e3705aa8fb5076ab86c44e460bb521b24", size = 7390950, upload-time = "2026-11-20T10:21:37.308Z" },
-    { url = "https://files.pythonhosted.org/packages/08/9c/415e2eaeb4cc94959d93a8af16c1ff6cc8c41c77a296b7851ebc39f6abbc/neonize-0.12.4-py310-none-win32.whl", hash = "sha256:3375b7a2f56c94727d6e3c8721457052e064f761ae2c224bc06d5e7cda4ebaee", size = 7218411, upload-time = "2026-11-20T10:21:39.565Z" },
-    { url = "https://files.pythonhosted.org/packages/ae/17/213ea92a1331e22a5bde2cbd907b7dbda8cf9763fe0ee1290bb37e118924/neonize-0.12.4-py310-none-win_amd64.whl", hash = "sha256:6fd0518020199db0dfb972b326a26be2f8562cd8f5e683634e105724747f2b04", size = 7300657, upload-time = "2026-11-20T10:21:41.338Z" },
-    { url = "https://files.pythonhosted.org/packages/a8/d6/6ad6016728f679d100dd240c5474525236da6def288409280d40fd77a5dc/neonize-0.12.4-py310-none-win_arm64.whl", hash = "sha256:f21646f973830db577e10dbc90d08d5f168b8008f4e0935b910b23343488ff61", size = 6645804, upload-time = "2026-11-20T10:21:43.084Z" },
-]
-
-[[package]]
 name = "networkx"
 version = "3.7"
 source = { registry = "https://pypi.org/simple" }
@@ -4041,15 +3984,6 @@ wheels = [
 ]
 
 [[package]]
-name = "phonenumbers"
-version = "9.0.45"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/94/92/a6abb78a4dc88b5d25d5f98876b0fd703c551d639060e8a2662942081c6e/phonenumbers-9.0.45.tar.gz", hash = "sha256:965de6fdf10f5f6f2278154ad461713204f75e197f9fa8244710c52808a48794", size = 2315914, upload-time = "2026-12-04T11:24:15.651Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/92/f4/a5e4b654e532aeeb559f75d1a48b42c13e7aba211895b60751f30176bcdb/phonenumbers-9.0.45-py2.py3-none-any.whl", hash = "sha256:2bfce602d4256317daedaf54749d09c37dca6013f2d35b6c640b763206f93b80", size = 2596396, upload-time = "2026-12-04T11:24:12.584Z" },
-]
-
-[[package]]
 name = "pillow"
 version = "12.3.0"
 source = { registry = "https://pypi.org/simple" }
@@ -4567,36 +4501,6 @@ wheels = [
 ]
 
 [[package]]
-name = "pycryptodome"
-version = "4.8.0"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/76/a3/89358ba8afd9d20f9cda7043c5ef26bbb69a563a5b068a9df9e51c2dc0de/pycryptodome-4.8.0.tar.gz", hash = "sha256:5b3f2e89b0c2850ece98c8df35aac1b7b5fece17a48bf09b2cab04c64662c562", size = 2109214, upload-time = "2026-12-13T11:31:28.7Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/1d/c6/bbb4d0061dcc044ad5729b76b73a576ee955ef178bab8e353d191f3f2786/pycryptodome-4.8.0-cp315-cp315t-macosx_10_15_universal2.whl", hash = "sha256:728b594290281a943b697823d188320c9a2efc63f7073e192c6152c717007a56", size = 2157503, upload-time = "2026-12-13T11:30:24.736Z" },
-    { url = "https://files.pythonhosted.org/packages/20/38/fd856bc58871665cb8116c6ecf1b318c9edd3cbf469c32a917b211169cd5/pycryptodome-4.8.0-cp315-cp315t-macosx_10_15_x86_64.whl", hash = "sha256:9121a871f251492ebaa695e7d4a1f8fce60fe4010a14d11b81544b0bc604f165", size = 1850809, upload-time = "2026-12-13T11:30:27.128Z" },
-    { url = "https://files.pythonhosted.org/packages/2e/aa/91007a24efa5178839fa8c2af7902487c90c47f07659b2ca440f7cac2591/pycryptodome-4.8.0-cp315-cp315t-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:7d407b77ea394efadf4a42b7579ef3cd51d924a7afed59a401dc6652cf3052c2", size = 3034859, upload-time = "2026-12-13T11:30:29.307Z" },
-    { url = "https://files.pythonhosted.org/packages/7b/5f/96b691590a6deff89defb46534a2084b6c59288c1567e9eb7fa4c61a963f/pycryptodome-4.8.0-cp315-cp315t-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:b909c134e2f5c621a3455979c58344c127b58f587b8249b39374017aa46771b1", size = 3648205, upload-time = "2026-12-13T11:30:31.646Z" },
-    { url = "https://files.pythonhosted.org/packages/48/59/45160d3d5aa47bb25fc01497b0297e1490514b927ddaf224d9c95b57bfa3/pycryptodome-4.8.0-cp315-cp315t-musllinux_1_2_aarch64.whl", hash = "sha256:9f7abc918ab56da4ea25b547993e070e031ac73cf15069e2a5fe61578ab4acf5", size = 3072399, upload-time = "2026-12-13T11:30:34.125Z" },
-    { url = "https://files.pythonhosted.org/packages/e7/f8/42be676821bb9ff212835e888b9adfe9f4e5f291a433334d17ea206ce7b2/pycryptodome-4.8.0-cp315-cp315t-musllinux_1_2_x86_64.whl", hash = "sha256:2bc8630807b3ec20e1d3ef729c2a2360f25bc2bd769d024aeac0ed3c8ee1a5b5", size = 4384253, upload-time = "2026-12-13T11:30:37.166Z" },
-    { url = "https://files.pythonhosted.org/packages/e1/cd/c291c85bf68e6bd0e5715349d08213757f0636d5136c1d33b2729cbbe6e0/pycryptodome-4.8.0-cp315-cp315t-win32.whl", hash = "sha256:8056052904935ca2ffa444305216f53e624737d9d8aed17910695fa6f3c8588f", size = 1652619, upload-time = "2026-12-13T11:30:39.227Z" },
-    { url = "https://files.pythonhosted.org/packages/e9/42/3782b2552e23541545f01a337d0cc4359edccc8ef4c339ee99e5ac0a19f2/pycryptodome-4.8.0-cp315-cp315t-win_amd64.whl", hash = "sha256:f848176dce9d687d53050bed3e7d20044da22ead6dfab2e1cfd320a65ae3833f", size = 2064766, upload-time = "2026-12-13T11:30:41.381Z" },
-    { url = "https://files.pythonhosted.org/packages/a9/e5/8e1b465f8bd6346be3e8279fdfa4b41f8ef214e79bee3db97129b8828f50/pycryptodome-4.8.0-cp315-cp315t-win_arm64.whl", hash = "sha256:bc083ebeb9c55e99f49e630796ef35c5a10b9df25ff8eec7b2b6153e51064ea3", size = 1756476, upload-time = "2026-12-13T11:30:43.532Z" },
-    { url = "https://files.pythonhosted.org/packages/a2/9c/e8b7b7aa97730afd92d9c3e9c1d9bba6291a384b806c94765a1766532903/pycryptodome-4.8.0-cp39-abi3-macosx_10_9_universal2.whl", hash = "sha256:01a99d36af12e6c60770f106cb949ac43bb5fbee65ba2ca2f7d94604406d210a", size = 2151861, upload-time = "2026-12-13T11:30:45.695Z" },
-    { url = "https://files.pythonhosted.org/packages/90/24/beb97dfe8b35ea1d41c77a36c52c5458ed958a10bda4817b3f01a8632220/pycryptodome-4.8.0-cp39-abi3-macosx_10_9_x86_64.whl", hash = "sha256:28c5850ce2c158153bf11422ceaaf677fbf16aade1dbb792b2326257a8e47021", size = 1843034, upload-time = "2026-12-13T11:30:47.697Z" },
-    { url = "https://files.pythonhosted.org/packages/8c/2d/e51b857c1cdebe7e90df3df415b8b7751f8287f19484f56730eeae608a5f/pycryptodome-4.8.0-cp39-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:d368119c7d9106cf32000177f5a7633f806f76489b84d3db43103488c0f10e8e", size = 3029569, upload-time = "2026-12-13T11:30:50.086Z" },
-    { url = "https://files.pythonhosted.org/packages/d0/03/2573163d7d9f89d573791672c5f2b7bd46cf39300e8f3e88599d4b8e2a7b/pycryptodome-4.8.0-cp39-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:5e9e11bd78cd597c1b1c77097f5538c769de9fe3197619a83d089042359ba7d4", size = 3634551, upload-time = "2026-12-13T11:30:53.158Z" },
-    { url = "https://files.pythonhosted.org/packages/89/f7/6f427ad8e167b567e01743bdadfc9cbb2b25c9637ae56f648e525a10fde9/pycryptodome-4.8.0-cp39-abi3-musllinux_1_2_aarch64.whl", hash = "sha256:0fba27cb9190f280c0ed4678265d5a8142875f7b93dfcfa9b1e64d47f6556935", size = 3060725, upload-time = "2026-12-13T11:30:55.822Z" },
-    { url = "https://files.pythonhosted.org/packages/69/92/82ba5398d47e26198160bb03112e81d2e9c48986b264df0a3b4c0a3b7a64/pycryptodome-4.8.0-cp39-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:37316a38f460ae946c626af35b80009fc4ade33fb0261b419ec337446d0b555d", size = 4374618, upload-time = "2026-12-13T11:30:58.285Z" },
-    { url = "https://files.pythonhosted.org/packages/f4/d5/46be7187ffdea7a01ab32ab16cc36ec5847572dbfaa07e2d342f27b31aa2/pycryptodome-4.8.0-cp39-abi3-win32.whl", hash = "sha256:476ff719c9857278594c7d9405d12561307f4c7ec440a6920676872fa6cf5595", size = 1635981, upload-time = "2026-12-13T11:31:00.628Z" },
-    { url = "https://files.pythonhosted.org/packages/10/c5/2b3a1b6a9ca5578903f78a51bae4f2e7bd23f9c3bd2670cecb3f88bea841/pycryptodome-4.8.0-cp39-abi3-win_amd64.whl", hash = "sha256:c8898b32d09d64b8101f02092f398e4754436a979c3d2a7897cfa8af2bccf008", size = 2030413, upload-time = "2026-12-13T11:31:02.409Z" },
-    { url = "https://files.pythonhosted.org/packages/b9/f9/c5643f1d114bc73384d635d109e1cb7575e76de1d5977f9111edf0748883/pycryptodome-4.8.0-cp39-abi3-win_arm64.whl", hash = "sha256:d70ce02728ff4d165cd14e4726a18268fcbd1418773042deac81305d574708a7", size = 1720951, upload-time = "2026-12-13T11:31:03.989Z" },
-    { url = "https://files.pythonhosted.org/packages/66/93/7d300c68a82701407e7e9461ed00d1bd610419975743c74f532b76f45f11/pycryptodome-4.8.0-pp312-pypy312_pp80-macosx_10_15_x86_64.whl", hash = "sha256:f7352b76159fe7b10888150fb40fe5f60ded58b6507721936aa5ea7d35a13231", size = 1792658, upload-time = "2026-12-13T11:31:21.009Z" },
-    { url = "https://files.pythonhosted.org/packages/27/bf/5bea3bc29e5effa83c6c0b69a01543ecaab0e12d5de6d6a6c8fe4386732b/pycryptodome-4.8.0-pp312-pypy312_pp80-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:a3b0e81db8a4c955f5e0980c637f70cb11b54ea3b59d3082179da1c3d9012e36", size = 1601533, upload-time = "2026-12-13T11:31:22.965Z" },
-    { url = "https://files.pythonhosted.org/packages/f5/5e/0e5bc19a3c47f56fa69791b6b11850d6e00e80c00195166f296c00537cb2/pycryptodome-4.8.0-pp312-pypy312_pp80-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:c140c1a73ffe63eafef32085145346022208ebc247ad1baa0954a70ceac9c357", size = 1767571, upload-time = "2026-12-13T11:31:24.792Z" },
-    { url = "https://files.pythonhosted.org/packages/32/ad/85d0d84dde5629fa238df46d3d63d3febd1f8c398a26ee812e9373574216/pycryptodome-4.8.0-pp312-pypy312_pp80-win_amd64.whl", hash = "sha256:3faaca5d8e7db3512b7ff71a37cbd3d26c286ea912272efbdbfe842b5fdc2881", size = 2034725, upload-time = "2026-12-13T11:31:26.885Z" },
-]
-
-[[package]]
 name = "pycryptodomex"
 version = "3.24.2"
 source = { registry = "https://pypi.org/simple" }
@@ -5069,25 +4973,6 @@ wheels = [
 ]
 
 [[package]]
-name = "python-magic"
-version = "0.4.27"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/da/db/0b3e28ac047452d079d375ec6798bf76a036a08182dbb39ed38116a49130/python-magic-0.4.27.tar.gz", hash = "sha256:c1ba14b08e4a5f5c31a302b7721239695b2f0f058d125bd5ce1ee36b9d9d3c3b", size = 14677, upload-time = "2022-06-07T20:16:59.508Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/6c/73/9f872cb81fc5c3bb48f7227872c28975f998f3e7c2b1c16e95e6432bbb90/python_magic-0.4.27-py2.py3-none-any.whl", hash = "sha256:c212960ad306f700aa0d01e5d7a325d20548ff97eb9920dcd29513174f0294d3", size = 13840, upload-time = "2022-06-07T20:16:57.763Z" },
-]
-
-[[package]]
-name = "python-magic-bin"
-version = "0.4.14"
-source = { registry = "https://pypi.org/simple" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/32/2c/bbe8ad26591745da2c4692ea571145fb027c8ee1a0540407aa327684c4ce/python_magic_bin-0.4.14-py2.py3-none-macosx_10_6_intel.whl", hash = "sha256:7b1743b3dbf16601d6eedf4e7c2c9a637901b0faaf24ad4df4d4527e7d8f66a4", size = 334318, upload-time = "2017-10-02T16:30:13.6Z" },
-    { url = "https://files.pythonhosted.org/packages/5a/5d/10b9ac745d9fd2f7151a2ab901e6bb6983dbd70e87c71111f54859d1ca2e/python_magic_bin-0.4.14-py2.py3-none-win32.whl", hash = "sha256:34a788c03adde7608028203e2dbb208f1f62225ad91518787ae26d603ae68892", size = 397784, upload-time = "2017-10-02T16:30:15.806Z" },
-    { url = "https://files.pythonhosted.org/packages/07/c2/094e3d62b906d952537196603a23aec4bcd7c6126bf80eb14e6f9f4be3a2/python_magic_bin-0.4.14-py2.py3-none-win_amd64.whl", hash = "sha256:90be6206ad31071a36065a2fc169c5afb5e0355cbe6030e87641c6c62edc2b69", size = 409299, upload-time = "2017-10-02T16:30:18.545Z" },
-]
-
-[[package]]
 name = "python-multipart"
 version = "0.0.37"
 source = { registry = "https://pypi.org/simple" }
@@ -5533,7 +5418,7 @@ wheels = [
 [[package]]
 name = "roomkit"
 version = "0.127.0.dev0"
-source = { git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea#cf6c6d8cb4239ee62f5974570454fd8a3c85deea" }
+source = { git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0#a97cc20bfe83b3561991a2920651f6c31eeedde0" }
 dependencies = [
     { name = "httpx2" },
     { name = "pydantic" },
@@ -5560,6 +5445,7 @@ azure-speech = [
 ]
 buzz = [
     { name = "buzzkit" },
+    { name = "roomkit-providers" },
     { name = "soxr" },
 ]
 console = [
@@ -5724,9 +5610,6 @@ websocket = [
 ]
 webtransport = [
     { name = "aioquic" },
-]
-whatsapp-personal = [
-    { name = "neonize" },
 ]
 xai = [
     { name = "roomkit-providers" },
@@ -5967,7 +5850,7 @@ webtransport = [
     { name = "roomkit", extra = ["webtransport"] },
 ]
 whatsapp-personal = [
-    { name = "roomkit", extra = ["whatsapp-personal"] },
+    { name = "roomkit-providers" },
 ]
 xai = [
     { name = "roomkit", extra = ["xai"] },
@@ -5991,61 +5874,60 @@ requires-dist = [
     { name = "fastapi", marker = "extra == 'web'" },
     { name = "pyside6-essentials", marker = "extra == 'ui'" },
     { name = "qasync", marker = "extra == 'ui'" },
-    { name = "roomkit", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["acp"], marker = "extra == 'acp'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["aicoustics"], marker = "extra == 'aicoustics'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["anam"], marker = "extra == 'anam'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["azure"], marker = "extra == 'azure'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["azure-speech"], marker = "extra == 'azure-speech'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["buzz"], marker = "extra == 'buzz'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["console"], marker = "extra == 'console'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["deepgram"], marker = "extra == 'deepgram'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["elevenlabs"], marker = "extra == 'elevenlabs'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["fastrtc"], marker = "extra == 'fastrtc'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["fish-audio"], marker = "extra == 'fish-audio'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["fluxions"], marker = "extra == 'fluxions'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["gemini"], marker = "extra == 'gemini'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["gradium"], marker = "extra == 'gradium'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["livekit"], marker = "extra == 'livekit'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["local-audio"], marker = "extra == 'local-audio'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["local-video"], marker = "extra == 'local-video'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["mcp"], marker = "extra == 'mcp'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["mediapipe"], marker = "extra == 'mediapipe'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["meta"], marker = "extra == 'meta'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["meta-stt"], marker = "extra == 'meta-stt'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["mistral-voice"], marker = "extra == 'mistral-voice'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["neutts"], marker = "extra == 'neutts'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["openai"], marker = "extra == 'openai'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["openrouter"], marker = "extra == 'openrouter'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["opentelemetry"], marker = "extra == 'opentelemetry'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["phonon"], marker = "extra == 'phonon'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["pocket-tts"], marker = "extra == 'pocket-tts'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["postgres"], marker = "extra == 'postgres'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["pyroscope"], marker = "extra == 'pyroscope'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["qwen-asr"], marker = "extra == 'qwen-asr'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["qwen-tts"], marker = "extra == 'qwen-tts'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["realtime-deepgram"], marker = "extra == 'realtime-deepgram'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["realtime-elevenlabs"], marker = "extra == 'realtime-elevenlabs'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["realtime-gemini"], marker = "extra == 'realtime-gemini'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["realtime-openai"], marker = "extra == 'realtime-openai'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["redis"], marker = "extra == 'redis'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["rime"], marker = "extra == 'rime'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["rnnoise"], marker = "extra == 'rnnoise'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["rtp"], marker = "extra == 'rtp'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["screen-capture"], marker = "extra == 'screen-capture'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["screen-input"], marker = "extra == 'screen-input'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["sherpa-onnx"], marker = "extra == 'sherpa-onnx'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["sip"], marker = "extra == 'sip'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["smart-turn"], marker = "extra == 'smart-turn'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["video"], marker = "extra == 'video'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["video-overlay"], marker = "extra == 'video-overlay'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["vui"], marker = "extra == 'vui'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["webrtc-aec"], marker = "extra == 'webrtc-aec'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["websocket"], marker = "extra == 'websocket'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["webtransport"], marker = "extra == 'webtransport'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["whatsapp-personal"], marker = "extra == 'whatsapp-personal'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["xai"], marker = "extra == 'xai'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
-    { name = "roomkit", extras = ["yolo"], marker = "extra == 'yolo'", git = "https://github.com/roomkit-live/roomkit.git?rev=cf6c6d8cb4239ee62f5974570454fd8a3c85deea" },
+    { name = "roomkit", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["acp"], marker = "extra == 'acp'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["aicoustics"], marker = "extra == 'aicoustics'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["anam"], marker = "extra == 'anam'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["azure"], marker = "extra == 'azure'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["azure-speech"], marker = "extra == 'azure-speech'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["buzz"], marker = "extra == 'buzz'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["console"], marker = "extra == 'console'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["deepgram"], marker = "extra == 'deepgram'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["elevenlabs"], marker = "extra == 'elevenlabs'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["fastrtc"], marker = "extra == 'fastrtc'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["fish-audio"], marker = "extra == 'fish-audio'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["fluxions"], marker = "extra == 'fluxions'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["gemini"], marker = "extra == 'gemini'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["gradium"], marker = "extra == 'gradium'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["livekit"], marker = "extra == 'livekit'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["local-audio"], marker = "extra == 'local-audio'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["local-video"], marker = "extra == 'local-video'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["mcp"], marker = "extra == 'mcp'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["mediapipe"], marker = "extra == 'mediapipe'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["meta"], marker = "extra == 'meta'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["meta-stt"], marker = "extra == 'meta-stt'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["mistral-voice"], marker = "extra == 'mistral-voice'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["neutts"], marker = "extra == 'neutts'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["openai"], marker = "extra == 'openai'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["openrouter"], marker = "extra == 'openrouter'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["opentelemetry"], marker = "extra == 'opentelemetry'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["phonon"], marker = "extra == 'phonon'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["pocket-tts"], marker = "extra == 'pocket-tts'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["postgres"], marker = "extra == 'postgres'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["pyroscope"], marker = "extra == 'pyroscope'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["qwen-asr"], marker = "extra == 'qwen-asr'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["qwen-tts"], marker = "extra == 'qwen-tts'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["realtime-deepgram"], marker = "extra == 'realtime-deepgram'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["realtime-elevenlabs"], marker = "extra == 'realtime-elevenlabs'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["realtime-gemini"], marker = "extra == 'realtime-gemini'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["realtime-openai"], marker = "extra == 'realtime-openai'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["redis"], marker = "extra == 'redis'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["rime"], marker = "extra == 'rime'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["rnnoise"], marker = "extra == 'rnnoise'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["rtp"], marker = "extra == 'rtp'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["screen-capture"], marker = "extra == 'screen-capture'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["screen-input"], marker = "extra == 'screen-input'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["sherpa-onnx"], marker = "extra == 'sherpa-onnx'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["sip"], marker = "extra == 'sip'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["smart-turn"], marker = "extra == 'smart-turn'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["video"], marker = "extra == 'video'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["video-overlay"], marker = "extra == 'video-overlay'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["vui"], marker = "extra == 'vui'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["webrtc-aec"], marker = "extra == 'webrtc-aec'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["websocket"], marker = "extra == 'websocket'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["webtransport"], marker = "extra == 'webtransport'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["xai"], marker = "extra == 'xai'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
+    { name = "roomkit", extras = ["yolo"], marker = "extra == 'yolo'", git = "https://github.com/roomkit-live/roomkit.git?rev=a97cc20bfe83b3561991a2920651f6c31eeedde0" },
     { name = "roomkit-providers", marker = "extra == 'anthropic'", specifier = ">=0.5.0" },
     { name = "roomkit-providers", marker = "extra == 'azure'", specifier = ">=0.5.0" },
     { name = "roomkit-providers", marker = "extra == 'buzz'", specifier = ">=0.5.0" },
@@ -6069,6 +5951,7 @@ requires-dist = [
     { name = "roomkit-providers", marker = "extra == 'telegram'", specifier = ">=0.5.0" },
     { name = "roomkit-providers", marker = "extra == 'typesafe'", specifier = ">=0.5.0" },
     { name = "roomkit-providers", marker = "extra == 'vllm'", specifier = ">=0.5.0" },
+    { name = "roomkit-providers", marker = "extra == 'whatsapp-personal'", specifier = ">=0.5.0" },
     { name = "roomkit-providers", marker = "extra == 'xai'", specifier = ">=0.5.0" },
     { name = "roomkit-tools", extras = ["roomkit"], marker = "extra == 'tools'", git = "https://github.com/roomkit-live/roomkit-tools.git?rev=12dfebb7efa81f451e04f7756df70b08a05afefd" },
     { name = "uvicorn", marker = "extra == 'web'" },
@@ -6664,15 +6547,6 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/d9/34/c9e80783d83eab739a9531fdee03675d53e0bf1b2ccb4bb3af5844675046/soundfile-0.14.0-py2.py3-none-win32.whl", hash = "sha256:0a6ae43c50c71b4e020cc55382925cb89451c1ed1a0c3d0f5d802da269226849", size = 902199, upload-time = "2026-06-06T08:58:43.289Z" },
     { url = "https://files.pythonhosted.org/packages/ed/97/b39c18ac1df45e755ca22b8b00e872929da5d107998a207a5e4ac831bfda/soundfile-0.14.0-py2.py3-none-win_amd64.whl", hash = "sha256:299491d3499460fb1b74bb4bd78b57ffc2d243a5fafa7b6ec1b264875c78453e", size = 1021480, upload-time = "2026-06-06T08:58:45.016Z" },
     { url = "https://files.pythonhosted.org/packages/f4/83/55c65e61cf457805ce2ec157c1c6ae17715d0851aa2374422de0538838ca/soundfile-0.14.0-py2.py3-none-win_arm64.whl", hash = "sha256:e090704718e124e7c844695236f1fce8d18a5e761eaf7c82dfcd124620805f98", size = 888858, upload-time = "2026-06-06T08:58:46.593Z" },
-]
-
-[[package]]
-name = "soupsieve"
-version = "4.1.5"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/6a/1a/6be7f2948e3451db491bda7a8aaa4838d93c41953a3bc450ddba343b2038/soupsieve-4.1.5.tar.gz", hash = "sha256:ecf116ecab8a6e45683751760e7b0808a830695ee0323ccb297bb25cb2f40646", size = 193121, upload-time = "2026-12-12T18:35:43.733Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/c5/3b/91a60d8304276888a5f4cbf0430de9d8fe68e5ac15e0721f858d368c4011/soupsieve-4.1.5-py3-none-any.whl", hash = "sha256:dc826c879da19a5f4bac5bc326dbf02972eaae9fb63da33737ffa176112e073e", size = 62697, upload-time = "2026-12-12T18:35:42.488Z" },
 ]
 
 [[package]]

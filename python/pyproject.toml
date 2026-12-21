@@ -14,7 +14,7 @@ conflicts = [
 ]
 
 [tool.uv.sources]
-roomkit = { git = "https://github.com/roomkit-live/roomkit.git", rev = "cf6c6d8cb4239ee62f5974570454fd8a3c85deea" }
+roomkit = { git = "https://github.com/roomkit-live/roomkit.git", rev = "a97cc20bfe83b3561991a2920651f6c31eeedde0" }
 roomkit-tools = { git = "https://github.com/roomkit-live/roomkit-tools.git", rev = "12dfebb7efa81f451e04f7756df70b08a05afefd" }
 
 [dependency-groups]
@@ -97,6 +97,6 @@ web = ["fastapi", "uvicorn"]
 webrtc-aec = ["roomkit[webrtc-aec]"]
 websocket = ["roomkit[websocket]"]
 webtransport = ["roomkit[webtransport]"]
-whatsapp-personal = ["roomkit[whatsapp-personal]"]
+whatsapp-personal = ["roomkit-providers>=0.5.0"]
 xai = ["roomkit[xai]", "roomkit-providers>=0.5.0"]
 yolo = ["roomkit[yolo]"]

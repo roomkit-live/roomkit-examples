@@ -23,7 +23,7 @@ Run with:
     BUZZ_RELAY_URL=wss://your-community.communities.buzz.xyz \
     BUZZ_PRIVATE_KEY=nsec1... \
     BUZZ_CHANNEL_ID='<relay-channel-uuid>' \
-    uv run --locked --extra buzz python -m messaging.buzz_bot
+    uv run --locked --extra providers python -m messaging.buzz_bot
 
 Environment variables:
     BUZZ_RELAY_URL    (required) Buzz relay WebSocket URL

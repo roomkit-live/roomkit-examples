@@ -8,48 +8,13 @@ import argparse
 import asyncio
 import re
 import sys
-import tempfile
-import webbrowser
 from pathlib import Path
 
 from roomkit import AudioVideoChannel, RoomKit
 from roomkit.models import InboundMessage, InboundResult
 from roomkit.video import VideoFrame, VideoSession
 from roomkit_providers.whatsapp.personal import WhatsAppDevice, WhatsAppVideoBackend
-from whatsapp_personal import connected
-
-
-async def pair(device: WhatsAppDevice) -> None:
-    """Open each short-lived QR locally, only on an explicit pairing request."""
-    if device.account:
-        print("This device is already linked.")
-        return
-    if device.directory.exists() and any(device.directory.iterdir()):
-        raise RuntimeError("Choose an empty directory for a new link.")
-    print("On the test account, open WhatsApp > Linked devices > Link a device.")
-    with tempfile.TemporaryDirectory() as directory:
-        pairing = device.pair()
-        try:
-            last = None
-            async with asyncio.timeout(180):
-                while True:
-                    state = pairing.poll()
-                    if state == "linked":
-                        print("Device linked. Run again without --pair to accept a call.")
-                        return
-                    if state == "qr":
-                        png = pairing.qr_png()
-                        if png and png != last:
-                            image = Path(directory) / "whatsapp.png"
-                            image.write_bytes(png)
-                            if not webbrowser.open(image.as_uri()):
-                                print(f"Open {image} locally to scan the QR.")
-                            last = png
-                    elif state not in {"connecting", "saving"}:
-                        raise RuntimeError(f"Pairing failed ({state}).")
-                    await asyncio.sleep(0.25)
-        finally:
-            pairing.close()
+from whatsapp_personal import connected, pair
 
 
 async def approve(caller: str) -> bool:

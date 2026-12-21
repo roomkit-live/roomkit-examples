@@ -341,7 +341,7 @@ revision imported here. [Python commands](python/README.md) and
 | `examples/webrtc_video.py` | [`python/media/video/webrtc_video.py`](python/media/video/webrtc_video.py) |
 | `examples/websocket_streaming.py` | [`python/messaging/websocket_streaming.py`](python/messaging/websocket_streaming.py) |
 | `examples/websocket_video.py` | [`python/media/video/websocket_video.py`](python/media/video/websocket_video.py) |
-| `examples/whatsapp_personal.py` | [`python/messaging/whatsapp_personal_neonize.py`](python/messaging/whatsapp_personal_neonize.py) |
+| `examples/whatsapp_personal.py` | [`python/messaging/whatsapp_inbox.py`](python/messaging/whatsapp_inbox.py) |
 | `examples/xai_ai.py` | [`python/models/xai_ai.py`](python/models/xai_ai.py) |
 
 ## Rust

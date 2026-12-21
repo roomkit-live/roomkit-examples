@@ -29,7 +29,7 @@ Run with:
     BUZZ_PRIVATE_KEY=nsec1... \
     BUZZ_AUTH_TAG='["auth","<owner-pubkey>","","<sig>"]' \
     BUZZ_CHANNEL_ID='<relay-channel-uuid>' \
-    uv run --locked --extra buzz python -m messaging.buzz_agent
+    uv run --locked --extra providers python -m messaging.buzz_agent
 
 The auth tag is the owner's attestation over the agent's pubkey
 (``buzzkit.compute_auth_tag(owner_nsec, agent_pubkey_hex)``); without it (or
