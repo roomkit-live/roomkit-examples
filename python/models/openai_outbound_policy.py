@@ -24,7 +24,7 @@ import httpx2
 from roomkit.providers import validate_public_url
 from roomkit.providers.ai import AIContext, AIMessage, ProviderError
 from roomkit.providers.image import ImageGenerationError
-from roomkit.providers.openai import OpenAIImageConfig, OpenAIImageProvider
+from roomkit_providers.image.openai import OpenAIImage, OpenAIImageConfig
 from roomkit_providers.llm.openai import OpenAI, OpenAIConfig
 
 from shared import setup_logging
@@ -101,7 +101,7 @@ async def ask(base_url: str) -> None:
 async def draw(base_url: str) -> None:
     endpoint = httpx2.MockTransport(lambda request: httpx2.Response(200, json=IMAGES))
     config = OpenAIImageConfig(api_key="user-key", model="gpt-image-2", base_url=base_url)
-    images = OpenAIImageProvider(config, transport=PublicOnly(endpoint))
+    images = OpenAIImage(config, transport=PublicOnly(endpoint))
     try:
         [image] = await images.generate("an origami fox")
         logger.info("%s drew a %s", base_url, image.mime_type)

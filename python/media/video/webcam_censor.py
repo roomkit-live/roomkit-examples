@@ -33,7 +33,7 @@ Prerequisites:
     pip install roomkit[local-video,video]
 
     # For Gemini vision (--gemini):
-    pip install roomkit[gemini]
+    pip install "roomkit-providers>=0.5.0"
     export GEMINI_API_KEY=AIza...
 
     # For YOLO detection (--yolo):
@@ -88,8 +88,6 @@ from roomkit.video.pipeline import (
     YOLODetectorFilter,
 )
 from roomkit.video.vision import (
-    GeminiVisionConfig,
-    GeminiVisionProvider,
     MockVisionProvider,
     VisionProvider,
 )
@@ -152,7 +150,9 @@ def _yolo_weights() -> str:
 def _build_vision(args: argparse.Namespace) -> VisionProvider:
     if args.gemini:
         env = require_env("GEMINI_API_KEY")
-        return GeminiVisionProvider(
+        from roomkit_providers.vision.gemini import GeminiVision, GeminiVisionConfig
+
+        return GeminiVision(
             GeminiVisionConfig(
                 api_key=env["GEMINI_API_KEY"],
                 model="gemini-3.8-flash",

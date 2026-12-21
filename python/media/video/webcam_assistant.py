@@ -8,7 +8,7 @@ The agent has two tools:
 - **describe_webcam** — capture a frame and analyze it with vision
 
 Requirements:
-    pip install roomkit[local-video,openai] roomkit-providers
+    pip install roomkit[local-video] "roomkit-providers>=0.5.0"
 
 Run with:
     ANTHROPIC_API_KEY=sk-... OPENAI_API_KEY=sk-... \
@@ -37,10 +37,9 @@ from roomkit import (
 from roomkit.video.vision import (
     DescribeWebcamTool,
     ListWebcamsTool,
-    OpenAIVisionConfig,
-    OpenAIVisionProvider,
 )
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
+from roomkit_providers.vision.openai import OpenAIVision, OpenAIVisionConfig
 
 from shared import require_env
 from shared.chat import ChatClients, with_chat_clients
@@ -65,7 +64,7 @@ async def main(clients: ChatClients) -> None:
     device = int(os.environ.get("WEBCAM_DEVICE", "0"))
 
     # --- Vision + tools ------------------------------------------------------
-    vision = OpenAIVisionProvider(
+    vision = OpenAIVision(
         OpenAIVisionConfig(
             api_key=openai_key,
             base_url=os.getenv("OPENAI_BASE_URL") or "https://api.openai.com/v1",

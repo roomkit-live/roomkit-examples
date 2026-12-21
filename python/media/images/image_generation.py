@@ -20,12 +20,7 @@ Set a key to draw for real.
 
 Requires:
     pip install roomkit            # mock path, no key
-    pip install roomkit[openai]    # OPENAI_API_KEY
-    pip install roomkit[gemini]    # GEMINI_API_KEY
-    pip install roomkit[xai]       # XAI_API_KEY
-    pip install roomkit[meta]      # META_API_KEY
-    pip install roomkit            # OPENROUTER_API_KEY, no extra
-    pip install roomkit[azure]     # AZURE_OPENAI_API_KEY + AZURE_OPENAI_ENDPOINT
+    pip install "roomkit-providers>=0.5.0"   # all six image providers
 
 Environment variables (first configured provider wins):
     OPENAI_API_KEY — draws with OpenAI (gpt-image-2 by default)
@@ -164,44 +159,44 @@ def build_image_provider() -> ImageProvider:
     """
     model = os.environ.get("IMAGE_MODEL")
     if api_key := os.environ.get("OPENAI_API_KEY"):
-        from roomkit.providers.openai import OpenAIImageConfig, OpenAIImageProvider
+        from roomkit_providers.image.openai import OpenAIImage, OpenAIImageConfig
 
-        return OpenAIImageProvider(OpenAIImageConfig(api_key=api_key, model=model or "gpt-image-2"))
+        return OpenAIImage(OpenAIImageConfig(api_key=api_key, model=model or "gpt-image-2"))
     if api_key := os.environ.get("GEMINI_API_KEY"):
-        from roomkit.providers.gemini import GeminiImageConfig, GeminiImageProvider
+        from roomkit_providers.image.gemini import GeminiImage, GeminiImageConfig
 
-        return GeminiImageProvider(
+        return GeminiImage(
             GeminiImageConfig(api_key=api_key, model=model or "gemini-nano-banana-2.1")
         )
     if api_key := os.environ.get("XAI_API_KEY"):
-        from roomkit.providers.xai import XAIImageConfig, XAIImageProvider
+        from roomkit_providers.image.xai import XAIImage, XAIImageConfig
 
-        return XAIImageProvider(
-            XAIImageConfig(api_key=api_key, model=model or "grok-imagine-image-2.0")
-        )
+        return XAIImage(XAIImageConfig(api_key=api_key, model=model or "grok-imagine-image-2.0"))
     if api_key := os.environ.get("META_API_KEY"):
-        from roomkit.providers.meta import MetaImageConfig, MetaImageProvider
+        from roomkit_providers.image.meta import MetaImage, MetaImageConfig
 
-        # Meta turns its search and shell tools on unless told otherwise;
-        # MetaImageConfig sends them off. One refinement pass draws in ~10 s.
-        return MetaImageProvider(
+        # Only Muse Image 1.0 accepts the refinement setting.
+        chosen = model or "muse-image-1.0"
+        return MetaImage(
             MetaImageConfig(
-                api_key=api_key, model=model or "muse-image-1.0", reasoning_strength="low"
+                api_key=api_key,
+                model=chosen,
+                reasoning_strength="low" if chosen == "muse-image-1.0" else None,
             )
         )
     if api_key := os.environ.get("OPENROUTER_API_KEY"):
-        from roomkit.providers.openrouter import OpenRouterImageConfig, OpenRouterImageProvider
+        from roomkit_providers.image.openrouter import OpenRouterImage, OpenRouterImageConfig
 
-        return OpenRouterImageProvider(
+        return OpenRouterImage(
             OpenRouterImageConfig(api_key=api_key, model=model or "google/gemini-3.1-flash-image")
         )
     api_key = os.environ.get("AZURE_OPENAI_API_KEY")
     endpoint = os.environ.get("AZURE_OPENAI_ENDPOINT")
     if api_key and endpoint:
-        from roomkit.providers.azure import AzureImageConfig, AzureImageProvider
+        from roomkit_providers.image.azure import AzureImage, AzureImageConfig
 
         # Azure deployments are user-named; IMAGE_MODEL is the deployment name.
-        return AzureImageProvider(
+        return AzureImage(
             AzureImageConfig(api_key=api_key, azure_endpoint=endpoint, model=model or "gpt-image-1")
         )
     print("No image-provider key in the environment — drawing with MockImageProvider.\n")

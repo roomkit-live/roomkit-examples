@@ -155,9 +155,25 @@ def _check_imports(path: Path, native: set[str]) -> set[str]:
         if not isinstance(node, ast.ImportFrom) or not node.module:
             continue
         names = {alias.name for alias in node.names}
-        if node.module == "roomkit" or node.module.startswith("roomkit.providers."):
+        if node.module == "roomkit" or node.module.startswith(
+            ("roomkit.providers.", "roomkit.video")
+        ):
             sdk.update(name for name in names if _is_chat_constructor(name))
-        if not node.module.startswith("roomkit_providers.llm."):
+            sdk.update(
+                name
+                for name in names
+                if name.endswith(("ImageProvider", "VisionProvider"))
+                and name
+                not in {
+                    "VisionProvider",
+                    "MockVisionProvider",
+                    "ImageProvider",
+                    "MockImageProvider",
+                }
+            )
+        if not node.module.startswith(
+            ("roomkit_providers.llm.", "roomkit_providers.image.", "roomkit_providers.vision.")
+        ):
             continue
         # The Ergo demo tracks two Git-only clients beyond the release wheel.
         if node.module in ("roomkit_providers.llm.bedrock", "roomkit_providers.llm.vercel"):
@@ -168,7 +184,7 @@ def _check_imports(path: Path, native: set[str]) -> set[str]:
     return sdk
 
 
-def test_examples_use_public_native_chat_clients() -> None:
+def test_examples_use_public_native_chat_image_and_vision_clients() -> None:
     root = Path(__file__).resolve().parents[1]
     native: set[str] = set()
     sdk = {}
@@ -178,6 +194,16 @@ def test_examples_use_public_native_chat_clients() -> None:
         for path in folder.rglob("*.py"):
             if names := _check_imports(path, native):
                 sdk[path.relative_to(root)] = names
+    assert {
+        "OpenAIImage",
+        "GeminiImage",
+        "MetaImage",
+        "AzureImage",
+        "OpenRouterImage",
+        "XAIImage",
+        "OpenAIVision",
+        "GeminiVision",
+    } <= native
     assert {"Anthropic", "OpenAI", "Gemini", "GeminiVertex", "Ollama", "VLLM", "LlamaCpp"} <= native
     assert sdk == {}
 
@@ -199,7 +225,7 @@ async def test_outbound_policy_accepts_public_chat_and_refuses_metadata(
 def test_outbound_policy_covers_both_clients() -> None:
     demo = Path(__file__).resolve().parents[1] / "models/openai_outbound_policy.py"
     tree = ast.parse(demo.read_text(encoding="utf-8"))
-    clients = {"OpenAI", "OpenAIImageProvider"}
+    clients = {"OpenAI", "OpenAIImage"}
     checked = set()
     for call in ast.walk(tree):
         if not isinstance(call, ast.Call) or not isinstance(call.func, ast.Name):
@@ -265,7 +291,7 @@ def test_schema_vision_uses_the_same_gateway_as_chat(monkeypatch: pytest.MonkeyP
 
     monkeypatch.setenv("OPENAI_API_KEY", "local-example")
     monkeypatch.setenv("OPENAI_BASE_URL", "http://127.0.0.1:8123/v1")
-    monkeypatch.setattr(demo, "OpenAIVisionProvider", lambda config: config)
+    monkeypatch.setattr("roomkit_providers.vision.openai.OpenAIVision", lambda config: config)
     assert demo.build_vision("openai").base_url == "http://127.0.0.1:8123/v1"
 
 
@@ -349,3 +375,66 @@ async def test_microphone_setup_failure_closes_the_room_first(
     with pytest.raises(RuntimeError, match="microphone unavailable"):
         await demo.main()
     assert order == ["room", "client"]
+
+
+@pytest.mark.parametrize(
+    ("name", "model", "client"),
+    [
+        ("OPENAI", "gpt-image-2", "OpenAIImage"),
+        ("GEMINI", "gemini-nano-banana-2.1", "GeminiImage"),
+        ("XAI", "grok-imagine-image-2.0", "XAIImage"),
+        ("META", "muse-image-1.0", "MetaImage"),
+        ("META", "muse-image-2.0", "MetaImage"),
+        ("OPENROUTER", "google/gemini-3.1-flash-image", "OpenRouterImage"),
+        ("AZURE_OPENAI", "paint", "AzureImage"),
+    ],
+)
+async def test_image_factory_builds_native_clients_without_a_paid_request(
+    name: str, model: str, client: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from media.images.image_generation import build_image_provider
+
+    for vendor in ("OPENAI", "GEMINI", "META", "XAI", "OPENROUTER", "AZURE_OPENAI"):
+        monkeypatch.delenv(f"{vendor}_API_KEY", raising=False)
+    monkeypatch.setenv(f"{name}_API_KEY", "example")
+    monkeypatch.setenv("AZURE_OPENAI_ENDPOINT", "https://example.openai.azure.com")
+    monkeypatch.setenv("IMAGE_MODEL", model)
+    images = build_image_provider()
+    try:
+        assert type(images).__module__.startswith("roomkit_providers.image.")
+        assert type(images).__name__ == client
+        assert images.model_name == model
+    finally:
+        await images.close()
+
+
+async def test_muse_two_omits_the_first_models_refinement_setting(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import httpx2
+    from media.images.image_generation import build_image_provider
+    from roomkit.providers.ai import ProviderError
+    from roomkit_providers.image.meta import MetaImage
+
+    bodies = []
+
+    def reply(request: httpx2.Request) -> httpx2.Response:
+        bodies.append(json.loads(request.content))
+        return httpx2.Response(403, json={"error": {"message": "test refusal"}})
+
+    monkeypatch.setattr(
+        "roomkit_providers.image.meta.MetaImage",
+        lambda config: MetaImage(config, transport=httpx2.MockTransport(reply)),
+    )
+    for vendor in ("OPENAI", "GEMINI", "XAI"):
+        monkeypatch.delenv(f"{vendor}_API_KEY", raising=False)
+    monkeypatch.setenv("META_API_KEY", "example")
+    monkeypatch.setenv("IMAGE_MODEL", "muse-image-2.0")
+    images = build_image_provider()
+    try:
+        with pytest.raises(ProviderError):
+            await images.generate("a fox")
+        assert len(bodies) == 1
+        assert "reasoning_strength" not in bodies[0]
+    finally:
+        await images.close()

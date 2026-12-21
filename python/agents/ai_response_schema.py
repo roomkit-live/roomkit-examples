@@ -53,11 +53,7 @@ from roomkit import (
 )
 from roomkit.providers.ai import AIContext, AIMessage, AIProvider, MockAIProvider
 from roomkit.video import (
-    GeminiVisionConfig,
-    GeminiVisionProvider,
     MockVisionProvider,
-    OpenAIVisionConfig,
-    OpenAIVisionProvider,
     VideoFrame,
     VisionProvider,
 )
@@ -155,10 +151,14 @@ def build_vision(name: str) -> VisionProvider | None:
     """The vision provider for the same vendor, if it has one."""
     if name == "gemini":
         env = require_env("GEMINI_API_KEY")
-        return GeminiVisionProvider(GeminiVisionConfig(api_key=env["GEMINI_API_KEY"]))
+        from roomkit_providers.vision.gemini import GeminiVision, GeminiVisionConfig
+
+        return GeminiVision(GeminiVisionConfig(api_key=env["GEMINI_API_KEY"]))
     if name == "openai":
         env = require_env("OPENAI_API_KEY")
-        return OpenAIVisionProvider(
+        from roomkit_providers.vision.openai import OpenAIVision, OpenAIVisionConfig
+
+        return OpenAIVision(
             OpenAIVisionConfig(
                 api_key=env["OPENAI_API_KEY"],
                 base_url=os.getenv("OPENAI_BASE_URL") or "https://api.openai.com/v1",
@@ -167,7 +167,9 @@ def build_vision(name: str) -> VisionProvider | None:
             )
         )
     if name == "ollama":
-        return OpenAIVisionProvider()
+        from roomkit_providers.vision.openai import OpenAIVision
+
+        return OpenAIVision()
     if name == "anthropic":
         return None
     return MockVisionProvider([json.dumps({"color": "red"})], response_schema=True)

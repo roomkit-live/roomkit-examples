@@ -21,11 +21,11 @@ Prerequisites:
     pip install roomkit[local-video]
 
     # For Gemini mode:
-    pip install roomkit[gemini]
+    pip install "roomkit-providers>=0.5.0"
     export GEMINI_API_KEY=AIza...
 
     # For Ollama mode:
-    pip install roomkit[openai]
+    pip install "roomkit-providers>=0.5.0"
     ollama pull qwen3.5       # or qwen3-vl:8b, llava, etc.
 
 Run with:
@@ -63,11 +63,7 @@ from roomkit.providers.ai import MockAIProvider
 from roomkit.video.backends import LocalVideoBackend
 from roomkit.video.pipeline import VideoPipelineConfig
 from roomkit.video.vision import (
-    GeminiVisionConfig,
-    GeminiVisionProvider,
     MockVisionProvider,
-    OpenAIVisionConfig,
-    OpenAIVisionProvider,
     VisionProvider,
 )
 
@@ -111,7 +107,9 @@ def _build_vision_provider(args: argparse.Namespace) -> VisionProvider:
     prompt = _build_prompt(args.lang)
     if args.gemini:
         api_key = args.gemini_key or require_env("GEMINI_API_KEY")["GEMINI_API_KEY"]
-        return GeminiVisionProvider(
+        from roomkit_providers.vision.gemini import GeminiVision, GeminiVisionConfig
+
+        return GeminiVision(
             GeminiVisionConfig(
                 api_key=api_key,
                 model=args.model or "gemini-3.8-flash",
@@ -119,7 +117,9 @@ def _build_vision_provider(args: argparse.Namespace) -> VisionProvider:
             )
         )
     if args.ollama:
-        return OpenAIVisionProvider(
+        from roomkit_providers.vision.openai import OpenAIVision, OpenAIVisionConfig
+
+        return OpenAIVision(
             OpenAIVisionConfig(
                 base_url=args.base_url,
                 model=args.model or "qwen3.5",

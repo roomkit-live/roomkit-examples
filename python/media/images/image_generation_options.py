@@ -18,9 +18,13 @@ import argparse
 import asyncio
 import logging
 
-from roomkit import ImageAttempt, ImageGenerationError, ImageOptions, MockImageProvider
-from roomkit.providers.gemini import GeminiImageConfig, GeminiImageProvider
-from roomkit.providers.openai import OpenAIImageConfig, OpenAIImageProvider
+from roomkit import (
+    ImageAttempt,
+    ImageGenerationError,
+    ImageOptions,
+    ImageProvider,
+    MockImageProvider,
+)
 
 from shared import require_env
 
@@ -31,31 +35,38 @@ async def report(attempt: ImageAttempt) -> None:
     logger.info("%s %s usage=%s", attempt.id, attempt.status, attempt.usage)
 
 
-async def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--provider", choices=["mock", "openai", "gemini"], default="mock")
-    args = parser.parse_args()
-    factories = {
-        "mock": MockImageProvider,
-        "openai": lambda: OpenAIImageProvider(
+def build_provider(name: str) -> ImageProvider:
+    if name == "openai":
+        from roomkit_providers.image.openai import OpenAIImage, OpenAIImageConfig
+
+        return OpenAIImage(
             OpenAIImageConfig(
                 api_key=require_env("OPENAI_API_KEY")["OPENAI_API_KEY"],
                 model="gpt-image-2.5-flare",
             )
-        ),
-        "gemini": lambda: GeminiImageProvider(
+        )
+    if name == "gemini":
+        from roomkit_providers.image.gemini import GeminiImage, GeminiImageConfig
+
+        return GeminiImage(
             GeminiImageConfig(
                 api_key=require_env("GEMINI_API_KEY")["GEMINI_API_KEY"],
                 model="gemini-nano-banana-2.1",
             )
-        ),
-    }
+        )
+    return MockImageProvider()
+
+
+async def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--provider", choices=["mock", "openai", "gemini"], default="mock")
+    args = parser.parse_args()
     options = {
         "mock": ImageOptions(),
         "openai": ImageOptions(quality="high", output_format="webp", partial_images=1),
         "gemini": ImageOptions(aspect_ratio="16:9", image_size="1K"),
     }
-    provider = factories[args.provider]()
+    provider = build_provider(args.provider)
     try:
         try:
             results = await provider.generate_with_options(

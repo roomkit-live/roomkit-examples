@@ -4,23 +4,19 @@ from __future__ import annotations
 
 import os
 
-from roomkit.video.vision import (
-    GeminiVisionConfig,
-    GeminiVisionProvider,
-    OpenAIVisionConfig,
-    OpenAIVisionProvider,
-)
+from roomkit_providers.vision.gemini import GeminiVision, GeminiVisionConfig
+from roomkit_providers.vision.openai import OpenAIVision, OpenAIVisionConfig
 
 
 def build_vision_provider(
     tool_choice: str,
     gemini_api_key: str,
-) -> GeminiVisionProvider | OpenAIVisionProvider:
+) -> GeminiVision | OpenAIVision:
     """Build a single vision provider used for both periodic and on-demand analysis."""
     if tool_choice == "openai":
         from roomkit.video.vision import VisionProvider
 
-        vision: VisionProvider = OpenAIVisionProvider(
+        vision: VisionProvider = OpenAIVision(
             OpenAIVisionConfig(
                 api_key=os.environ.get("OPENAI_API_KEY", ""),
                 base_url="https://api.openai.com/v1",
@@ -30,7 +26,7 @@ def build_vision_provider(
             )
         )
     else:
-        vision = GeminiVisionProvider(
+        vision = GeminiVision(
             GeminiVisionConfig(
                 api_key=gemini_api_key,
                 model=os.environ.get(
