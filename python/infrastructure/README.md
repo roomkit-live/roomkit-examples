@@ -5,18 +5,24 @@ Configure storage, telemetry and turn execution. [All Python examples](../README
 Run from `roomkit-examples/python/`. Check the source for credentials, devices,
 extra software and arguments before running an example.
 
+SQLite now requires RoomKit Providers 0.7.0 or later. If you ran these
+examples with 0.6.0, refresh the environment with
+`uv sync --locked --group test --extra providers`. Before pointing
+`ROOMKIT_DB` at an existing database, [check the schema and upgrade a copy
+if needed](https://github.com/roomkit-live/roomkit-docs/blob/main/docs/guides/migrating-providers.md#upgrade-an-existing-sqlite-database).
+
 | Source | Scenario | Launch command |
 | --- | --- | --- |
 | [circuit_breaker_retry](circuit_breaker_retry.py) | Retry and the circuit breaker on a channel's deliveries | `uv run --locked python -m infrastructure.circuit_breaker_retry` |
 | [close_with_work_in_flight](close_with_work_in_flight.py) | Close a kit while work is in flight, and read what each call got back | `uv run --locked python -m infrastructure.close_with_work_in_flight` |
 | [delivery_backend](delivery_backend.py) | Persistent delivery with InMemoryDeliveryBackend | `uv run --locked python -m infrastructure.delivery_backend` |
-| [delivery_redis](delivery_redis.py) | Redis-backed persistent delivery | `uv run --locked --extra redis --extra providers python -m infrastructure.delivery_redis` |
+| [delivery_redis](delivery_redis.py) | Redis-backed persistent delivery | `uv run --locked --extra providers python -m infrastructure.delivery_redis` |
 | [external_event_delivery](external_event_delivery.py) | Target an agent with an external event, then safely replay its publication | `uv run --locked python -m infrastructure.external_event_delivery` |
 | [postgres_store](postgres_store.py) | PostgreSQL storage backend | `uv run --locked --extra postgres python -m infrastructure.postgres_store` |
 | [rate_limiting](rate_limiting.py) | Rate limiting on channel bindings and on inbound messages | `uv run --locked python -m infrastructure.rate_limiting` |
-| [sqlite_store](sqlite_store.py) | Embedded SQLite storage backend | `uv run --locked python -m infrastructure.sqlite_store` |
+| [sqlite_store](sqlite_store.py) | Embedded SQLite storage backend | `uv run --locked --extra providers python -m infrastructure.sqlite_store` |
 | [store_filtered_count](store_filtered_count.py) | Count a room's events exactly, with the filter a page would use | `uv run --locked python -m infrastructure.store_filtered_count` |
-| [store_snapshots](store_snapshots.py) | Change a stored room the way every store keeps: a copy, then a write | `uv run --locked python -m infrastructure.store_snapshots` |
+| [store_snapshots](store_snapshots.py) | Change a stored room the way every store keeps: a copy, then a write | `uv run --locked --extra providers python -m infrastructure.store_snapshots` |
 | [telemetry_console](telemetry_console.py) | Telemetry with ConsoleTelemetryProvider — logs span summaries to terminal | `uv run --locked python -m infrastructure.telemetry_console` |
 | [telemetry_otel](telemetry_otel.py) | Telemetry with OpenTelemetryProvider — bridges to the OTel SDK | `uv run --locked --extra opentelemetry python -m infrastructure.telemetry_otel` |
 | [telemetry_otel_turns](telemetry_otel_turns.py) | One trace across processes: an agent's turn runs elsewhere (RFC §10.6.9) | `uv run --locked --extra redis --extra opentelemetry python -m infrastructure.telemetry_otel_turns` |

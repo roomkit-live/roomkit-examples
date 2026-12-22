@@ -9,7 +9,7 @@ executor's spans (the generation) continue the owner's trace: the script
 prints each side's spans and the one trace id they share.
 
 Requirements:
-    pip install roomkit[redis,opentelemetry]
+    uv sync --locked --extra redis --extra opentelemetry
     a Redis server: docker run --rm -d -p 6379:6379 redis:7, or set REDIS_URL
 
 Run with:
@@ -29,13 +29,13 @@ from roomkit import (
     ChannelCategory,
     ChannelDeclaration,
     InboundMessage,
-    RedisTurnBackend,
     RoomKit,
     TextContent,
     TurnExecutor,
     WebSocketChannel,
 )
 from roomkit.providers.ai import MockAIProvider
+from roomkit_providers.turns import RedisTurnBackend
 
 from shared import setup_logging
 
@@ -48,7 +48,7 @@ def otel(exporter: Any, service: str) -> Any:
     """One process's provider: a tracer of its own, the shared exporter."""
     from opentelemetry.sdk.trace import TracerProvider
     from opentelemetry.sdk.trace.export import SimpleSpanProcessor
-    from roomkit.telemetry import OpenTelemetryProvider
+    from roomkit_providers.telemetry import OpenTelemetryProvider
 
     tracer_provider = TracerProvider()
     tracer_provider.add_span_processor(SimpleSpanProcessor(exporter))
@@ -59,7 +59,7 @@ async def main() -> None:
     try:
         from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
     except ImportError:
-        logger.error("Install the OpenTelemetry SDK: pip install roomkit[opentelemetry]")
+        logger.error("Install the OpenTelemetry SDK: uv sync --locked --extra opentelemetry")
         return
     exporter = InMemorySpanExporter()
     prefix = f"example:trace:{uuid4().hex[:8]}"

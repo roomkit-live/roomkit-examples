@@ -20,7 +20,7 @@ by its declaration alone:
    timeout), the next turns of its rooms run on the other.
 
 Requirements:
-    pip install roomkit[redis]
+    uv sync --locked --extra redis
     a Redis server: docker run --rm -d -p 6379:6379 redis:7, or set REDIS_URL
 
 Run with:
@@ -56,9 +56,9 @@ from shared import setup_logging
 try:
     from redis.asyncio import from_url
     from redis.exceptions import RedisError
-    from roomkit import RedisTurnBackend
+    from roomkit_providers.turns import RedisTurnBackend
 except ImportError:
-    print("Error: install the redis extra: pip install roomkit[redis]")
+    print("Error: install the redis extra: uv sync --locked --extra redis")
     sys.exit(1)
 
 logger = setup_logging("example.turns_executor_pool")

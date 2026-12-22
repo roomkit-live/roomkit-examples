@@ -4,7 +4,6 @@ Demonstrates how to use RoomKit telemetry with OpenTelemetry's
 TracerProvider and ConsoleSpanExporter.
 
 Run with:
-    pip install roomkit[opentelemetry]
     uv run --locked --extra opentelemetry python -m infrastructure.telemetry_otel
 """
 
@@ -36,14 +35,14 @@ async def main() -> None:
             SimpleSpanProcessor,
         )
     except ImportError:
-        print("Install OpenTelemetry SDK: pip install opentelemetry-api opentelemetry-sdk")
+        print("Install OpenTelemetry SDK: uv sync --locked --extra opentelemetry")
         return
 
     provider = TracerProvider()
     provider.add_span_processor(SimpleSpanProcessor(ConsoleSpanExporter()))
 
     # Create RoomKit with OpenTelemetry
-    from roomkit.telemetry import OpenTelemetryProvider
+    from roomkit_providers.telemetry import OpenTelemetryProvider
 
     # Exports never run on the event loop: flush() (the end of a voice session)
     # hands them to a thread, and close() waits for them at most this long.

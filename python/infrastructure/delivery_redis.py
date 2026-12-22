@@ -12,13 +12,13 @@ before and after, and waits for every ``AFTER_DELIVER``.
 
 Requires a running Redis instance, an Anthropic key and::
 
-    pip install roomkit[redis] roomkit-providers
+    uv sync --locked --extra providers
 
 Start a throwaway Redis with:
     docker run --rm -d --name roomkit-redis -p 6379:6379 redis:7
 
 Run with:
-    ANTHROPIC_API_KEY=sk-... uv run --locked --extra redis --extra providers python -m infrastructure.delivery_redis
+    ANTHROPIC_API_KEY=sk-... uv run --locked --extra providers python -m infrastructure.delivery_redis
 
 Environment variables:
     ANTHROPIC_API_KEY  Anthropic API key (required)
@@ -45,18 +45,11 @@ from roomkit import (
     WaitForIdle,
     WebSocketChannel,
 )
-from roomkit.delivery import RedisDeliveryBackend
+from roomkit_providers.delivery import RedisDeliveryBackend
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 from shared import require_env, setup_logging
 from shared.chat import ChatClients, with_chat_clients
-
-try:
-    import redis.asyncio as aioredis
-    from redis.exceptions import RedisError
-except ImportError:
-    print("Error: install the redis extra: pip install roomkit[redis]")
-    sys.exit(1)
 
 logger = setup_logging("delivery_redis")
 logging.getLogger("roomkit.delivery").setLevel(logging.DEBUG)
@@ -65,25 +58,6 @@ NOTIFICATIONS = [
     "Background job 17 finished: the nightly report is ready.",
     "Background job 18 failed: the export server timed out.",
 ]
-
-
-async def connect_redis(url: str) -> aioredis.Redis:
-    """Return a connected client, or exit with a clean message."""
-    # A client you pass keeps its own options: bound its calls, over the
-    # second a read for new work waits (redis-py before 8.0 sets no bound).
-    client = aioredis.from_url(url, socket_timeout=6.0, socket_connect_timeout=5.0)
-    try:
-        await client.ping()
-    except (RedisError, OSError) as exc:
-        await client.aclose()
-        # Print host and port only: a Redis URL may carry a password.
-        where = urlsplit(url)
-        print(
-            f"Error: cannot reach Redis at {where.hostname}:{where.port or 6379} ({exc}).\n"
-            "Start one with: docker run --rm -d -p 6379:6379 redis:7, or set REDIS_URL."
-        )
-        sys.exit(1)
-    return client
 
 
 async def wait_for_empty_stream(backend: RedisDeliveryBackend, timeout: float = 5.0) -> None:
@@ -96,7 +70,6 @@ async def wait_for_empty_stream(backend: RedisDeliveryBackend, timeout: float = 
 @with_chat_clients
 async def main(clients: ChatClients) -> None:
     env = require_env("ANTHROPIC_API_KEY")
-    client = await connect_redis(os.environ.get("REDIS_URL", "redis://localhost:6379"))
 
     config = AnthropicConfig(
         base_url=os.getenv("ANTHROPIC_BASE_URL") or None,
@@ -113,9 +86,15 @@ async def main(clients: ChatClients) -> None:
         ),
     )
 
-    # Redis-backed delivery: items persist in Redis Streams. The client is
-    # injected, so the backend does not close it; this script does.
-    backend = RedisDeliveryBackend(client=client)
+    # The native backend owns its connections. RoomKit closes it on exit.
+    url = os.environ.get("REDIS_URL", "redis://localhost:6379")
+    backend = RedisDeliveryBackend(url)
+    try:
+        depth = await backend.get_queue_depth()
+    except OSError:
+        await backend.close()
+        where = urlsplit(url)
+        sys.exit(f"Cannot reach Redis at {where.hostname}:{where.port or 6379}. Check REDIS_URL.")
 
     kit = RoomKit(delivery_strategy=WaitForIdle(buffer=1.0), delivery_backend=backend)
 
@@ -148,29 +127,22 @@ async def main(clients: ChatClients) -> None:
 
     ws.register_connection("user-conn", on_user_receives, room_id="demo")
 
-    try:
-        async with kit:  # creates the consumer group and starts the worker
-            await kit.create_room(room_id="demo")
-            await kit.attach_channel("demo", "ws-user")
-            await kit.attach_channel(
-                "demo", "agent-assistant", category=ChannelCategory.INTELLIGENCE
-            )
+    async with kit:  # creates the consumer group and starts the worker
+        await kit.create_room(room_id="demo")
+        await kit.attach_channel("demo", "ws-user")
+        await kit.attach_channel("demo", "agent-assistant", category=ChannelCategory.INTELLIGENCE)
 
-            logger.info("Stream depth before: %d", await backend.get_queue_depth())
+        logger.info("Stream depth before: %d", depth)
 
-            for text in NOTIFICATIONS:
-                outcome = await kit.deliver("demo", text, channel_id="ws-user")
-                logger.info(
-                    "kit.deliver() -> %s (item %s)", outcome.status, outcome.delivery_item_id
-                )
+        for text in NOTIFICATIONS:
+            outcome = await kit.deliver("demo", text, channel_id="ws-user")
+            logger.info("kit.deliver() -> %s (item %s)", outcome.status, outcome.delivery_item_id)
 
-            logger.info("Stream depth after enqueue: %d", await backend.get_queue_depth())
+        logger.info("Stream depth after enqueue: %d", await backend.get_queue_depth())
 
-            await asyncio.wait_for(delivered.wait(), timeout=60.0)
-            await wait_for_empty_stream(backend)
-            logger.info("Stream depth after the worker ran: %d", await backend.get_queue_depth())
-    finally:
-        await client.aclose()
+        await asyncio.wait_for(delivered.wait(), timeout=60.0)
+        await wait_for_empty_stream(backend)
+        logger.info("Stream depth after the worker ran: %d", await backend.get_queue_depth())
 
     if any(status != "sent" for status in outcomes):
         sys.exit(1)

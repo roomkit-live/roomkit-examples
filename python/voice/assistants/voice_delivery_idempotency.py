@@ -1,6 +1,6 @@
 """Deduplicate proactive voice delivery, including retries and a SQLite restart.
 
-Run: uv run --locked python -m voice.assistants.voice_delivery_idempotency
+Run: uv run --locked --extra providers python -m voice.assistants.voice_delivery_idempotency
 No credentials, network service or audio device required.
 """
 
@@ -15,11 +15,11 @@ from roomkit import (
     DeliveryOutcome,
     RealtimeVoiceChannel,
     RoomKit,
-    SQLiteStore,
     VoiceInjectionResult,
 )
 from roomkit.voice import VoiceSession
 from roomkit.voice.realtime import MockRealtimeProvider, MockRealtimeTransport
+from roomkit_providers.store import SQLiteStore
 
 logger = logging.getLogger(__name__)
 

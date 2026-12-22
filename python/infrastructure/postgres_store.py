@@ -7,9 +7,8 @@ instead of the default InMemoryStore. Shows:
 - Querying conversation history with pagination
 - Falling back to InMemoryStore when DATABASE_URL is not set
 
-Requires the ``postgres`` extra (asyncpg)::
-
-    pip install roomkit[postgres]
+The native store and advisory lock manager each own a connection pool.
+Use the pinned RoomKit revision for store validation and lock tracking.
 
 Run with:
     DATABASE_URL=postgresql://user:pass@localhost/roomkit uv run --locked --extra postgres python -m infrastructure.postgres_store
@@ -43,9 +42,8 @@ from roomkit import (
 from roomkit.store import (
     ConversationStore,
     InMemoryStore,
-    PostgresAdvisoryLockManager,
-    PostgresStore,
 )
+from roomkit_providers.store import PostgresAdvisoryLockManager, PostgresStore
 
 ROOM_ID = "persistent-room"
 

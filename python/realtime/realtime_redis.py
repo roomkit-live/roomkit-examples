@@ -4,7 +4,7 @@ Demonstrates ``RedisRealtimeBackend`` (typing, presence, reactions
 crossing process boundaries via Redis pub/sub) and ``RedisStatusBackend``
 (multi-agent status bus with shared history).
 
-Requires a running Redis instance and ``pip install roomkit[redis]``.
+Requires a running Redis instance and ``uv sync --locked --extra redis``.
 
 Run in two terminals:
     uv run --locked --extra redis python -m realtime.realtime_redis listen
@@ -22,8 +22,10 @@ import os
 import sys
 
 from roomkit import RoomKit
-from roomkit.orchestration import RedisStatusBackend, StatusBus, StatusEntry, StatusLevel
-from roomkit.realtime import EphemeralEvent, RedisRealtimeBackend
+from roomkit.orchestration import StatusBus, StatusEntry, StatusLevel
+from roomkit.realtime import EphemeralEvent
+from roomkit_providers.orchestration import RedisStatusBackend
+from roomkit_providers.realtime import RedisRealtimeBackend
 
 from shared import setup_logging
 

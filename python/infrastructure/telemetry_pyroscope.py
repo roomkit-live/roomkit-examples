@@ -4,7 +4,7 @@ Demonstrates how to use RoomKit's PyroscopeProfiler to profile a voice
 application and attribute CPU samples to individual rooms and sessions.
 
 Requirements:
-    pip install 'roomkit[pyroscope]'
+    uv sync --locked --extra pyroscope
 
 Start a local Pyroscope server first:
     docker run -p 4040:4040 grafana/pyroscope
@@ -16,8 +16,8 @@ Environment variables:
     PYROSCOPE_SERVER  Pyroscope server URL (default: http://localhost:4040)
 
 The voice side is fully mocked (backend, VAD, STT, TTS): one simulated
-utterance is transcribed, and its ON_TRANSCRIPTION hook runs inside a
-``tag_session`` block so its CPU samples carry the room and session tags.
+utterance is transcribed. Its hook simulates a batch of audio work on a
+worker thread so the profiler can capture samples tagged with the session.
 """
 
 from __future__ import annotations
@@ -26,12 +26,12 @@ import asyncio
 import os
 
 from roomkit import HookExecution, HookResult, HookTrigger, RoomKit, VoiceChannel
-from roomkit.telemetry import PyroscopeProfiler
 from roomkit.voice import AudioFrame
 from roomkit.voice.backends import MockVoiceBackend
 from roomkit.voice.pipeline import AudioPipelineConfig, MockVADProvider, VADEvent, VADEventType
 from roomkit.voice.stt import MockSTTProvider
 from roomkit.voice.tts import MockTTSProvider
+from roomkit_providers.telemetry import PyroscopeProfiler
 
 from shared import setup_logging
 
@@ -61,6 +61,15 @@ profiler = PyroscopeProfiler(
 #     basic_auth_password="<api-token>",
 #     tenant_id="<tenant-id>",
 # )
+
+
+def profile_audio(room_id: str, session_id: str) -> None:
+    """Simulate scanning five minutes of PCM without blocking the voice loop."""
+    with profiler.tag_session(room_id=room_id, session_id=session_id, backend="mock"):
+        samples = memoryview(SILENCE_FRAME.data).cast("h")
+        # A single mocked frame often finishes between two profiler samples.
+        for _ in range(5 * 60 * 50):
+            sum(sample * sample for sample in samples)
 
 
 async def main() -> None:
@@ -105,13 +114,8 @@ async def main() -> None:
 
     @kit.hook(HookTrigger.ON_TRANSCRIPTION, execution=HookExecution.ASYNC)
     async def on_transcription(event, ctx) -> HookResult:
-        # Tag this code block so Pyroscope attributes its CPU to this session
-        with profiler.tag_session(
-            room_id=event.session.room_id,
-            session_id=event.session.id,
-            backend="mock",
-        ):
-            logger.info("[STT] %s", event.text)
+        logger.info("[STT] %s", event.text)
+        await asyncio.to_thread(profile_audio, event.session.room_id, event.session.id)
         transcribed.set()
         return HookResult.allow()
 
@@ -133,10 +137,12 @@ async def main() -> None:
             await asyncio.sleep(0.02)
 
         await asyncio.wait_for(transcribed.wait(), timeout=5.0)
-        logger.info("Done — check Pyroscope UI at %s", SERVER)
+        logger.info("Done. Look for roomkit-demo in the Pyroscope UI.")
     finally:
-        await kit.close()
-        profiler.stop()
+        try:
+            await kit.close()
+        finally:
+            profiler.stop()
 
 
 if __name__ == "__main__":

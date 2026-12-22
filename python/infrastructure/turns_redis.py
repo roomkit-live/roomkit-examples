@@ -19,7 +19,7 @@ With ANTHROPIC_API_KEY set the agent is Claude Haiku; without, a scripted
 model streams its answers, so the example runs without keys.
 
 Requirements:
-    pip install roomkit[redis]          (and roomkit-providers for Claude)
+    uv sync --locked --extra redis
     a Redis server: docker run --rm -d -p 6379:6379 redis:7, or set REDIS_URL
 
 Run with:
@@ -68,9 +68,9 @@ from shared.chat import ChatClients, with_chat_clients
 try:
     from redis.asyncio import from_url
     from redis.exceptions import RedisError
-    from roomkit import RedisTurnBackend
+    from roomkit_providers.turns import RedisTurnBackend
 except ImportError:
-    print("Error: install the redis extra: pip install roomkit[redis]")
+    print("Error: install the redis extra: uv sync --locked --extra redis")
     sys.exit(1)
 
 logger = setup_logging("example.turns_redis")
