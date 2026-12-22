@@ -41,8 +41,8 @@ from collections.abc import AsyncIterator
 from pathlib import Path
 
 from roomkit.voice import AudioChunk
-from roomkit.voice.stt import MetaSTTConfig, MetaSTTProvider
 from roomkit.voice.tts import GeminiTTSConfig, GeminiTTSProvider
+from roomkit_providers.stt.meta import MetaSttConfig, MetaSttProvider
 
 from shared import pcm_from_wav_url, require_env, setup_logging
 
@@ -109,8 +109,8 @@ async def main() -> None:
     logger.info("Streaming %s (%d Hz, %.1f s)", source, sample_rate, len(pcm) / sample_rate / 2)
 
     bias = os.environ.get("LANGUAGE_BIAS")
-    provider = MetaSTTProvider(
-        MetaSTTConfig(
+    provider = MetaSttProvider(
+        MetaSttConfig(
             api_key=env["META_API_KEY"],
             mode="PUSH_TO_TALK" if args.push_to_talk else "ENDPOINTING",
             language_bias=[bias] if bias else [],

@@ -24,7 +24,7 @@ The stage's label is the enrolled name, and the default ``sender_name`` would
 read "Speaker Sylvain": an ``ON_TRANSCRIPTION`` hook carries the name as is.
 
 Requires:
-    pip install roomkit[meta-stt,local-audio,sherpa-onnx]
+    pip install 'roomkit[local-audio,sherpa-onnx]' 'roomkit-providers>=0.8.0'
     A speaker embedding model, e.g. NeMo TitaNet or 3D-Speaker, from
     https://github.com/k2-fsa/sherpa-onnx/releases/tag/speaker-recongition-models
 
@@ -57,7 +57,7 @@ from roomkit.voice.pipeline.diarization import (
     SherpaOnnxDiarizationConfig,
     SherpaOnnxDiarizationProvider,
 )
-from roomkit.voice.stt import MetaSTTConfig, MetaSTTProvider
+from roomkit_providers.stt.meta import MetaSttConfig, MetaSttProvider
 
 from shared import build_vad, require_env, run_until_stopped, setup_logging
 
@@ -132,8 +132,8 @@ async def main() -> None:
         output_sample_rate=SAMPLE_RATE,
         block_duration_ms=20,
     )
-    stt = MetaSTTProvider(
-        MetaSTTConfig(
+    stt = MetaSttProvider(
+        MetaSttConfig(
             api_key=env["META_API_KEY"],
             mode="PUSH_TO_TALK",
             language_bias=[bias] if bias else [],

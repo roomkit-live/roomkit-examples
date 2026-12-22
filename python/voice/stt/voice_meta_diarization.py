@@ -21,7 +21,7 @@ its first voice becomes "Speaker A#1": the same letter in two streams is not
 assumed to be the same person.
 
 Requires:
-    pip install roomkit[meta-stt,local-audio]
+    pip install 'roomkit[local-audio]' 'roomkit-providers>=0.8.0'
 
 Environment variables:
     META_API_KEY    (required) Meta Model API key
@@ -41,7 +41,7 @@ from typing import Any
 from roomkit import HookExecution, HookResult, HookTrigger, RoomKit, VoiceChannel
 from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import AudioPipelineConfig
-from roomkit.voice.stt import MetaSTTConfig, MetaSTTProvider
+from roomkit_providers.stt.meta import MetaSttConfig, MetaSttProvider
 
 from shared import require_env, run_until_stopped, setup_logging
 
@@ -71,8 +71,8 @@ async def main() -> None:
         output_sample_rate=SAMPLE_RATE,
         block_duration_ms=20,
     )
-    stt = MetaSTTProvider(
-        MetaSTTConfig(
+    stt = MetaSttProvider(
+        MetaSttConfig(
             api_key=env["META_API_KEY"],
             mode="DIARIZATION",
             language_bias=[bias] if bias else [],

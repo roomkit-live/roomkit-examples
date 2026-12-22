@@ -21,7 +21,7 @@ directly; ``voice_meta_diarization.py`` runs the same model through a
 ``VoiceChannel``, where each turn becomes a room message with its speaker.
 
 Requires:
-    pip install roomkit[meta-stt,local-audio]
+    pip install 'roomkit[local-audio]' 'roomkit-providers>=0.8.0'
 
 Environment variables:
     META_API_KEY    (required) Meta Model API key
@@ -41,7 +41,7 @@ from collections.abc import AsyncIterator
 
 from roomkit.voice import AudioChunk, AudioFrame, VoiceSession
 from roomkit.voice.backends import LocalAudioBackend
-from roomkit.voice.stt import MetaSTTConfig, MetaSTTProvider
+from roomkit_providers.stt.meta import MetaSttConfig, MetaSttProvider
 
 from shared import require_env, setup_logging
 
@@ -130,8 +130,8 @@ async def main() -> None:
         mute_mic_during_playback=False,
     )
     bias = os.environ.get("LANGUAGE_BIAS")
-    provider = MetaSTTProvider(
-        MetaSTTConfig(
+    provider = MetaSttProvider(
+        MetaSttConfig(
             api_key=env["META_API_KEY"],
             mode="DIARIZATION" if args.diarize else "ENDPOINTING",
             language_bias=[bias] if bias else [],
