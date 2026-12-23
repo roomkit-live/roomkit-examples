@@ -109,7 +109,6 @@ from roomkit.voice.pipeline import (
     SherpaOnnxVADProvider,
 )
 from roomkit.voice.pipeline.turn import SmartTurnConfig, SmartTurnDetector
-from roomkit.voice.stt import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
 from roomkit.voice.tts import (
     VUI_TAGS,
     StripBrackets,
@@ -122,6 +121,7 @@ from roomkit.voice.tts import (
 )
 from roomkit_providers.llm.llamacpp import LlamaCpp, LlamaCppConfig
 from roomkit_providers.llm.ollama import Ollama, OllamaConfig
+from roomkit_providers.stt.sherpa_onnx import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
 
 from shared import (
     build_debug_taps,

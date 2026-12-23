@@ -11,11 +11,11 @@ Audio pipeline:
   Mic → [Denoiser] → VAD → Parakeet TDT STT → Local LLM → TTS → Speaker
 
 Prerequisites:
-    pip install "roomkit[local-audio,sherpa-onnx]" roomkit-providers
+    pip install "roomkit[local-audio,sherpa-onnx]" "roomkit-providers[sherpa-onnx]>=0.11.0"
 
 Models (download once, while online; Parakeet is about 490 MB):
-    python -m roomkit.local_models download parakeet-tdt-0.6b-v3-int8 ten-vad \\
-        vits-piper-en_US-amy-low
+    python -m roomkit.local_models download parakeet-tdt-0.6b-v3-int8 ten-vad
+    uvx --from huggingface-hub hf download gradium/phonon-31m-en config.json tokenizer.json model.q8.gguf default-voice.safetensors
     # with VAD_MODEL_TYPE=silero: silero-vad; with DENOISE=1: gtcrn-simple
 
 Run:
@@ -30,9 +30,10 @@ Environment variables:
     LLM_MAX_TOKENS  Max response tokens (default: 256)
     VAD_MODEL_TYPE  VAD model: ten (ten-vad) | silero (silero-vad) (default: ten)
     VAD_THRESHOLD   Speech probability threshold 0-1 (default: 0.35)
-    TTS_SPEAKER_ID  Speaker ID for multi-speaker models (default: 0)
+    TTS_MODEL       phonon-31m-en (default) or kokoro-int8-multi-lang-v1_0
+    TTS_SPEAKER_ID  Speaker ID for Sherpa synthesis
     DENOISE         1 enables the GTCRN denoiser (gtcrn-simple) (default: 0)
-    ONNX_PROVIDER   ONNX provider for STT/TTS: cpu | cuda (default: cpu)
+    ONNX_PROVIDER   ONNX provider for STT and optional Sherpa TTS: cpu | cuda (default: cpu)
     CONSOLE         1 shows the RoomKit console dashboard (default: 0)
 
 Press Ctrl+C to stop.
@@ -60,9 +61,8 @@ from roomkit.voice.pipeline import (
     SherpaOnnxVADConfig,
     SherpaOnnxVADProvider,
 )
-from roomkit.voice.stt import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
-from roomkit.voice.tts import SherpaOnnxTTSConfig, SherpaOnnxTTSProvider
 from roomkit_providers.llm.vllm import VLLM, VLLMConfig
+from roomkit_providers.stt.sherpa_onnx import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
 
 from shared import (
     require_env,
@@ -72,6 +72,7 @@ from shared import (
     wait_for_stop,
 )
 from shared.chat import ChatClients, with_chat_clients
+from shared.local_tts import local_tts
 
 logger = setup_logging("voice_parakeet_tdt")
 
@@ -83,7 +84,6 @@ async def main(clients: ChatClients) -> None:
     require_local_models(
         "parakeet-tdt-0.6b-v3-int8",
         vad_model,
-        "vits-piper-en_US-amy-low",
         *(["gtcrn-simple"] if denoise else []),
     )
     env = require_env("LLM_MODEL")
@@ -94,17 +94,12 @@ async def main(clients: ChatClients) -> None:
 
     onnx_provider = os.environ.get("ONNX_PROVIDER", "cpu")
     sample_rate = 16000
-    # Built first: the speaker plays at the voice's own rate (16 kHz for amy).
-    tts_config = SherpaOnnxTTSConfig.from_local_model(
-        "vits-piper-en_US-amy-low",
-        speaker_id=int(os.environ.get("TTS_SPEAKER_ID", "0")),
-        provider=onnx_provider,
-    )
+    tts, tts_sample_rate = local_tts(onnx_provider)
 
     # --- Backend: local mic + speakers ----------------------------------------
     backend = LocalAudioBackend(
         input_sample_rate=sample_rate,
-        output_sample_rate=tts_config.sample_rate,
+        output_sample_rate=tts_sample_rate,
         channels=1,
         block_duration_ms=20,
         mute_mic_during_playback=True,
@@ -141,9 +136,6 @@ async def main(clients: ChatClients) -> None:
         )
     )
     logger.info("STT: Parakeet TDT 0.6B v3 (offline, provider=%s)", onnx_provider)
-
-    # --- TTS (sherpa-onnx VITS/Piper) -----------------------------------------
-    tts = SherpaOnnxTTSProvider(tts_config)
 
     # --- LLM (local via OpenAI-compatible API) --------------------------------
     ai_provider = clients.own(

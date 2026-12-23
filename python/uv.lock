@@ -5340,7 +5340,7 @@ wheels = [
 [[package]]
 name = "roomkit"
 version = "0.127.0.dev0"
-source = { git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58#75378ee5041d8604ea6a3791f9d5b5c3c49efa58" }
+source = { git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298#97fa5965a66cd5aa2db5246ddf66cf2659977298" }
 dependencies = [
     { name = "httpx2" },
     { name = "pydantic" },
@@ -5483,6 +5483,7 @@ screen-input = [
     { name = "pyautogui" },
 ]
 sherpa-onnx = [
+    { name = "roomkit-providers" },
     { name = "sherpa-onnx" },
     { name = "sherpa-onnx-core", marker = "platform_machine != 'armv7l' or (extra == 'extra-16-roomkit-examples-neutts' and extra == 'extra-16-roomkit-examples-qwen-asr') or (extra == 'extra-16-roomkit-examples-neutts' and extra == 'extra-16-roomkit-examples-qwen-tts') or (extra == 'extra-16-roomkit-examples-neutts' and extra == 'extra-16-roomkit-examples-smart-turn') or (extra == 'extra-16-roomkit-examples-qwen-asr' and extra == 'extra-16-roomkit-examples-qwen-tts') or (extra == 'extra-16-roomkit-examples-qwen-asr' and extra == 'extra-16-roomkit-examples-smart-turn') or (extra == 'extra-16-roomkit-examples-qwen-tts' and extra == 'extra-16-roomkit-examples-smart-turn')" },
 ]
@@ -5706,6 +5707,7 @@ screen-input = [
 ]
 sherpa-onnx = [
     { name = "roomkit", extra = ["sherpa-onnx"] },
+    { name = "roomkit-providers", extra = ["sherpa-onnx"] },
 ]
 sip = [
     { name = "roomkit", extra = ["sip"] },
@@ -5781,54 +5783,54 @@ requires-dist = [
     { name = "pyside6-essentials", marker = "extra == 'ui'" },
     { name = "qasync", marker = "extra == 'ui'" },
     { name = "redis", marker = "extra == 'redis'", specifier = ">=5.0.2" },
-    { name = "roomkit", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
-    { name = "roomkit", extras = ["acp"], marker = "extra == 'acp'", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
-    { name = "roomkit", extras = ["aicoustics"], marker = "extra == 'aicoustics'", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
-    { name = "roomkit", extras = ["anam"], marker = "extra == 'anam'", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
-    { name = "roomkit", extras = ["azure"], marker = "extra == 'azure'", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
-    { name = "roomkit", extras = ["azure-speech"], marker = "extra == 'azure-speech'", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
-    { name = "roomkit", extras = ["buzz"], marker = "extra == 'buzz'", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
-    { name = "roomkit", extras = ["console"], marker = "extra == 'console'", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
-    { name = "roomkit", extras = ["elevenlabs"], marker = "extra == 'elevenlabs'", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
-    { name = "roomkit", extras = ["fastrtc"], marker = "extra == 'fastrtc'", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
-    { name = "roomkit", extras = ["fish-audio"], marker = "extra == 'fish-audio'", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
-    { name = "roomkit", extras = ["fluxions"], marker = "extra == 'fluxions'", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
-    { name = "roomkit", extras = ["gemini"], marker = "extra == 'gemini'", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
-    { name = "roomkit", extras = ["gradium"], marker = "extra == 'gradium'", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
-    { name = "roomkit", extras = ["livekit"], marker = "extra == 'livekit'", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
-    { name = "roomkit", extras = ["local-audio"], marker = "extra == 'local-audio'", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
-    { name = "roomkit", extras = ["local-video"], marker = "extra == 'local-video'", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
-    { name = "roomkit", extras = ["mcp"], marker = "extra == 'mcp'", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
-    { name = "roomkit", extras = ["mediapipe"], marker = "extra == 'mediapipe'", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
-    { name = "roomkit", extras = ["meta"], marker = "extra == 'meta'", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
-    { name = "roomkit", extras = ["mistral-voice"], marker = "extra == 'mistral-voice'", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
-    { name = "roomkit", extras = ["neutts"], marker = "extra == 'neutts'", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
-    { name = "roomkit", extras = ["openai"], marker = "extra == 'openai'", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
-    { name = "roomkit", extras = ["openrouter"], marker = "extra == 'openrouter'", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
-    { name = "roomkit", extras = ["phonon"], marker = "extra == 'phonon'", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
-    { name = "roomkit", extras = ["pocket-tts"], marker = "extra == 'pocket-tts'", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
-    { name = "roomkit", extras = ["qwen-asr"], marker = "extra == 'qwen-asr'", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
-    { name = "roomkit", extras = ["qwen-tts"], marker = "extra == 'qwen-tts'", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
-    { name = "roomkit", extras = ["realtime-deepgram"], marker = "extra == 'realtime-deepgram'", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
-    { name = "roomkit", extras = ["realtime-elevenlabs"], marker = "extra == 'realtime-elevenlabs'", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
-    { name = "roomkit", extras = ["realtime-gemini"], marker = "extra == 'realtime-gemini'", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
-    { name = "roomkit", extras = ["realtime-openai"], marker = "extra == 'realtime-openai'", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
-    { name = "roomkit", extras = ["rime"], marker = "extra == 'rime'", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
-    { name = "roomkit", extras = ["rnnoise"], marker = "extra == 'rnnoise'", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
-    { name = "roomkit", extras = ["rtp"], marker = "extra == 'rtp'", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
-    { name = "roomkit", extras = ["screen-capture"], marker = "extra == 'screen-capture'", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
-    { name = "roomkit", extras = ["screen-input"], marker = "extra == 'screen-input'", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
-    { name = "roomkit", extras = ["sherpa-onnx"], marker = "extra == 'sherpa-onnx'", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
-    { name = "roomkit", extras = ["sip"], marker = "extra == 'sip'", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
-    { name = "roomkit", extras = ["smart-turn"], marker = "extra == 'smart-turn'", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
-    { name = "roomkit", extras = ["video"], marker = "extra == 'video'", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
-    { name = "roomkit", extras = ["video-overlay"], marker = "extra == 'video-overlay'", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
-    { name = "roomkit", extras = ["vui"], marker = "extra == 'vui'", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
-    { name = "roomkit", extras = ["webrtc-aec"], marker = "extra == 'webrtc-aec'", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
-    { name = "roomkit", extras = ["websocket"], marker = "extra == 'websocket'", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
-    { name = "roomkit", extras = ["webtransport"], marker = "extra == 'webtransport'", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
-    { name = "roomkit", extras = ["xai"], marker = "extra == 'xai'", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
-    { name = "roomkit", extras = ["yolo"], marker = "extra == 'yolo'", git = "https://github.com/roomkit-live/roomkit.git?rev=75378ee5041d8604ea6a3791f9d5b5c3c49efa58" },
+    { name = "roomkit", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
+    { name = "roomkit", extras = ["acp"], marker = "extra == 'acp'", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
+    { name = "roomkit", extras = ["aicoustics"], marker = "extra == 'aicoustics'", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
+    { name = "roomkit", extras = ["anam"], marker = "extra == 'anam'", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
+    { name = "roomkit", extras = ["azure"], marker = "extra == 'azure'", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
+    { name = "roomkit", extras = ["azure-speech"], marker = "extra == 'azure-speech'", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
+    { name = "roomkit", extras = ["buzz"], marker = "extra == 'buzz'", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
+    { name = "roomkit", extras = ["console"], marker = "extra == 'console'", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
+    { name = "roomkit", extras = ["elevenlabs"], marker = "extra == 'elevenlabs'", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
+    { name = "roomkit", extras = ["fastrtc"], marker = "extra == 'fastrtc'", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
+    { name = "roomkit", extras = ["fish-audio"], marker = "extra == 'fish-audio'", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
+    { name = "roomkit", extras = ["fluxions"], marker = "extra == 'fluxions'", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
+    { name = "roomkit", extras = ["gemini"], marker = "extra == 'gemini'", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
+    { name = "roomkit", extras = ["gradium"], marker = "extra == 'gradium'", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
+    { name = "roomkit", extras = ["livekit"], marker = "extra == 'livekit'", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
+    { name = "roomkit", extras = ["local-audio"], marker = "extra == 'local-audio'", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
+    { name = "roomkit", extras = ["local-video"], marker = "extra == 'local-video'", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
+    { name = "roomkit", extras = ["mcp"], marker = "extra == 'mcp'", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
+    { name = "roomkit", extras = ["mediapipe"], marker = "extra == 'mediapipe'", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
+    { name = "roomkit", extras = ["meta"], marker = "extra == 'meta'", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
+    { name = "roomkit", extras = ["mistral-voice"], marker = "extra == 'mistral-voice'", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
+    { name = "roomkit", extras = ["neutts"], marker = "extra == 'neutts'", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
+    { name = "roomkit", extras = ["openai"], marker = "extra == 'openai'", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
+    { name = "roomkit", extras = ["openrouter"], marker = "extra == 'openrouter'", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
+    { name = "roomkit", extras = ["phonon"], marker = "extra == 'phonon'", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
+    { name = "roomkit", extras = ["pocket-tts"], marker = "extra == 'pocket-tts'", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
+    { name = "roomkit", extras = ["qwen-asr"], marker = "extra == 'qwen-asr'", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
+    { name = "roomkit", extras = ["qwen-tts"], marker = "extra == 'qwen-tts'", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
+    { name = "roomkit", extras = ["realtime-deepgram"], marker = "extra == 'realtime-deepgram'", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
+    { name = "roomkit", extras = ["realtime-elevenlabs"], marker = "extra == 'realtime-elevenlabs'", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
+    { name = "roomkit", extras = ["realtime-gemini"], marker = "extra == 'realtime-gemini'", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
+    { name = "roomkit", extras = ["realtime-openai"], marker = "extra == 'realtime-openai'", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
+    { name = "roomkit", extras = ["rime"], marker = "extra == 'rime'", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
+    { name = "roomkit", extras = ["rnnoise"], marker = "extra == 'rnnoise'", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
+    { name = "roomkit", extras = ["rtp"], marker = "extra == 'rtp'", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
+    { name = "roomkit", extras = ["screen-capture"], marker = "extra == 'screen-capture'", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
+    { name = "roomkit", extras = ["screen-input"], marker = "extra == 'screen-input'", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
+    { name = "roomkit", extras = ["sherpa-onnx"], marker = "extra == 'sherpa-onnx'", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
+    { name = "roomkit", extras = ["sip"], marker = "extra == 'sip'", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
+    { name = "roomkit", extras = ["smart-turn"], marker = "extra == 'smart-turn'", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
+    { name = "roomkit", extras = ["video"], marker = "extra == 'video'", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
+    { name = "roomkit", extras = ["video-overlay"], marker = "extra == 'video-overlay'", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
+    { name = "roomkit", extras = ["vui"], marker = "extra == 'vui'", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
+    { name = "roomkit", extras = ["webrtc-aec"], marker = "extra == 'webrtc-aec'", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
+    { name = "roomkit", extras = ["websocket"], marker = "extra == 'websocket'", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
+    { name = "roomkit", extras = ["webtransport"], marker = "extra == 'webtransport'", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
+    { name = "roomkit", extras = ["xai"], marker = "extra == 'xai'", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
+    { name = "roomkit", extras = ["yolo"], marker = "extra == 'yolo'", git = "https://github.com/roomkit-live/roomkit.git?rev=97fa5965a66cd5aa2db5246ddf66cf2659977298" },
     { name = "roomkit-providers", marker = "extra == 'anthropic'", specifier = ">=0.7.0" },
     { name = "roomkit-providers", marker = "extra == 'azure'", specifier = ">=0.7.0" },
     { name = "roomkit-providers", marker = "extra == 'buzz'", specifier = ">=0.7.0" },
@@ -5850,7 +5852,7 @@ requires-dist = [
     { name = "roomkit-providers", marker = "extra == 'openrouter'", specifier = ">=0.7.0" },
     { name = "roomkit-providers", marker = "extra == 'polargrid'", specifier = ">=0.7.0" },
     { name = "roomkit-providers", marker = "extra == 'postgres'", specifier = ">=0.7.0" },
-    { name = "roomkit-providers", marker = "extra == 'providers'", specifier = ">=0.10.0" },
+    { name = "roomkit-providers", marker = "extra == 'providers'", specifier = ">=0.11.0" },
     { name = "roomkit-providers", marker = "extra == 'qwen-ai'", specifier = ">=0.7.0" },
     { name = "roomkit-providers", marker = "extra == 'redis'", specifier = ">=0.7.0" },
     { name = "roomkit-providers", marker = "extra == 'teams'", specifier = ">=0.7.0" },
@@ -5861,6 +5863,7 @@ requires-dist = [
     { name = "roomkit-providers", marker = "extra == 'xai'", specifier = ">=0.7.0" },
     { name = "roomkit-providers", extras = ["opentelemetry"], marker = "extra == 'opentelemetry'", specifier = ">=0.7.0" },
     { name = "roomkit-providers", extras = ["pyroscope"], marker = "extra == 'pyroscope'", specifier = ">=0.7.0" },
+    { name = "roomkit-providers", extras = ["sherpa-onnx"], marker = "extra == 'sherpa-onnx'", specifier = ">=0.11.0" },
     { name = "roomkit-tools", extras = ["roomkit"], marker = "extra == 'tools'", git = "https://github.com/roomkit-live/roomkit-tools.git?rev=12dfebb7efa81f451e04f7756df70b08a05afefd" },
     { name = "uvicorn", marker = "extra == 'web'" },
 ]
@@ -5876,7 +5879,7 @@ test = [
 
 [[package]]
 name = "roomkit-providers"
-version = "0.10.0"
+version = "0.11.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "httpx2" },
@@ -5884,11 +5887,11 @@ dependencies = [
     { name = "roomkit" },
     { name = "segno" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/67/91/442ab0f7c4980e27ac2b46a7c059176f2f6b59885db1ee7b7f07e6cc28ec/roomkit_providers-0.10.0.tar.gz", hash = "sha256:4f108ab36511eb722bb99cb1ad41a9442ef2b1b8be658de6b4480d449ad6cf93", size = 4221388, upload-time = "2026-12-23T05:26:07.579Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/8d/7d/8ed429ea150ce66bcf1ac6c82954ade687e8831e34aec50e057f672dc6dd/roomkit_providers-0.11.0.tar.gz", hash = "sha256:8e8eaf903f3cb36879cb1590ad379ec821d122b5d4f8b158d4102ce52c7a0988", size = 4261907, upload-time = "2026-12-23T16:47:48.228Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/c7/3f/0a37748f64bed007cbe9e233c79dbd5c53d15334afb06a6dbb9477fd36a4/roomkit_providers-0.10.0-cp312-abi3-macosx_26_0_arm64.whl", hash = "sha256:4e154ad43a714af78db72c3b724641f4e241743bc4754b97ad5a75fde5706e0b", size = 71354505, upload-time = "2026-12-23T05:25:58.061Z" },
-    { url = "https://files.pythonhosted.org/packages/40/e9/7fed3b990e9bbffe1d06de5acf527cbdf6276ad417a0068e946dc01275ab/roomkit_providers-0.10.0-cp312-abi3-manylinux_2_34_aarch64.whl", hash = "sha256:60291799117a36c622ebf2fca261667b6ecc53ac9da3607baa7507b68c388a15", size = 46222785, upload-time = "2026-12-23T05:26:01.906Z" },
-    { url = "https://files.pythonhosted.org/packages/b9/c4/29cd22286447a56ccb6daf502b999ce958d2cd6a2a92e3ca6a7e1d189a9f/roomkit_providers-0.10.0-cp312-abi3-manylinux_2_34_x86_64.whl", hash = "sha256:e46f6609b03e6392b4b93e9855833d4ed0b922f33e62b7f3c2ea55ffbb2de3cb", size = 49941417, upload-time = "2026-12-23T05:26:04.928Z" },
+    { url = "https://files.pythonhosted.org/packages/1e/f1/ddc61f516d56d79064585e522d42f4bf6569aad60681ab1182b8ef754ca3/roomkit_providers-0.11.0-cp312-abi3-macosx_26_0_arm64.whl", hash = "sha256:6afbb119e8ed487d9f9eae27b59a140c144d3ccb68c517b3b86331009446f565", size = 71524591, upload-time = "2026-12-23T16:47:39.851Z" },
+    { url = "https://files.pythonhosted.org/packages/18/36/b7401a89948defa49c3bbfbd35500e5b0528f5f3872c4d8b0d5fef18e5c6/roomkit_providers-0.11.0-cp312-abi3-manylinux_2_34_aarch64.whl", hash = "sha256:f3e7281213bdaa2e64584f72bb32ac070ca98172cd1c8d1819cb3fea3872da60", size = 46404968, upload-time = "2026-12-23T16:47:43.192Z" },
+    { url = "https://files.pythonhosted.org/packages/57/53/9b2cae7bd283f9d11576d8cd66026cb50ac9ee1c082f18d307b7b402e983/roomkit_providers-0.11.0-cp312-abi3-manylinux_2_34_x86_64.whl", hash = "sha256:5f36922be692ef689015f113cb03f15e5c4840851d5fb2783624cf2575a7fea3", size = 50144233, upload-time = "2026-12-23T16:47:45.958Z" },
 ]
 
 [package.optional-dependencies]
@@ -5898,6 +5901,9 @@ opentelemetry = [
 ]
 pyroscope = [
     { name = "pyroscope-io" },
+]
+sherpa-onnx = [
+    { name = "sherpa-onnx-core" },
 ]
 
 [[package]]

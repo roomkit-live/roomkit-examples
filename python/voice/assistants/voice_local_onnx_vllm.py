@@ -3,7 +3,7 @@
 Everything runs locally — no cloud APIs required:
   - sherpa-onnx for speech-to-text (Zipformer transducer streaming, or Whisper offline)
   - Local LLM via any OpenAI-compatible server (Ollama, vLLM, LM Studio, etc.)
-  - sherpa-onnx for text-to-speech (VITS/Piper models)
+  - Gradium Phonon for local speech synthesis
   - sherpa-onnx neural VAD (TEN-VAD or Silero)
   - Optional: sherpa-onnx GTCRN denoiser, WebRTC or Speex echo cancellation,
     smart-turn turn detection, WAV recording
@@ -12,10 +12,10 @@ Everything runs locally — no cloud APIs required:
 Audio flows through the full pipeline:
 
   Mic → [Resampler] → [Recorder tap] → [AEC] → [Denoiser] → VAD
-  → sherpa-onnx STT → Local LLM → sherpa-onnx TTS → [Recorder tap] → Speaker
+  → sherpa-onnx STT → Local LLM → Phonon TTS → [Recorder tap] → Speaker
 
 Requirements:
-    pip install "roomkit[local-audio,sherpa-onnx]" roomkit-providers
+    pip install "roomkit[local-audio,sherpa-onnx]" "roomkit-providers[sherpa-onnx]>=0.11.0"
     Optional: roomkit[webrtc-aec] for AEC=webrtc, roomkit[smart-turn] for
     SMART_TURN=1
     A local LLM server — pick one:
@@ -39,26 +39,26 @@ GPU acceleration (CUDA) for sherpa-onnx:
        sudo dpkg -i cuda-keyring_1.1-1_all.deb && sudo apt-get update
        sudo apt-get -y install cudnn9-cuda-12
 
-    2. Install the CUDA 12 build of the sherpa-onnx version you have
-       (1.12.26 or later): pick its `+cuda12.cudnn9...` wheel on
-       https://k2-fsa.github.io/sherpa/onnx/cuda.html and install it with
-       uv pip install "sherpa-onnx==<that version>" \\
-           -f https://k2-fsa.github.io/sherpa/onnx/cuda.html
+    2. In a separate environment, use the base roomkit-providers package
+       and the CUDA build of sherpa-onnx 2.0.4. The CUDA wheel includes
+       the native libraries, so keep the CPU wheel out of that environment.
+       See https://k2-fsa.github.io/sherpa/onnx/cuda.html for matching builds.
 
-    3. Set the env var:
-       export ONNX_PROVIDER=cuda
+    3. Set ONNX_PROVIDER=cuda and verify GPU use with nvidia-smi.
+       For uv, use --no-sync when running in a prepared CUDA environment.
 
     See https://www.roomkit.live/docs/guides/sherpa-onnx/ for troubleshooting.
 
 Models (download once, while online):
-    # VAD (TEN-VAD), STT (Kroko zipformer, streaming), TTS (Piper amy)
+    # VAD (TEN-VAD), STT (Kroko zipformer, streaming), TTS (Gradium Phonon)
     python -m roomkit.local_models download \\
-        ten-vad zipformer-en-kroko-2025-08-06 vits-piper-en_US-amy-low
+        ten-vad zipformer-en-kroko-2025-08-06
+    uvx --from huggingface-hub hf download gradium/phonon-31m-en config.json tokenizer.json model.q8.gguf default-voice.safetensors
     # Optional: denoiser (DENOISE=1), turn detection (SMART_TURN=1)
     python -m roomkit.local_models download gtcrn-simple smart-turn-v3.2-cpu
 
     `python -m roomkit.local_models list` shows the other models the
-    STT_MODEL, TTS_MODEL and VAD_MODEL variables take.
+    STT_MODEL and VAD_MODEL variables take.
 
 Run with Ollama (recommended):
     ollama pull qwen3:8b
@@ -89,11 +89,11 @@ Environment variables:
                         e.g. whisper-tiny.en-int8 or whisper-base-int8 (offline)
     STT_LANGUAGE        Language code for a Whisper model (default: the model's)
 
-    --- TTS (sherpa-onnx) ---
-    TTS_MODEL           TTS local model (default: vits-piper-en_US-amy-low)
+    --- Local TTS ---
+    TTS_MODEL           phonon-31m-en (default) or kokoro-int8-multi-lang-v1_0
     TTS_VOICE           Voice name or speaker ID (default: the model's)
-    TTS_SPEED           Speech speed multiplier (default: 1.0)
-    TTS_SAMPLE_RATE     Output sample rate (default: the model's)
+    TTS_SPEED           Sherpa speech speed multiplier (default: 1.0)
+    TTS_SAMPLE_RATE     Sherpa output sample rate (default: the model's)
 
     --- VAD (sherpa-onnx) ---
     VAD_MODEL           VAD local model: ten-vad | silero-vad (default: ten-vad)
@@ -118,7 +118,7 @@ Environment variables:
     RECORDING_MODE      Channel mode: mixed | separate | stereo (default: stereo)
     DEBUG_TAPS_DIR      Directory for pipeline debug taps (disabled if unset)
     DEBUG_TAPS_STAGES   Comma-separated stages to capture (default: all)
-    ONNX_PROVIDER       ONNX execution provider for STT/TTS: cpu | cuda (default: cpu)
+    ONNX_PROVIDER       ONNX execution provider for STT and optional Sherpa TTS: cpu | cuda (default: cpu)
                         VAD and denoiser always use CPU (per-frame overhead makes
                         CUDA slower for these tiny models)
 
@@ -138,7 +138,6 @@ from __future__ import annotations
 import asyncio
 import os
 import sys
-from dataclasses import replace
 
 from roomkit import (
     AIChannel,
@@ -159,9 +158,8 @@ from roomkit.voice.pipeline import (
     SherpaOnnxVADProvider,
     WavFileRecorder,
 )
-from roomkit.voice.stt import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
-from roomkit.voice.tts import SherpaOnnxTTSConfig, SherpaOnnxTTSProvider
 from roomkit_providers.llm.vllm import VLLM, VLLMConfig
+from roomkit_providers.stt.sherpa_onnx import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
 
 from shared import (
     env_bool,
@@ -172,6 +170,7 @@ from shared import (
     wait_for_stop,
 )
 from shared.chat import ChatClients, with_chat_clients
+from shared.local_tts import local_tts
 
 logger = setup_logging("voice_local_onnx_vllm")
 
@@ -213,13 +212,11 @@ def build_recording() -> tuple[WavFileRecorder | None, RecordingConfig | None]:
 async def main(clients: ChatClients) -> None:
     env = require_env("LLM_MODEL")
     stt_model = os.environ.get("STT_MODEL", "zipformer-en-kroko-2025-08-06")
-    tts_model = os.environ.get("TTS_MODEL", "vits-piper-en_US-amy-low")
     vad_model = os.environ.get("VAD_MODEL", "ten-vad")
     denoise = env_bool("DENOISE", default=False)
     smart_turn = env_bool("SMART_TURN", default=False)
     require_local_models(
         stt_model,
-        tts_model,
         vad_model,
         *(["gtcrn-simple"] if denoise else []),
         *(["smart-turn-v3.2-cpu"] if smart_turn else []),
@@ -230,12 +227,12 @@ async def main(clients: ChatClients) -> None:
     console_cleanup = setup_console(kit)
 
     # --- ONNX execution providers ----------------------------------------------
-    # CUDA accelerates STT and TTS (batch inference on larger models).
+    # CUDA accelerates STT and optional Sherpa synthesis (batch inference on larger models).
     # VAD and denoiser run per-frame (every 20ms) on tiny models — the GPU
     # transfer overhead makes them *slower* on CUDA, so they always use CPU.
     onnx_provider = os.environ.get("ONNX_PROVIDER", "cpu")
     if onnx_provider == "cuda":
-        logger.info("ONNX execution provider: CUDA (GPU) for STT/TTS, CPU for VAD/denoiser")
+        logger.info("ONNX execution provider: CUDA (GPU) for STT and optional Sherpa TTS, CPU for VAD/denoiser")
     else:
         logger.info("ONNX execution provider: CPU")
 
@@ -244,16 +241,7 @@ async def main(clients: ChatClients) -> None:
     block_ms = 20
     frame_size = sample_rate * block_ms // 1000  # 320 samples
 
-    # The TTS config first: its sample rate sets up the speaker output.
-    tts_config = SherpaOnnxTTSConfig.from_local_model(
-        tts_model,
-        voice=os.environ.get("TTS_VOICE") or None,
-        speed=float(os.environ.get("TTS_SPEED", "1.0")),
-        provider=onnx_provider,
-    )
-    if os.environ.get("TTS_SAMPLE_RATE"):
-        tts_config = replace(tts_config, sample_rate=int(os.environ["TTS_SAMPLE_RATE"]))
-    tts_sample_rate = tts_config.sample_rate
+    tts, tts_sample_rate = local_tts(onnx_provider)
 
     # --- AEC (optional, echo cancellation) ------------------------------------
     aec = None
@@ -358,18 +346,9 @@ async def main(clients: ChatClients) -> None:
         stt_model, sample_rate=sample_rate, provider=onnx_provider
     )
     if os.environ.get("STT_LANGUAGE"):
-        stt_config = replace(stt_config, language=os.environ["STT_LANGUAGE"])
+        stt_config = stt_config.model_copy(update={"language": os.environ["STT_LANGUAGE"]})
     stt = SherpaOnnxSTTProvider(stt_config)
     logger.info("STT: sherpa-onnx (model=%s, mode=%s)", stt_model, stt_config.mode)
-
-    # --- TTS (sherpa-onnx) ----------------------------------------------------
-    tts = SherpaOnnxTTSProvider(tts_config)
-    logger.info(
-        "TTS: sherpa-onnx (model=%s, voice=%s, rate=%d)",
-        tts_model,
-        tts.default_voice,
-        tts_sample_rate,
-    )
 
     # --- LLM (local via OpenAI-compatible API: Ollama, vLLM, etc.) ------------
     llm_model = env["LLM_MODEL"]

@@ -32,3 +32,8 @@ Its command below shows the options without starting a microphone or a browser.
 For a live chat in `roomkit_ui` or `roomkit_travel`, add `--extra providers`
 before `python`, replace `--test` with `--live`, and configure `OPENAI_BASE_URL`
 and `OPENAI_MODEL` for a trusted vLLM endpoint.
+
+For local speech input in `roomkit_travel`, also add `--extra local-audio`
+and `--extra sherpa-onnx`. Download the model once with
+`uv run --locked python -m roomkit.local_models download zipformer-fr-kroko-2025-08-06`.
+The offline UI test uses simulated input and does not load the recognizer.

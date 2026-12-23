@@ -99,10 +99,10 @@ from roomkit import (
 from roomkit.providers.ai import AIProvider
 from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import AudioPipelineConfig, SherpaOnnxVADConfig, SherpaOnnxVADProvider
-from roomkit.voice.stt import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
 from roomkit.voice.tts import PhononTTSConfig, PhononTTSProvider, StripEmoji
 from roomkit_providers.llm.llamacpp import LlamaCpp, LlamaCppConfig
 from roomkit_providers.llm.ollama import Ollama, OllamaConfig
+from roomkit_providers.stt.sherpa_onnx import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
 
 from shared import (
     build_aec,

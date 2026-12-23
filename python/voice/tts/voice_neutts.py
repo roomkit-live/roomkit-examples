@@ -8,7 +8,7 @@ Audio flow:
     Mic -> [Pipeline] -> VAD -> STT -> LLM -> NeuTTS (voice clone) -> Speaker
 
 Requirements:
-    pip install "roomkit[local-audio,sherpa-onnx,neutts]" roomkit-providers
+    pip install "roomkit[local-audio,sherpa-onnx,neutts]" "roomkit-providers[sherpa-onnx]>=0.11.0"
 
     System dependencies:
     - espeak-ng (required by neutts for phonemization)
@@ -75,9 +75,9 @@ from roomkit import (
 )
 from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import AudioPipelineConfig, SherpaOnnxVADConfig, SherpaOnnxVADProvider
-from roomkit.voice.stt import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
 from roomkit.voice.tts import NeuTTSConfig, NeuTTSProvider, NeuTTSVoiceConfig
 from roomkit_providers.llm.vllm import VLLM, VLLMConfig
+from roomkit_providers.stt.sherpa_onnx import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
 
 from shared import (
     require_env,

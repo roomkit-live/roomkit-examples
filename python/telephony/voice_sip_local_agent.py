@@ -1,11 +1,10 @@
-#!/usr/bin/env python3
 """RoomKit — SIP calls routed to a fully local AI agent (no cloud APIs).
 
 Incoming SIP calls from a PBX/trunk are answered automatically and processed
 through a fully local pipeline:
 
   Phone → SIP/RTP → [Resampler] → [Denoiser] → VAD
-  → sherpa-onnx STT → Local LLM → sherpa-onnx TTS → SIP/RTP → Phone
+  → sherpa-onnx STT → Local LLM → Phonon TTS → SIP/RTP → Phone
 
 No echo canceller here: the caller's handset cancels its own acoustic echo.
 
@@ -16,14 +15,15 @@ on-premise telephony AI.
 Every call joins the ``support`` room.
 
 Requirements:
-    pip install "roomkit[sip,openai,sherpa-onnx]" roomkit-providers
+    pip install "roomkit[sip,openai,sherpa-onnx]" "roomkit-providers[sherpa-onnx]>=0.11.0"
     A local LLM server — pick one:
       Ollama:   ollama pull qwen3:8b && ollama serve
       vLLM:     vllm serve Qwen/Qwen3-8B --port 8000
 
 Models (download once, while online):
     python -m roomkit.local_models download \\
-        ten-vad zipformer-en-kroko-2025-08-06 vits-piper-en_US-amy-low
+        ten-vad zipformer-en-kroko-2025-08-06
+    uvx --from huggingface-hub hf download gradium/phonon-31m-en config.json tokenizer.json model.q8.gguf default-voice.safetensors
     # Denoiser (optional, recommended for noisy phone lines; DENOISE=1)
     python -m roomkit.local_models download gtcrn-simple
 
@@ -51,12 +51,11 @@ Environment variables:
     STT_MODEL           Local STT model (default: zipformer-en-kroko-2025-08-06;
                         python -m roomkit.local_models list --kind sherpa-onnx-stt)
 
-    --- TTS (sherpa-onnx) ---
-    TTS_MODEL           Local TTS model (default: vits-piper-en_US-amy-low;
-                        python -m roomkit.local_models list --kind sherpa-onnx-tts)
-    TTS_SPEAKER_ID      Speaker ID or voice name for multi-speaker models
+    --- Local TTS ---
+    TTS_MODEL           phonon-31m-en (default) or kokoro-int8-multi-lang-v1_0
+    TTS_SPEAKER_ID      Speaker ID or voice name for Sherpa synthesis
                         (default: the model's)
-    TTS_SPEED           Speech speed multiplier (default: 1.0)
+    TTS_SPEED           Sherpa speech speed multiplier (default: 1.0)
 
     --- VAD (sherpa-onnx) ---
     VAD_MODEL           Local VAD model: ten-vad | silero-vad (default: ten-vad)
@@ -90,6 +89,7 @@ from shared import (
     wait_for_stop,
 )
 from shared.chat import ChatClients, with_chat_clients
+from shared.local_tts import local_tts
 
 logger = setup_logging("sip_local_agent")
 
@@ -115,9 +115,8 @@ from roomkit.voice.pipeline import (
     SherpaOnnxVADProvider,
     WavFileRecorder,
 )
-from roomkit.voice.stt import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
-from roomkit.voice.tts import SherpaOnnxTTSConfig, SherpaOnnxTTSProvider
 from roomkit_providers.llm.vllm import VLLM, VLLMConfig
+from roomkit_providers.stt.sherpa_onnx import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
 
 # ---------------------------------------------------------------------------
 # Configuration
@@ -140,10 +139,9 @@ CHANNEL_MODES = {
 async def main(clients: ChatClients) -> None:
     require_env("LLM_MODEL")
     stt_model = os.environ.get("STT_MODEL", "zipformer-en-kroko-2025-08-06")
-    tts_model = os.environ.get("TTS_MODEL", "vits-piper-en_US-amy-low")
     vad_model = os.environ.get("VAD_MODEL", "ten-vad")
     denoise = env_bool("DENOISE", default=False)
-    require_local_models(vad_model, stt_model, tts_model, *(["gtcrn-simple"] if denoise else []))
+    require_local_models(vad_model, stt_model, *(["gtcrn-simple"] if denoise else []))
 
     kit = RoomKit()
     clients.close_kit_first(kit)
@@ -152,7 +150,7 @@ async def main(clients: ChatClients) -> None:
     # --- ONNX execution providers ----------------------------------------
     onnx_provider = os.environ.get("ONNX_PROVIDER", "cpu")
     if onnx_provider == "cuda":
-        logger.info("ONNX: CUDA (GPU) for STT/TTS, CPU for VAD/denoiser")
+        logger.info("ONNX: CUDA (GPU) for STT and optional Sherpa TTS, CPU for VAD/denoiser")
     else:
         logger.info("ONNX: CPU")
 
@@ -217,7 +215,7 @@ async def main(clients: ChatClients) -> None:
 
     # --- Pipeline contract -----------------------------------------------
     # SIP negotiates G.722 (16 kHz) or G.711 (8 kHz). TTS may output at a
-    # different rate (e.g. 22050 Hz for Piper). The contract tells the
+    # different rate (e.g. 24 kHz for Phonon). The contract tells the
     # pipeline to resample outbound audio to match the SIP codec rate.
     sip_rate = 16000  # G.722 preferred; change to 8000 if only G.711
     contract = AudioPipelineContract(
@@ -243,15 +241,7 @@ async def main(clients: ChatClients) -> None:
     )
     logger.info("STT: sherpa-onnx (%s)", stt_model)
 
-    # --- TTS (sherpa-onnx) -----------------------------------------------
-    tts_config = SherpaOnnxTTSConfig.from_local_model(
-        tts_model,
-        voice=os.environ.get("TTS_SPEAKER_ID"),
-        speed=float(os.environ.get("TTS_SPEED", "1.0")),
-        provider=onnx_provider,
-    )
-    tts = SherpaOnnxTTSProvider(tts_config)
-    logger.info("TTS: sherpa-onnx (%s, rate=%d)", tts_model, tts_config.sample_rate)
+    tts, _ = local_tts(onnx_provider)
 
     # --- LLM (local via OpenAI-compatible API) ---------------------------
     llm_model = os.environ["LLM_MODEL"]
@@ -374,7 +364,7 @@ async def main(clients: ChatClients) -> None:
         RTP_PORT_START,
         RTP_PORT_END,
     )
-    logger.info("LLM: %s — STT: sherpa-onnx — TTS: sherpa-onnx — no cloud APIs", llm_model)
+    logger.info("LLM: %s — STT: sherpa-onnx — TTS: %s — no cloud APIs", llm_model, tts.name)
     logger.info("Waiting for incoming SIP calls...")
 
     async def cleanup():

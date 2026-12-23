@@ -11,7 +11,6 @@ from PySide6.QtCore import QProcess
 from roomkit.voice import AudioFrame
 from roomkit.voice.capture import LocalMicSource
 from roomkit.voice.pipeline.vad import EnergyVADProvider, VADEventType
-from roomkit.voice.stt import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
 
 
 def pcm16_rms(data: bytes) -> float:
@@ -41,6 +40,8 @@ class Voice:
 
     async def listen(self, source=None, *, level=None):
         if self.recognizer is None:
+            from roomkit_providers.stt.sherpa_onnx import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
+
             config = SherpaOnnxSTTConfig.from_local_model(
                 "zipformer-fr-kroko-2025-08-06", tail_padding_s=1.5
             )

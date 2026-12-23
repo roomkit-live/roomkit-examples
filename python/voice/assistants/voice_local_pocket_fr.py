@@ -121,7 +121,6 @@ import logging
 import os
 import shlex
 from contextlib import AsyncExitStack
-from dataclasses import replace
 
 from roomkit import (
     AIChannel,
@@ -144,10 +143,10 @@ from roomkit.voice.pipeline import (
     SherpaOnnxVADProvider,
 )
 from roomkit.voice.pipeline.turn import SmartTurnConfig, SmartTurnDetector
-from roomkit.voice.stt import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
 from roomkit.voice.tts import PocketTTSConfig, PocketTTSProvider, StripEmoji
 from roomkit_providers.llm.llamacpp import LlamaCpp, LlamaCppConfig
 from roomkit_providers.llm.ollama import Ollama, OllamaConfig
+from roomkit_providers.stt.sherpa_onnx import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
 
 from shared import (
     build_interruption,
@@ -319,7 +318,7 @@ async def run(stack: AsyncExitStack) -> None:
     )
     if stt_config.stream_language:
         # A multilingual streaming model (Nemotron 3.5) is told French.
-        stt_config = replace(stt_config, stream_language="fr")
+        stt_config = stt_config.model_copy(update={"stream_language": "fr"})
     stt = SherpaOnnxSTTProvider(stt_config)
 
     # --- Pocket TTS: French, on the CPU or the GPU -----------------------------
