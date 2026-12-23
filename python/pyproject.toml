@@ -81,7 +81,7 @@ realtime-gemini = ["roomkit[realtime-gemini]"]
 realtime-openai = ["roomkit[realtime-openai]"]
 # The turn examples use redis-py to check connectivity and remove their test keys.
 redis = ["roomkit-providers>=0.7.0", "redis>=5.0.2"]
-rime = ["roomkit[rime]"]
+rime = ["roomkit[rime]", "roomkit-providers>=0.12.0"]
 rnnoise = ["roomkit[rnnoise]"]
 rtp = ["roomkit[rtp]"]
 screen-capture = ["roomkit[screen-capture]"]
