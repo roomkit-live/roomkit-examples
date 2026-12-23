@@ -9,7 +9,7 @@ extra software and arguments before running an example.
 | --- | --- | --- |
 | [realtime_voice_sip_elevenlabs](realtime_voice_sip_elevenlabs.py) | SIP calls routed to ElevenLabs Conversational AI | `uv run --locked --extra sip --extra realtime-elevenlabs python -m telephony.realtime_voice_sip_elevenlabs` |
 | [realtime_voice_sip_gemini](realtime_voice_sip_gemini.py) | SIP calls routed to Gemini Live for speech-to-speech AI | `uv run --locked --extra sip --extra realtime-gemini python -m telephony.realtime_voice_sip_gemini` |
-| [rtp_gradium_stt](rtp_gradium_stt.py) | RTP receiver with Gradium STT transcription | `uv run --locked --extra rtp --extra gradium python -m telephony.rtp_gradium_stt` |
+| [rtp_gradium_stt](rtp_gradium_stt.py) | RTP receiver with Gradium STT transcription | `uv run --locked --extra rtp --extra providers python -m telephony.rtp_gradium_stt` |
 | [rtp_video_call](rtp_video_call.py) | RTP audio+video direct transport | `uv run --locked --extra rtp --extra video python -m telephony.rtp_video_call` |
 | [sip_anam_avatar](sip_anam_avatar.py) | SIP-to-Anam AI Avatar bridge | `uv run --locked --extra anam --extra sip --extra video --extra local-video python -m telephony.sip_anam_avatar` |
 | [sip_openai_anam_avatar](sip_openai_anam_avatar.py) | SIP + OpenAI Realtime + Anam Avatar | `uv run --locked --extra anam --extra sip --extra video --extra local-video --extra realtime-openai python -m telephony.sip_openai_anam_avatar` |

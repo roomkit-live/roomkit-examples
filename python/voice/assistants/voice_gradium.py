@@ -15,11 +15,11 @@ Audio flows through the full pipeline:
   -> Gradium STT (continuous, server-side endpointing)
   -> Claude -> Gradium TTS -> [Recorder tap] -> Speaker
 
-No local VAD is needed — Gradium handles speech detection and
-turn-taking server-side via semantic VAD (inactivity_prob).
+The native STT client uses Gradium's inactivity predictions to confirm
+the end of each turn. No local VAD is needed.
 
 Requirements:
-    pip install roomkit[local-audio,gradium,webrtc-aec] roomkit-providers
+    pip install "roomkit[local-audio,gradium,webrtc-aec]" "roomkit-providers>=0.10.0"
     System (optional): libspeexdsp (apt install libspeexdsp1) for Speex AEC
     System (optional): librnnoise (apt install librnnoise0) for the default
                        RNNoise denoiser -- without it the denoiser is skipped
@@ -73,7 +73,6 @@ Press Ctrl+C to stop.
 from __future__ import annotations
 
 import asyncio
-import logging
 import os
 import sys
 from typing import cast
@@ -96,9 +95,9 @@ from roomkit.voice.pipeline import (
     RecordingConfig,
     WavFileRecorder,
 )
-from roomkit.voice.stt import GradiumSTTConfig, GradiumSTTProvider
 from roomkit.voice.tts import GradiumTTSConfig, GradiumTTSProvider
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
+from roomkit_providers.stt.gradium import GradiumSTTConfig, GradiumSTTProvider
 
 from shared import (
     build_denoiser,
@@ -112,7 +111,6 @@ from shared import (
 from shared.chat import ChatClients, with_chat_clients
 
 logger = setup_logging("voice_gradium")
-logging.getLogger("roomkit.voice.stt.gradium").setLevel(logging.DEBUG)
 
 # Channel mode mapping
 CHANNEL_MODES = {

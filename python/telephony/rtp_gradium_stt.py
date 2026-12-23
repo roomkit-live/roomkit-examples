@@ -8,15 +8,15 @@ No AI provider or TTS is used — this is a pure listen-and-transcribe example.
 Audio flow:
     RTP (8kHz PCMU) → Pipeline (resample to 16kHz) → Gradium STT → print
 
-Gradium handles speech detection and turn endpointing server-side.  An
-inactivity watchdog monitors the RTP stream — when no frames arrive for
-500 ms, the last partial transcription is promoted to a final result.
+The native client uses Gradium's inactivity predictions to request a
+final transcript. The receiver can keep delivering silence after the
+sender stops, so a gap in RTP packets does not itself end a turn.
 
 Prerequisites:
-    pip install roomkit[rtp,gradium]
+    pip install "roomkit[rtp]" "roomkit-providers>=0.10.0"
 
 Run with:
-    GRADIUM_API_KEY=... uv run --locked --extra rtp --extra gradium python -m telephony.rtp_gradium_stt
+    GRADIUM_API_KEY=... uv run --locked --extra rtp --extra providers python -m telephony.rtp_gradium_stt
 
 Then send RTP audio to the local port (default 10000). With ffmpeg:
 
@@ -67,8 +67,8 @@ from roomkit.voice.pipeline.recorder import (
     WavFileRecorder,
 )
 from roomkit.voice.pipeline.resampler import SincResamplerProvider
-from roomkit.voice.stt import GradiumSTTConfig, GradiumSTTProvider
 from roomkit.voice.tts import MockTTSProvider
+from roomkit_providers.stt.gradium import GradiumSTTConfig, GradiumSTTProvider
 
 from shared import (
     env_bool,
@@ -83,7 +83,6 @@ logger = setup_logging("rtp_gradium_stt")
 
 if os.environ.get("DEBUG") == "1":
     logging.getLogger("roomkit.voice").setLevel(logging.DEBUG)
-    logging.getLogger("roomkit.voice.stt.gradium").setLevel(logging.DEBUG)
     logging.getLogger("roomkit.voice.pipeline").setLevel(logging.DEBUG)
 
 
@@ -104,8 +103,7 @@ async def main() -> None:
     )
 
     # --- Pipeline (no VAD — Gradium handles endpointing server-side) ----------
-    # Contract tells the pipeline to resample 8kHz RTP audio to 16kHz internally.
-    # Without this, raw 8kHz frames reach STT and cause resampling artifacts.
+    # Feed the recognizer 16 kHz mono PCM from the 8 kHz RTP transport.
     contract = AudioPipelineContract(
         transport_inbound_format=AudioFormat(sample_rate=8000, channels=1),
         transport_outbound_format=AudioFormat(sample_rate=8000, channels=1),
