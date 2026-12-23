@@ -50,3 +50,27 @@ def test_sherpa_override_uses_the_voice_rate_and_options(monkeypatch):
         "speed": 1.1,
         "provider": "cuda",
     }
+
+
+def test_qwen_asr_uses_the_voice_rate_for_playback_only(monkeypatch):
+    phonon = pytest.importorskip("roomkit_providers.tts.phonon")
+    from voice.stt import voice_qwen3_asr as demo
+
+    class BackendReady(Exception):
+        pass
+
+    def check_backend(**options):
+        assert options["input_sample_rate"] == 16000
+        assert options["output_sample_rate"] == 24000
+        raise BackendReady
+
+    requested = []
+    monkeypatch.setenv("LLM_MODEL", "test")
+    monkeypatch.delenv("CONSOLE", raising=False)
+    monkeypatch.setattr(demo, "require_local_models", lambda *models: requested.extend(models))
+    monkeypatch.delenv("TTS_MODEL", raising=False)
+    monkeypatch.setattr(phonon, "PhononTTSProvider", lambda config: object())
+    monkeypatch.setattr(demo, "LocalAudioBackend", check_backend)
+    with pytest.raises(BackendReady):
+        asyncio.run(demo.main())
+    assert requested == ["ten-vad"]

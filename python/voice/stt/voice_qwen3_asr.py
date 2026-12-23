@@ -1,14 +1,13 @@
 """RoomKit -- Voice assistant with Qwen3-ASR speech recognition.
 
-Uses Qwen3-ASR for high-quality local speech recognition with automatic
-language detection, a local LLM for the replies and sherpa-onnx (VITS/Piper)
-to speak them: a complete voice assistant with state-of-the-art local ASR.
+Qwen3-ASR detects the language of each utterance. A local chat model
+writes the reply and Gradium Phonon speaks it on the CPU.
 
 Audio flow:
-    Mic -> [Pipeline] -> VAD -> Qwen3-ASR (STT) -> LLM -> sherpa-onnx TTS -> Speaker
+    Mic -> TEN-VAD -> Qwen3-ASR -> LLM -> Phonon -> Speaker
 
 Requirements:
-    pip install "roomkit[local-audio,sherpa-onnx,qwen-asr]" roomkit-providers
+    pip install "roomkit[local-audio,sherpa-onnx,qwen-asr]" "roomkit-providers[sherpa-onnx]>=0.11.0"
 
     System dependencies:
     - CUDA GPU with 3-5GB VRAM (for Qwen3-ASR-0.6B model)
@@ -18,7 +17,8 @@ Requirements:
       Ollama: ollama pull qwen3:8b && ollama serve
 
     Models (download once, while online):
-      python -m roomkit.local_models download ten-vad vits-piper-en_US-amy-low
+      python -m roomkit.local_models download ten-vad
+      uvx --from huggingface-hub hf download gradium/phonon-31m-en config.json tokenizer.json model.q8.gguf default-voice.safetensors
 
 Run:
     LLM_MODEL=qwen3:8b \\
@@ -43,6 +43,10 @@ Environment variables:
     --- VAD (sherpa-onnx TEN-VAD) ---
     VAD_THRESHOLD       Speech probability threshold 0-1 (default: 0.35)
 
+    --- Local synthesis ---
+    TTS_MODEL           phonon-31m-en (default) or kokoro-int8-multi-lang-v1_0
+    TTS_VOICE           Voice for the selected model (e.g. Coralie with phonon-40m-fr)
+
     --- Other ---
     CONSOLE             1 shows the RoomKit console dashboard (default: 0)
 
@@ -66,7 +70,6 @@ from roomkit import (
 from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import AudioPipelineConfig, SherpaOnnxVADConfig, SherpaOnnxVADProvider
 from roomkit.voice.stt import Qwen3ASRConfig, Qwen3ASRProvider
-from roomkit.voice.tts import SherpaOnnxTTSConfig, SherpaOnnxTTSProvider
 from roomkit_providers.llm.vllm import VLLM, VLLMConfig
 
 from shared import (
@@ -77,13 +80,14 @@ from shared import (
     wait_for_stop,
 )
 from shared.chat import ChatClients, with_chat_clients
+from shared.local_tts import local_tts
 
 logger = setup_logging("voice_qwen3_asr")
 
 
 @with_chat_clients
 async def main(clients: ChatClients) -> None:
-    require_local_models("ten-vad", "vits-piper-en_US-amy-low")
+    require_local_models("ten-vad")
     env = require_env("LLM_MODEL")
 
     kit = RoomKit()
@@ -91,13 +95,12 @@ async def main(clients: ChatClients) -> None:
     console_cleanup = setup_console(kit)
 
     sample_rate = 16000
-    # Built first: the speaker plays at the voice's own rate (16 kHz for amy).
-    tts_config = SherpaOnnxTTSConfig.from_local_model("vits-piper-en_US-amy-low")
+    tts, tts_sample_rate = local_tts()
 
     # --- Backend: local mic + speakers ----------------------------------------
     backend = LocalAudioBackend(
         input_sample_rate=sample_rate,
-        output_sample_rate=tts_config.sample_rate,
+        output_sample_rate=tts_sample_rate,
         channels=1,
         block_duration_ms=20,
     )
@@ -134,10 +137,6 @@ async def main(clients: ChatClients) -> None:
         stt_config.backend,
         stt_config.language or "auto-detect",
     )
-
-    # --- TTS (sherpa-onnx) ----------------------------------------------------
-    tts = SherpaOnnxTTSProvider(tts_config)
-    logger.info("TTS: sherpa-onnx Piper amy (rate=%d)", tts_config.sample_rate)
 
     # --- LLM (local via OpenAI-compatible API) --------------------------------
     llm_model = env["LLM_MODEL"]
