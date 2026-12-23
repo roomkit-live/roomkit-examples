@@ -1,27 +1,26 @@
 """RoomKit -- a voice agent on Mistral end to end: talk to it through your microphone.
 
-    Voxtral Mini Transcribe Realtime 3  hears you  (VoxtralSTTProvider)
+    Voxtral Mini Transcribe Realtime 3.1  hears you  (VoxtralSTTProvider)
     Mistral Small                       answers    (Mistral)
     Voxtral Speech 3                    speaks     (VoxtralTTSProvider)
 
 The realtime model detects the turns itself, so the pipeline runs no VAD: the
 channel streams all audio (continuous mode), each turn the model ends is a
 final, and your words, as they arrive, can cut the agent off. The example
-runs Mistral's faster turn preset with a 240 ms streaming delay: the final
-comes about 0.7 s after you stop, and a short pause ends your turn more often
-(a pause after a question can make the agent answer twice). With Mistral's
-defaults, ``TURNS=default STREAMING_DELAY_MS=480``, it comes about 1.7 s after
-(measured 2026-10-21).
+runs the faster turn preset with a 240 ms delay. Realtime 3.1 requests
+the last words as soon as the turn ends. To compare with the previous
+model, set STT_MODEL=voxtral-mini-transcribe-realtime-3-0.
 
 One Mistral API key serves the three models.
 
 Requirements:
-    pip install "roomkit[mistral-voice,local-audio]" "roomkit-providers>=0.6.0" aec-audio-processing
+    pip install "roomkit[mistral-voice,local-audio]" "roomkit-providers>=0.12.0" aec-audio-processing
 
 Environment variables:
     MISTRAL_API_KEY       (required) Mistral API key
 
     --- Voice (optional) ---
+    STT_MODEL             Realtime model ID (default voxtral-mini-transcribe-realtime-3-1)
     VOICE_LANGUAGE        Language to transcribe, e.g. fr (default: detected)
     VOICE                 Voxtral voice (default: voice_478, Sheila, US English;
                           voice_3137 is Manon, French)
@@ -29,7 +28,7 @@ Environment variables:
 
     --- Audio (optional) ---
     TURNS                 aggressive | default (default: aggressive)
-    STREAMING_DELAY_MS    How long the model listens past a word, 80-1200 or
+    STREAMING_DELAY_MS    Delay in ms, 80-1200 in steps of 80, or
                           2400 (default: 240)
     AEC                   webrtc | speex | 0 (default: webrtc)
     INTERRUPTION          semantic | words | confirmed | immediate | disabled
@@ -52,9 +51,9 @@ import sys
 from roomkit import AIChannel, ChannelCategory, HookResult, HookTrigger, RoomKit, VoiceChannel
 from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import AudioPipelineConfig
-from roomkit.voice.stt import VoxtralSTTConfig, VoxtralSTTProvider, VoxtralTurnDetection
 from roomkit.voice.tts import StripEmoji, VoxtralTTSConfig, VoxtralTTSProvider
 from roomkit_providers.llm.mistral import Mistral, MistralConfig
+from roomkit_providers.stt.voxtral import VoxtralSTTConfig, VoxtralSTTProvider, VoxtralTurnDetection
 
 from shared import (
     build_aec,
@@ -109,6 +108,7 @@ async def main(clients: ChatClients) -> None:
     language = voice_language(None)
     stt = VoxtralSTTProvider(
         VoxtralSTTConfig(
+            realtime_model=os.environ.get("STT_MODEL", "voxtral-mini-transcribe-realtime-3-1"),
             api_key=api_key,
             language=language,
             streaming_delay_ms=int(os.environ.get("STREAMING_DELAY_MS", "240")),

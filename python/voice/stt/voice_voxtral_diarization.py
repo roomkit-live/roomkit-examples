@@ -4,7 +4,7 @@
         python -m voice.stt.voice_voxtral_diarization
 
 Two or more people talk in turn near one microphone. The VoiceChannel runs
-Voxtral Mini Transcribe Realtime 3 with ``diarize=True``, in continuous mode
+Voxtral Mini Transcribe Realtime 3.1 with ``diarize=True``, in continuous mode
 (no pipeline VAD): it keeps one session across turns, so the labels hold, and
 every turn becomes a room message of its own carrying ``sender_name`` -
 "Speaker 1", "Speaker 2"... (RFC §12.2.3).
@@ -21,10 +21,11 @@ with. An ``ON_TRANSCRIPTION`` hook makes that name the message's
 the references do not match is numbered after them ("Speaker 3").
 
 Requires:
-    pip install roomkit[mistral-voice,local-audio]
+    pip install "roomkit[mistral-voice,local-audio]" "roomkit-providers>=0.12.0"
 
 Environment variables:
     MISTRAL_API_KEY     (required) Mistral API key
+    STT_MODEL           Realtime model ID (default voxtral-mini-transcribe-realtime-3-1)
     VOICE_LANGUAGE      Language to transcribe, e.g. fr (default: detected)
     REFERENCES          Comma-separated Name=path pairs, e.g. "Sylvain=me.wav,Julie=julie.wav"
     DIARIZED_PAUSE_MS   Pause without words that ends a turn, in ms (default: 1500)
@@ -43,7 +44,7 @@ from typing import Any
 from roomkit import HookExecution, HookResult, HookTrigger, RoomKit, VoiceChannel
 from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import AudioPipelineConfig
-from roomkit.voice.stt import VoxtralSTTConfig, VoxtralSTTProvider
+from roomkit_providers.stt.voxtral import VoxtralSTTConfig, VoxtralSTTProvider
 
 from shared import require_env, run_until_stopped, setup_logging, voice_language
 
@@ -73,6 +74,7 @@ async def main(clips: dict[str, bytes]) -> None:
     )
     stt = VoxtralSTTProvider(
         VoxtralSTTConfig(
+            realtime_model=os.environ.get("STT_MODEL", "voxtral-mini-transcribe-realtime-3-1"),
             api_key=env["MISTRAL_API_KEY"],
             language=voice_language(None),
             diarize=True,
