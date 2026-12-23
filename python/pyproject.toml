@@ -7,10 +7,9 @@ dependencies = ["roomkit"]
 [tool.uv]
 package = false
 conflicts = [
-    [{ extra = "neutts" }, { extra = "qwen-tts" }, { extra = "qwen-asr" }],
+    [{ extra = "neutts" }, { extra = "qwen-tts" }],
     [{ extra = "smart-turn" }, { extra = "neutts" }],
     [{ extra = "smart-turn" }, { extra = "qwen-tts" }],
-    [{ extra = "smart-turn" }, { extra = "qwen-asr" }],
 ]
 
 [tool.uv.sources]
@@ -75,7 +74,6 @@ polargrid = ["roomkit-providers>=0.7.0"]
 postgres = ["roomkit-providers>=0.7.0"]
 pyroscope = ["roomkit-providers[pyroscope]>=0.7.0"]
 qwen-ai = ["roomkit-providers>=0.7.0"]
-qwen-asr = ["roomkit[qwen-asr]"]
 qwen-tts = ["roomkit[qwen-tts]"]
 realtime-deepgram = ["roomkit[realtime-deepgram]"]
 realtime-elevenlabs = ["roomkit[realtime-elevenlabs]"]

@@ -62,7 +62,7 @@ extra software and arguments before running an example.
 | [voice_deepgram_language_lock](stt/voice_deepgram_language_lock.py) | Deepgram STT that detects the language, then locks on it | `uv run --locked --extra local-audio --extra providers --extra deepgram --extra elevenlabs python -m voice.stt.voice_deepgram_language_lock` |
 | [voice_meta_diarization](stt/voice_meta_diarization.py) | RoomKit - a voice room that knows who is speaking (Meta Muse diarization) | `uv run --locked --extra meta-stt --extra local-audio python -m voice.stt.voice_meta_diarization` |
 | [voice_parakeet_tdt](stt/voice_parakeet_tdt.py) | Local voice assistant with NVIDIA Parakeet TDT STT | `uv run --locked --extra local-audio --extra vllm --extra sherpa-onnx python -m voice.stt.voice_parakeet_tdt` |
-| [voice_qwen3_asr](stt/voice_qwen3_asr.py) | Voice assistant with Qwen3-ASR speech recognition | `uv run --locked --extra local-audio --extra vllm --extra sherpa-onnx --extra qwen-asr python -m voice.stt.voice_qwen3_asr` |
+| [voice_qwen3_asr](stt/voice_qwen3_asr.py) | Voice assistant with Qwen3-ASR speech recognition | `uv run --locked --extra local-audio --extra vllm --extra sherpa-onnx python -m voice.stt.voice_qwen3_asr` |
 | [voice_voxtral](stt/voice_voxtral.py) | A voice agent on Mistral end to end: talk to it through your microphone | `uv run --locked --extra mistral-voice --extra mistral --extra local-audio python -m voice.stt.voice_voxtral` |
 | [voice_voxtral_diarization](stt/voice_voxtral_diarization.py) | RoomKit - a voice room that knows who is speaking (Mistral Voxtral diarization) | `uv run --locked --extra mistral-voice --extra local-audio python -m voice.stt.voice_voxtral_diarization` |
 

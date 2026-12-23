@@ -1,37 +1,32 @@
 """RoomKit -- Voice assistant with Qwen3-ASR speech recognition.
 
-Qwen3-ASR detects the language of each utterance. A local chat model
+Sherpa-ONNX runs Qwen3-ASR once per utterance and detects its language. A local chat model
 writes the reply and Gradium Phonon speaks it on the CPU.
 
 Audio flow:
-    Mic -> TEN-VAD -> Qwen3-ASR -> LLM -> Phonon -> Speaker
+    Mic -> TEN-VAD -> Sherpa Qwen3-ASR -> LLM -> Phonon -> Speaker
 
 Requirements:
-    pip install "roomkit[local-audio,sherpa-onnx,qwen-asr]" "roomkit-providers[sherpa-onnx]>=0.11.0"
-
-    System dependencies:
-    - CUDA GPU with 3-5GB VRAM (for Qwen3-ASR-0.6B model)
-    - For the 4B model, 8GB+ VRAM is recommended
+    Install the project extras in the run command below. Recognition uses
+    the CPU by default. CUDA requires a matching Sherpa GPU runtime.
 
     A local LLM server:
       Ollama: ollama pull qwen3:8b && ollama serve
 
     Models (download once, while online):
-      python -m roomkit.local_models download ten-vad
+      python -m roomkit.local_models download ten-vad qwen3-asr-0.6b-int8
       uvx --from huggingface-hub hf download gradium/phonon-31m-en config.json tokenizer.json model.q8.gguf default-voice.safetensors
 
 Run:
     LLM_MODEL=qwen3:8b \\
     LLM_BASE_URL=http://localhost:11434/v1 \\
-    uv run --locked --extra local-audio --extra vllm --extra sherpa-onnx --extra qwen-asr python -m voice.stt.voice_qwen3_asr
+    uv run --locked --extra local-audio --extra vllm --extra sherpa-onnx python -m voice.stt.voice_qwen3_asr
 
 Environment variables:
     --- Qwen3-ASR ---
-    ASR_MODEL_ID        HuggingFace model ID (default: Qwen/Qwen3-ASR-0.6B)
-    ASR_BACKEND         Inference backend: transformers | vllm (default: transformers)
-    ASR_DEVICE_MAP      Torch device mapping (default: auto)
-    ASR_DTYPE           Model dtype: bfloat16, float16, float32 (default: bfloat16)
-    ASR_LANGUAGE        Language code, e.g. en, zh (default: auto-detect)
+    ASR_LANGUAGE        Language hint, e.g. fr-CA or en (default: auto-detect)
+    ASR_NUM_THREADS     Sherpa CPU threads (default: 2)
+    ONNX_PROVIDER       ASR execution provider: cpu or cuda (default: cpu)
 
     --- LLM ---
     LLM_MODEL           (required) Model name (e.g. qwen3:8b for Ollama)
@@ -69,8 +64,8 @@ from roomkit import (
 )
 from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import AudioPipelineConfig, SherpaOnnxVADConfig, SherpaOnnxVADProvider
-from roomkit.voice.stt import Qwen3ASRConfig, Qwen3ASRProvider
 from roomkit_providers.llm.vllm import VLLM, VLLMConfig
+from roomkit_providers.stt.sherpa_onnx import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
 
 from shared import (
     require_env,
@@ -82,12 +77,13 @@ from shared import (
 from shared.chat import ChatClients, with_chat_clients
 from shared.local_tts import local_tts
 
+ASR_MODEL = "qwen3-asr-0.6b-int8"
 logger = setup_logging("voice_qwen3_asr")
 
 
 @with_chat_clients
 async def main(clients: ChatClients) -> None:
-    require_local_models("ten-vad")
+    require_local_models("ten-vad", ASR_MODEL)
     env = require_env("LLM_MODEL")
 
     kit = RoomKit()
@@ -122,19 +118,17 @@ async def main(clients: ChatClients) -> None:
     pipeline_config = AudioPipelineConfig(vad=vad)
 
     # --- STT (Qwen3-ASR) -----------------------------------------------------
-    asr_language = os.environ.get("ASR_LANGUAGE") or None
-    stt_config = Qwen3ASRConfig(
-        model_id=os.environ.get("ASR_MODEL_ID", "Qwen/Qwen3-ASR-0.6B"),
-        backend=os.environ.get("ASR_BACKEND", "transformers"),
-        device_map=os.environ.get("ASR_DEVICE_MAP", "auto"),
-        dtype=os.environ.get("ASR_DTYPE", "bfloat16"),
-        language=asr_language,
+    stt_config = SherpaOnnxSTTConfig.from_local_model(
+        ASR_MODEL,
+        language=os.environ.get("ASR_LANGUAGE", ""),
+        provider=os.environ.get("ONNX_PROVIDER", "cpu"),
+        num_threads=int(os.environ.get("ASR_NUM_THREADS", "2")),
     )
-    stt = Qwen3ASRProvider(stt_config)
+    stt = SherpaOnnxSTTProvider(stt_config)
     logger.info(
         "STT: Qwen3-ASR (model=%s, backend=%s, language=%s)",
-        stt_config.model_id,
-        stt_config.backend,
+        ASR_MODEL,
+        stt_config.provider,
         stt_config.language or "auto-detect",
     )
 
@@ -165,6 +159,7 @@ async def main(clients: ChatClients) -> None:
     voice = VoiceChannel(
         "voice",
         stt=stt,
+        stt_mode="batch",
         tts=tts,
         backend=backend,
         pipeline=pipeline_config,
@@ -208,7 +203,7 @@ async def main(clients: ChatClients) -> None:
     logger.info("")
     logger.info(
         "Qwen3-ASR active — model=%s, language=%s",
-        stt_config.model_id,
+        ASR_MODEL,
         stt_config.language or "auto-detect",
     )
     logger.info("Speak into your microphone. Press Ctrl+C to stop.")

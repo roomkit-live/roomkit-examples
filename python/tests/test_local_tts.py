@@ -73,4 +73,41 @@ def test_qwen_asr_uses_the_voice_rate_for_playback_only(monkeypatch):
     monkeypatch.setattr(demo, "LocalAudioBackend", check_backend)
     with pytest.raises(BackendReady):
         asyncio.run(demo.main())
-    assert requested == ["ten-vad"]
+    assert requested == ["ten-vad", "qwen3-asr-0.6b-int8"]
+
+
+@pytest.mark.parametrize("language", ["", "fr-CA"])
+def test_qwen_decodes_once_after_vad_with_a_language_hint(monkeypatch, language):
+    pytest.importorskip("roomkit_providers.stt.sherpa_onnx")
+    from voice.stt import voice_qwen3_asr as demo
+
+    class ChannelReady(Exception):
+        pass
+
+    def config(name, **settings):
+        assert name == "qwen3-asr-0.6b-int8"
+        return demo.SherpaOnnxSTTConfig(mode="qwen3_asr", **settings)
+
+    def check_channel(name, **options):
+        assert options["stt_mode"] == "batch"
+        assert options["stt"].language == language
+        assert options["stt"].provider == "cpu"
+        assert options["stt"].num_threads == 3
+        assert options["pipeline"].vad is not None
+        raise ChannelReady
+
+    monkeypatch.setenv("LLM_MODEL", "test")
+    monkeypatch.setenv("ASR_LANGUAGE", language)
+    monkeypatch.setenv("ASR_NUM_THREADS", "3")
+    monkeypatch.delenv("ONNX_PROVIDER", raising=False)
+    monkeypatch.delenv("CONSOLE", raising=False)
+    monkeypatch.setattr(demo, "require_local_models", lambda *models: None)
+    monkeypatch.setattr(demo, "local_tts", lambda: (object(), 24000))
+    monkeypatch.setattr(demo, "LocalAudioBackend", lambda **kwargs: object())
+    monkeypatch.setattr(demo.SherpaOnnxVADConfig, "from_local_model", lambda *a, **kw: object())
+    monkeypatch.setattr(demo, "SherpaOnnxVADProvider", lambda cfg: object())
+    monkeypatch.setattr(demo.SherpaOnnxSTTConfig, "from_local_model", config)
+    monkeypatch.setattr(demo, "SherpaOnnxSTTProvider", lambda cfg: cfg)
+    monkeypatch.setattr(demo, "VoiceChannel", check_channel)
+    with pytest.raises(ChannelReady):
+        asyncio.run(demo.main())
