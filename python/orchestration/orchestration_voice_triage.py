@@ -13,7 +13,7 @@ is ready, it's injected into the advisor's context and shared on the next turn.
     SIP Call → VoiceChannel → Triage → Advisor → (background: Insurance lookup)
 
 Requirements:
-    pip install "roomkit[sip,gemini,deepgram,elevenlabs,sherpa-onnx]" roomkit-providers
+    pip install "roomkit[sip,gemini,elevenlabs,sherpa-onnx]" "roomkit-providers>=0.9.0"
 
 Models (download once, while online):
     python -m roomkit.local_models download ten-vad
@@ -61,7 +61,7 @@ from roomkit.orchestration import HandoffMemoryProvider
 from roomkit.tasks import DelegateHandler, build_delegate_tool, setup_delegation
 from roomkit.voice.backends import SIPVoiceBackend
 from roomkit.voice.pipeline import AudioPipelineConfig, SherpaOnnxVADConfig, SherpaOnnxVADProvider
-from roomkit.voice.stt import DeepgramConfig, DeepgramSTTProvider
+from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
 from roomkit.voice.tts import ElevenLabsConfig, ElevenLabsTTSProvider, StripInternalTags
 from roomkit_providers.llm.gemini import Gemini, GeminiConfig
 
@@ -134,7 +134,7 @@ async def main(clients: ChatClients) -> None:
     # --- STT -----------------------------------------------------------------
 
     stt = DeepgramSTTProvider(
-        DeepgramConfig(
+        DeepgramSTTConfig(
             api_key=env["DEEPGRAM_API_KEY"],
             language=os.environ.get("STT_LANGUAGE", "fr"),  # agents speak French
         )

@@ -11,7 +11,7 @@ binding it to another interface (MJPEG_HOST=0.0.0.0) shows your webcam
 to anyone who can reach that address.
 
 Requires:
-    pip install roomkit[local-video,local-audio,deepgram,sherpa-onnx] roomkit-providers
+    pip install "roomkit[local-video,local-audio,sherpa-onnx]" "roomkit-providers>=0.9.0"
 
 Models (download once, while online):
     python -m roomkit.local_models download ten-vad
@@ -44,7 +44,7 @@ from roomkit.video.pipeline.filter import FilterContext, VideoFilterProvider
 from roomkit.video.pipeline.overlay import Overlay, OverlayPosition, SubtitleManager
 from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import AudioPipelineConfig, SherpaOnnxVADConfig, SherpaOnnxVADProvider
-from roomkit.voice.stt import DeepgramConfig, DeepgramSTTProvider
+from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 from shared import require_local_models, setup_logging, wait_for_stop
@@ -169,7 +169,7 @@ async def main(clients: ChatClients) -> None:
     # --- STT (Deepgram, French) ------------------------------------------
 
     stt = DeepgramSTTProvider(
-        DeepgramConfig(api_key=env["DEEPGRAM_API_KEY"], language="fr"),
+        DeepgramSTTConfig(api_key=env["DEEPGRAM_API_KEY"], language="fr"),
     )
 
     # --- Translation (Claude Haiku) --------------------------------------

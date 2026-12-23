@@ -32,7 +32,7 @@ Environment, per mode (every variable is optional; extras add to ``livekit``):
     SFU         ROOMKIT_LIVEKIT_URL (ws://127.0.0.1:7880), ROOMKIT_LIVEKIT_API_KEY
                 (devkey), ROOMKIT_LIVEKIT_API_SECRET (secret), ROOMKIT_ROOM
                 (demo-meeting)
-    STT         DEEPGRAM_API_KEY, DEEPGRAM_LANGUAGE (en)        roomkit[deepgram]
+    STT         DEEPGRAM_API_KEY, DEEPGRAM_LANGUAGE (en)        roomkit-providers>=0.9.0
                 — without the key, a stubbed STT
     TTS         ELEVENLABS_API_KEY, ELEVENLABS_VOICE_ID         roomkit[elevenlabs]
                 — without the key, a 440 Hz beep
@@ -67,7 +67,7 @@ the bot says. Two knobs: ``ANTHROPIC_MODEL`` picks the model (default
 ``DEEPGRAM_LANGUAGE`` the STT language (default ``en`` — set ``fr`` to speak
 French; the assistant answers in the language it is addressed in):
 
-    DEEPGRAM_LANGUAGE=fr uv run --locked --extra livekit python -m conferencing.conference_livekit
+    DEEPGRAM_LANGUAGE=fr uv run --locked --extra livekit --extra deepgram python -m conferencing.conference_livekit
 
 The default energy-threshold VAD loses softly-spoken words and never closes an
 utterance over background noise. For real utterance boundaries, drop a neural
@@ -232,13 +232,13 @@ def build_providers() -> tuple[Any, TTSProvider, list[str]]:
     """
     notes: list[str] = []
     if os.getenv("DEEPGRAM_API_KEY"):
-        from roomkit.voice.stt import DeepgramConfig, DeepgramSTTProvider
+        from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
 
         # language= is not optional in practice: the provider's default is
         # "en", and speaking anything else at it transcribes gibberish.
         language = os.getenv("DEEPGRAM_LANGUAGE", "en")
         stt: Any = DeepgramSTTProvider(
-            DeepgramConfig(api_key=os.environ["DEEPGRAM_API_KEY"], language=language)
+            DeepgramSTTConfig(api_key=os.environ["DEEPGRAM_API_KEY"], language=language)
         )
         notes.append(f"STT: Deepgram ({language}) — transcriptions will be real words")
     else:

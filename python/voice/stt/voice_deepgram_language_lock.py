@@ -16,7 +16,7 @@ the signal it works from (``event.language``) and where it left the session
 call ``voice.set_stt_language`` from the same hook.
 
 Requirements:
-    pip install roomkit[local-audio,deepgram,elevenlabs] roomkit-providers aec-audio-processing
+    pip install "roomkit[local-audio,elevenlabs]" "roomkit-providers>=0.9.0" aec-audio-processing
 
 Environment variables:
     ANTHROPIC_API_KEY   (required) Anthropic API key
@@ -62,7 +62,7 @@ from roomkit import (
 )
 from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import AudioPipelineConfig
-from roomkit.voice.stt import DeepgramConfig, DeepgramSTTProvider
+from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
 from roomkit.voice.tts import ElevenLabsConfig, ElevenLabsTTSProvider
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
@@ -119,7 +119,7 @@ async def main(clients: ChatClients) -> None:
     # --- Deepgram: Nova-3 in ``multi``; the lock pins sessions from there -----
     detect_language = os.environ.get("DETECT_LANGUAGE", "multi")
     stt = DeepgramSTTProvider(
-        DeepgramConfig(
+        DeepgramSTTConfig(
             api_key=env["DEEPGRAM_API_KEY"],
             model="nova-3",
             language=detect_language,

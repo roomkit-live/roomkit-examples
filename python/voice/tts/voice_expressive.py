@@ -21,7 +21,7 @@ Tags used here (v4 documents many more):
   [excited]   — energetic delivery
 
 Requirements:
-    pip install roomkit[elevenlabs,local-audio,deepgram] roomkit-providers
+    pip install "roomkit[elevenlabs,local-audio]" "roomkit-providers>=0.9.0"
 
 Run with:
     ANTHROPIC_API_KEY=... \\
@@ -44,7 +44,7 @@ import os
 
 from roomkit import AIChannel, ChannelCategory, HookExecution, HookTrigger, RoomKit, VoiceChannel
 from roomkit.voice.backends import LocalAudioBackend
-from roomkit.voice.stt import DeepgramConfig, DeepgramSTTProvider
+from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
 from roomkit.voice.tts import ElevenLabsConfig, ElevenLabsTTSProvider
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
@@ -109,7 +109,7 @@ async def main(clients: ChatClients) -> None:
     tts = ElevenLabsTTSProvider(tts_config)
 
     # --- STT (Deepgram) -------------------------------------------------------
-    stt = DeepgramSTTProvider(DeepgramConfig(api_key=env["DEEPGRAM_API_KEY"], model="nova-3"))
+    stt = DeepgramSTTProvider(DeepgramSTTConfig(api_key=env["DEEPGRAM_API_KEY"], model="nova-3"))
 
     # --- Voice channel --------------------------------------------------------
     # No local VAD needed — Deepgram handles endpointing natively.

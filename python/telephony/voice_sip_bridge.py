@@ -18,10 +18,10 @@ Architecture::
                                                        (live transcript log)
 
 Requirements:
-    pip install roomkit[sip]
+    pip install "roomkit[sip]" "roomkit-providers>=0.9.0"
 
 Run with:
-    DEEPGRAM_API_KEY=... uv run --locked --extra sip python -m telephony.voice_sip_bridge
+    DEEPGRAM_API_KEY=... uv run --locked --extra sip --extra deepgram python -m telephony.voice_sip_bridge
 
 Environment variables:
     DEEPGRAM_API_KEY — Deepgram API key (required for STT)
@@ -48,7 +48,7 @@ from roomkit import (
     VoiceChannel,
 )
 from roomkit.voice.backends import SIPVoiceBackend
-from roomkit.voice.stt import DeepgramConfig, DeepgramSTTProvider
+from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
 
 # ---------------------------------------------------------------------------
 # Configuration
@@ -78,7 +78,7 @@ async def main() -> None:
     # No local VAD — Deepgram handles endpointing server-side.  This gives
     # continuous streaming transcription instead of batch (collect-then-send).
     stt = DeepgramSTTProvider(
-        config=DeepgramConfig(
+        config=DeepgramSTTConfig(
             api_key=env["DEEPGRAM_API_KEY"],
             model="nova-3",
             language=STT_LANGUAGE,

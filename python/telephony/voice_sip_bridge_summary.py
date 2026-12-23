@@ -24,7 +24,7 @@ summary, then detached: attached during the call, it would answer every
 transcribed sentence.
 
 Requirements:
-    pip install roomkit[sip,deepgram] roomkit-providers
+    pip install "roomkit[sip]" "roomkit-providers>=0.9.0"
 
 Run with:
     DEEPGRAM_API_KEY=... ANTHROPIC_API_KEY=... \
@@ -63,7 +63,7 @@ from roomkit import (
     VoiceChannel,
 )
 from roomkit.voice.backends import SIPVoiceBackend
-from roomkit.voice.stt import DeepgramConfig, DeepgramSTTProvider
+from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 # ---------------------------------------------------------------------------
@@ -111,7 +111,7 @@ async def main(clients: ChatClients) -> None:
     # language="multi" enables automatic language detection — Deepgram
     # transcribes in whatever language the caller speaks.
     stt = DeepgramSTTProvider(
-        config=DeepgramConfig(
+        config=DeepgramSTTConfig(
             api_key=env["DEEPGRAM_API_KEY"],
             model="nova-3",
             language=STT_LANGUAGE,

@@ -21,7 +21,7 @@ extra software and arguments before running an example.
 | [voice_rtp](voice_rtp.py) | RTP voice backend demo | `uv run --locked --extra rtp python -m telephony.voice_rtp` |
 | [voice_sip](voice_sip.py) | SIP voice backend example | `uv run --locked --extra sip python -m telephony.voice_sip` |
 | [voice_sip_auth](voice_sip_auth.py) | SIP voice backend with authentication and registrar support | `uv run --locked --extra sip python -m telephony.voice_sip_auth` |
-| [voice_sip_bridge](voice_sip_bridge.py) | Bridge two SIP calls with live transcription | `uv run --locked --extra sip python -m telephony.voice_sip_bridge` |
+| [voice_sip_bridge](voice_sip_bridge.py) | Bridge two SIP calls with live transcription | `uv run --locked --extra sip --extra deepgram python -m telephony.voice_sip_bridge` |
 | [voice_sip_bridge_summary](voice_sip_bridge_summary.py) | Bridge SIP calls with live transcription and AI meeting summary | `uv run --locked --extra sip --extra deepgram --extra providers python -m telephony.voice_sip_bridge_summary` |
 | [voice_sip_comfort_noise](voice_sip_comfort_noise.py) | SIP voice backend with RFC 3389 comfort noise on outbound silence | `uv run --locked --extra sip python -m telephony.voice_sip_comfort_noise` |
 | [voice_sip_dial](voice_sip_dial.py) | Outbound SIP call with Gemini Live speech-to-speech AI | `uv run --locked --extra sip --extra realtime-gemini python -m telephony.voice_sip_dial` |

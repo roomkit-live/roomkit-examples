@@ -1,6 +1,6 @@
 """RoomKit - who said what in a recording, with Deepgram's diarizer.
 
-    DEEPGRAM_API_KEY=... uv run --extra deepgram --extra local-audio \\
+    DEEPGRAM_API_KEY=... uv run --locked --extra deepgram --extra local-audio \\
         python -m voice.stt.stt_deepgram_diarization [--seconds 20]
 
 Records the microphone for a few seconds - take turns speaking with someone -
@@ -16,7 +16,7 @@ tells the voices apart.
 Pass ``--wav recording.wav`` to transcribe a file instead of the microphone.
 
 Requires:
-    pip install roomkit[deepgram,local-audio]
+    pip install "roomkit[local-audio]" "roomkit-providers>=0.9.0"
 
 Environment variables:
     DEEPGRAM_API_KEY  (required) Deepgram API key
@@ -33,7 +33,7 @@ from pathlib import Path
 
 from roomkit.voice import AudioChunk, AudioFrame, VoiceSession
 from roomkit.voice.backends import LocalAudioBackend
-from roomkit.voice.stt import DeepgramConfig, DeepgramSTTProvider
+from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
 
 from shared import require_env, setup_logging
 
@@ -87,15 +87,17 @@ async def main() -> None:
         pcm, rate = await record(args.seconds), SAMPLE_RATE
 
     stt = DeepgramSTTProvider(
-        DeepgramConfig(
+        DeepgramSTTConfig(
             api_key=env["DEEPGRAM_API_KEY"],
             model="nova-3",
             language=os.environ.get("STT_LANGUAGE", "fr"),
             diarize_model="latest",
         )
     )
-    result = await stt.transcribe(AudioChunk(data=pcm, sample_rate=rate))
-    await stt.close()
+    try:
+        result = await stt.transcribe(AudioChunk(data=pcm, sample_rate=rate))
+    finally:
+        await stt.close()
 
     if not result.segments:
         logger.info("Nothing recognised.")

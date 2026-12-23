@@ -15,7 +15,7 @@ http://localhost:8000/ is ``voice_agent_ui.html``: open its settings, pick
 This module is an ASGI app, not a script: start it with uvicorn.
 
 Requirements:
-    pip install roomkit[fastrtc,deepgram,elevenlabs] roomkit-providers
+    pip install "roomkit[fastrtc,elevenlabs]" "roomkit-providers>=0.9.0"
 
 Run with:
     ANTHROPIC_API_KEY=... \\
@@ -52,7 +52,7 @@ from roomkit import (
 )
 from roomkit.voice.backends import FastRTCVoiceBackend, mount_fastrtc_voice
 from roomkit.voice.pipeline import AudioPipelineConfig, EnergyVADProvider
-from roomkit.voice.stt import DeepgramConfig, DeepgramSTTProvider
+from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
 from roomkit.voice.tts import ElevenLabsConfig, ElevenLabsTTSProvider
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
@@ -87,7 +87,7 @@ pipeline = AudioPipelineConfig(vad=vad)
 # --- Deepgram STT ---
 stt_language = os.environ.get("STT_LANGUAGE", "en")
 stt = DeepgramSTTProvider(
-    config=DeepgramConfig(
+    config=DeepgramSTTConfig(
         api_key=env["DEEPGRAM_API_KEY"],
         model="nova-3",
         language=stt_language,

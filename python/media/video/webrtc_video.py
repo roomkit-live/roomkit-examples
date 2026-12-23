@@ -11,7 +11,7 @@ Video flow:
     Browser camera → FastRTC WebRTC → on_video_received → Vision AI → context
 
 Requirements:
-    pip install roomkit[fastrtc,deepgram,elevenlabs] "roomkit-providers>=0.6.0"
+    pip install "roomkit[fastrtc,elevenlabs]" "roomkit-providers>=0.9.0"
 
 Run with:
     ANTHROPIC_API_KEY=... \\
@@ -47,7 +47,7 @@ from roomkit import (
 )
 from roomkit.video.backends import FastRTCVideoBackend, mount_fastrtc_av
 from roomkit.voice.pipeline import AudioPipelineConfig, EnergyVADProvider
-from roomkit.voice.stt import DeepgramConfig, DeepgramSTTProvider
+from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
 from roomkit.voice.tts import ElevenLabsConfig, ElevenLabsTTSProvider
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 from roomkit_providers.vision.openai import OpenAIVision, OpenAIVisionConfig
@@ -88,7 +88,7 @@ pipeline = AudioPipelineConfig(vad=vad)
 
 # --- STT ---
 stt = DeepgramSTTProvider(
-    config=DeepgramConfig(
+    config=DeepgramSTTConfig(
         api_key=env["DEEPGRAM_API_KEY"],
         model="nova-3",
         language="en",
