@@ -10,7 +10,7 @@ when the first audio arrived), renders another whole with ``abraham``, and
 writes both to ``fluxions.wav`` in a fresh temporary directory.
 
 Requires:
-    pip install roomkit
+    pip install 'roomkit-providers>=0.13.0'
 
 Environment variables:
     FLUXIONS_API_KEY  Fluxions API key
@@ -28,7 +28,7 @@ import time
 import wave
 from pathlib import Path
 
-from roomkit.voice.tts import FluxionsTTSConfig, FluxionsTTSProvider
+from roomkit_providers.tts.fluxions import FluxionsTTSConfig, FluxionsTTSProvider
 
 from shared import require_env, setup_logging
 

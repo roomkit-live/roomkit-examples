@@ -14,7 +14,7 @@ model, set STT_MODEL=voxtral-mini-transcribe-realtime-3-0.
 One Mistral API key serves the three models.
 
 Requirements:
-    pip install "roomkit[mistral-voice,local-audio]" "roomkit-providers>=0.12.0" aec-audio-processing
+    pip install "roomkit[mistral-voice,local-audio]" "roomkit-providers>=0.13.0" aec-audio-processing
 
 Environment variables:
     MISTRAL_API_KEY       (required) Mistral API key
@@ -51,9 +51,10 @@ import sys
 from roomkit import AIChannel, ChannelCategory, HookResult, HookTrigger, RoomKit, VoiceChannel
 from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import AudioPipelineConfig
-from roomkit.voice.tts import StripEmoji, VoxtralTTSConfig, VoxtralTTSProvider
+from roomkit.voice.tts import StripEmoji
 from roomkit_providers.llm.mistral import Mistral, MistralConfig
 from roomkit_providers.stt.voxtral import VoxtralSTTConfig, VoxtralSTTProvider, VoxtralTurnDetection
+from roomkit_providers.tts.voxtral import VoxtralTTSConfig, VoxtralTTSProvider
 
 from shared import (
     build_aec,
