@@ -13,7 +13,7 @@ conflicts = [
 ]
 
 [tool.uv.sources]
-roomkit = { git = "https://github.com/roomkit-live/roomkit.git", rev = "97fa5965a66cd5aa2db5246ddf66cf2659977298" }
+roomkit = { git = "https://github.com/roomkit-live/roomkit.git", rev = "b5313b77d6e90b1336080d7104291d7505e198aa" }
 roomkit-tools = { git = "https://github.com/roomkit-live/roomkit-tools.git", rev = "12dfebb7efa81f451e04f7756df70b08a05afefd" }
 
 [dependency-groups]
@@ -30,7 +30,7 @@ filterwarnings = [
 
 [project.optional-dependencies]
 tools = ["roomkit-tools[roomkit]"]
-providers = ["roomkit-providers>=0.11.0"]
+providers = ["roomkit-providers>=0.12.0"]
 ui = ["PySide6-Essentials", "qasync"]
 acp = ["roomkit[acp]"]
 aicoustics = ["roomkit[aicoustics]"]
@@ -48,7 +48,7 @@ elevenlabs = ["roomkit[elevenlabs]"]
 fastrtc = ["roomkit[fastrtc]"]
 fish-audio = ["roomkit[fish-audio]"]
 fluxions = ["roomkit[fluxions]"]
-gemini = ["roomkit[gemini]", "roomkit-providers>=0.7.0"]
+gemini = ["roomkit[gemini]", "roomkit-providers>=0.12.0"]
 gradium = ["roomkit[gradium]", "roomkit-providers>=0.10.0"]
 kimi = ["roomkit-providers>=0.7.0"]
 litellm = ["roomkit-providers>=0.7.0"]
@@ -86,7 +86,7 @@ rnnoise = ["roomkit[rnnoise]"]
 rtp = ["roomkit[rtp]"]
 screen-capture = ["roomkit[screen-capture]"]
 screen-input = ["roomkit[screen-input]"]
-sherpa-onnx = ["roomkit[sherpa-onnx]", "roomkit-providers[sherpa-onnx]>=0.11.0"]
+sherpa-onnx = ["roomkit[sherpa-onnx]", "roomkit-providers[sherpa-onnx]>=0.12.0"]
 sip = ["roomkit[sip]"]
 smart-turn = ["roomkit[smart-turn]"]
 teams = ["roomkit-providers>=0.7.0", "aiohttp>=3.9"]

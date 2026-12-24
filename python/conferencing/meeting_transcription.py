@@ -33,7 +33,7 @@ answers about twice as fast and times every word to 100 ms, printed below the
 turns, on recordings of up to 30 minutes when it labels speakers.
 
 Requires:
-    pip install "roomkit[gemini]" roomkit-providers
+    pip install "roomkit[gemini]" "roomkit-providers>=0.12.0"
 
 Environment variables:
     GEMINI_API_KEY — Google Gemini API key
@@ -62,9 +62,9 @@ from roomkit import (
     TextContent,
     WebSocketChannel,
 )
-from roomkit.voice.stt import GeminiSTTConfig, GeminiSTTProvider, GeminiTranscript
 from roomkit.voice.tts import GeminiTTSConfig, GeminiTTSProvider
 from roomkit_providers.llm.gemini import Gemini, GeminiConfig
+from roomkit_providers.stt.gemini import GeminiSTTConfig, GeminiSTTProvider, GeminiTranscript
 
 from shared import pcm_from_wav_url, require_env, wav_bytes
 from shared.chat import ChatClients, check_google_route, with_chat_clients

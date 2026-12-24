@@ -54,8 +54,8 @@ extra software and arguments before running an example.
 | Source | Scenario | Launch command |
 | --- | --- | --- |
 | [stt_deepgram_diarization](stt/stt_deepgram_diarization.py) | RoomKit - who said what in a recording, with Deepgram's diarizer | `uv run --locked --extra deepgram --extra local-audio python -m voice.stt.stt_deepgram_diarization` |
-| [stt_gemini_transcribe_live](stt/stt_gemini_transcribe_live.py) | RoomKit - live speech-to-text on Gemini 3.5 Transcribe | `uv run --locked --extra realtime-gemini python -m voice.stt.stt_gemini_transcribe_live` |
-| [stt_gemini_transcribe_mic](stt/stt_gemini_transcribe_mic.py) | RoomKit - speak into your microphone and watch the text appear | `uv run --locked --extra realtime-gemini --extra local-audio python -m voice.stt.stt_gemini_transcribe_mic` |
+| [stt_gemini_transcribe_live](stt/stt_gemini_transcribe_live.py) | RoomKit - live speech-to-text on Gemini 3.5 Transcribe | `uv run --locked --extra gemini python -m voice.stt.stt_gemini_transcribe_live` |
+| [stt_gemini_transcribe_mic](stt/stt_gemini_transcribe_mic.py) | RoomKit - speak into your microphone and watch the text appear | `uv run --locked --extra providers --extra local-audio python -m voice.stt.stt_gemini_transcribe_mic` |
 | [stt_meta_live](stt/stt_meta_live.py) | RoomKit - live speech-to-text on Meta Muse Voice Transcribe | `uv run --locked --extra meta-stt python -m voice.stt.stt_meta_live` |
 | [stt_meta_mic](stt/stt_meta_mic.py) | RoomKit - speak into your microphone and watch Meta Muse transcribe it | `uv run --locked --extra meta-stt --extra local-audio python -m voice.stt.stt_meta_mic` |
 | [voice_azure_mai](stt/voice_azure_mai.py) | Microsoft MAI voices both ways: MAI-Voice speaks a sentence, MAI-Transcribe hears it | `uv run --locked --extra azure-speech python -m voice.stt.voice_azure_mai` |

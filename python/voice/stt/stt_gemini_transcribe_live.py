@@ -1,12 +1,12 @@
 """RoomKit - live speech-to-text on Gemini 3.5 Transcribe.
 
-    GEMINI_API_KEY=... uv run --extra realtime-gemini \
+    GEMINI_API_KEY=... uv run --locked --extra gemini \
         python -m voice.stt.stt_gemini_transcribe_live [recording.wav]
 
 ``gemini-3.5-transcribe-live`` is a dedicated recogniser reached over the Live
 API: it takes a PCM stream and answers with interim transcripts while the
 speaker is still talking, then a final one per utterance. That is the opposite
-of :mod:`roomkit.voice.stt.gemini`, which sends a finished recording to a
+of :class:`roomkit_providers.stt.gemini.GeminiSTTProvider`, which sends a finished recording to a
 multimodal model and waits for one answer, and the two are for different jobs
 rather than being two ways to do the same one.
 
@@ -29,8 +29,8 @@ from pathlib import Path
 
 from roomkit.voice import AudioChunk, AudioFrame
 from roomkit.voice.pipeline import LinearResamplerProvider
-from roomkit.voice.stt import GeminiTranscribeConfig, GeminiTranscribeProvider
 from roomkit.voice.tts import GeminiTTSConfig, GeminiTTSProvider
+from roomkit_providers.stt.gemini import GeminiTranscribeConfig, GeminiTranscribeProvider
 
 from shared import pcm_from_wav_url, require_env, setup_logging
 

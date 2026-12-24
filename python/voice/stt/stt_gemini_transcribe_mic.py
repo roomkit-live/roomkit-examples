@@ -1,6 +1,6 @@
 """RoomKit - speak into your microphone and watch the text appear.
 
-    GEMINI_API_KEY=... uv run --extra realtime-gemini --extra local-audio \
+    GEMINI_API_KEY=... uv run --locked --extra providers --extra local-audio \
         python -m voice.stt.stt_gemini_transcribe_mic
 
 Live speech-to-text on ``gemini-3.5-transcribe-live``, fed by your own voice
@@ -9,7 +9,7 @@ while you speak: that is the interim transcript being revised as the model
 hears more. When you stop, the line is committed and a new one starts.
 
 This is the example that shows what a *streaming* recogniser is for. The batch
-provider (:mod:`roomkit.voice.stt.gemini`) would hand you the same words, but
+provider (:class:`roomkit_providers.stt.gemini.GeminiSTTProvider`) would hand you the same words, but
 only once you had finished and sent the recording - no good if something has
 to react while the caller is still talking.
 
@@ -18,7 +18,7 @@ accent, background noise, and the model deciding on its own which language you
 are in (``language_codes=[]``).
 
 Requires:
-    pip install roomkit[realtime-gemini,local-audio]
+    pip install "roomkit[local-audio]" "roomkit-providers>=0.12.0"
 
 Environment variables:
     GEMINI_API_KEY   (required) Gemini API key
@@ -38,7 +38,7 @@ from collections.abc import AsyncIterator
 
 from roomkit.voice import AudioChunk, AudioFrame, VoiceSession
 from roomkit.voice.backends import LocalAudioBackend
-from roomkit.voice.stt import GeminiTranscribeConfig, GeminiTranscribeProvider
+from roomkit_providers.stt.gemini import GeminiTranscribeConfig, GeminiTranscribeProvider
 
 from shared import require_env, setup_logging
 
