@@ -15,8 +15,8 @@ Audio flows through the full pipeline:
   → sherpa-onnx STT → Local LLM → Phonon TTS → [Recorder tap] → Speaker
 
 Requirements:
-    pip install "roomkit[local-audio,sherpa-onnx]" "roomkit-providers[sherpa-onnx]>=0.11.0"
-    Optional: roomkit[webrtc-aec] for AEC=webrtc, roomkit[smart-turn] for
+    pip install "roomkit[local-audio]" "roomkit-providers[sherpa-pipeline]>=0.14.0"
+    Optional: roomkit-providers[webrtc-aec] for AEC=webrtc, roomkit-providers[smart-turn] for
     SMART_TURN=1
     A local LLM server — pick one:
       Ollama:   ollama pull qwen3:8b && ollama serve
@@ -124,7 +124,7 @@ Environment variables:
 
     --- Turn detection (optional) ---
     SMART_TURN          1 enables audio-native turn detection (smart-turn-v3.2-cpu)
-                        (default: 0). Requires: pip install "roomkit[smart-turn]" roomkit-providers
+                        (default: 0). Requires: pip install "roomkit-providers[smart-turn]>=0.14.0"
     SMART_TURN_THRESHOLD  Completion probability threshold 0-1 (default: 0.5)
 
     --- Other ---
@@ -154,11 +154,10 @@ from roomkit.voice.pipeline import (
     PipelineDebugTaps,
     RecordingChannelMode,
     RecordingConfig,
-    SherpaOnnxVADConfig,
-    SherpaOnnxVADProvider,
     WavFileRecorder,
 )
 from roomkit_providers.llm.vllm import VLLM, VLLMConfig
+from roomkit_providers.pipeline.vad import SherpaOnnxVADConfig, SherpaOnnxVADProvider
 from roomkit_providers.stt.sherpa_onnx import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
 
 from shared import (
@@ -232,7 +231,9 @@ async def main(clients: ChatClients) -> None:
     # transfer overhead makes them *slower* on CUDA, so they always use CPU.
     onnx_provider = os.environ.get("ONNX_PROVIDER", "cpu")
     if onnx_provider == "cuda":
-        logger.info("ONNX execution provider: CUDA (GPU) for STT and optional Sherpa TTS, CPU for VAD/denoiser")
+        logger.info(
+            "ONNX execution provider: CUDA (GPU) for STT and optional Sherpa TTS, CPU for VAD/denoiser"
+        )
     else:
         logger.info("ONNX execution provider: CPU")
 
@@ -247,12 +248,12 @@ async def main(clients: ChatClients) -> None:
     aec = None
     aec_mode = os.environ.get("AEC", "0").lower()
     if aec_mode in ("1", "webrtc"):
-        from roomkit.voice.pipeline.aec import WebRTCAECProvider
+        from roomkit_providers.pipeline.aec import WebRTCAECProvider
 
         aec = WebRTCAECProvider(sample_rate=sample_rate)
         logger.info("AEC enabled (WebRTC AEC3)")
     elif aec_mode == "speex":
-        from roomkit.voice.pipeline import SpeexAECProvider
+        from roomkit_providers.pipeline.aec import SpeexAECProvider
 
         aec = SpeexAECProvider(
             frame_size=frame_size,
@@ -283,7 +284,10 @@ async def main(clients: ChatClients) -> None:
     # --- Denoiser (optional, sherpa-onnx GTCRN) -------------------------------
     denoiser = None
     if denoise:
-        from roomkit.voice.pipeline import SherpaOnnxDenoiserConfig, SherpaOnnxDenoiserProvider
+        from roomkit_providers.pipeline.denoiser import (
+            SherpaOnnxDenoiserConfig,
+            SherpaOnnxDenoiserProvider,
+        )
 
         denoiser = SherpaOnnxDenoiserProvider(
             SherpaOnnxDenoiserConfig.from_local_model("gtcrn-simple", provider="cpu")
@@ -319,7 +323,7 @@ async def main(clients: ChatClients) -> None:
     # --- Smart turn detection (optional, audio-native) -----------------------
     turn_detector = None
     if smart_turn:
-        from roomkit.voice.pipeline.turn import SmartTurnConfig, SmartTurnDetector
+        from roomkit_providers.pipeline.turn import SmartTurnConfig, SmartTurnDetector
 
         smart_turn_threshold = float(os.environ.get("SMART_TURN_THRESHOLD", "0.5"))
         turn_detector = SmartTurnDetector(

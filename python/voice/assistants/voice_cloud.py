@@ -15,7 +15,7 @@ Audio flows through the full pipeline:
   -> Deepgram STT -> Claude -> ElevenLabs TTS -> [Recorder tap] -> Speaker
 
 Requirements:
-    pip install "roomkit[local-audio,elevenlabs,sherpa-onnx,webrtc-aec]" "roomkit-providers>=0.9.0"
+    pip install "roomkit[local-audio,elevenlabs]" "roomkit-providers[sherpa-pipeline,webrtc-aec]>=0.14.0"
     System (optional): libspeexdsp (apt install libspeexdsp1) for Speex AEC
     System (optional): librnnoise (apt install librnnoise0) for the default
                        RNNoise denoiser -- without it the denoiser is skipped
@@ -119,11 +119,10 @@ from roomkit.voice.pipeline import (
     PipelineDebugTaps,
     RecordingChannelMode,
     RecordingConfig,
-    SherpaOnnxVADConfig,
-    SherpaOnnxVADProvider,
     WavFileRecorder,
 )
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
+from roomkit_providers.pipeline.vad import SherpaOnnxVADConfig, SherpaOnnxVADProvider
 from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
 from roomkit_providers.tts.elevenlabs import ElevenLabsConfig, ElevenLabsTTSProvider
 
@@ -194,7 +193,7 @@ async def main(clients: ChatClients) -> None:
     aec = None
     aec_mode = os.environ.get("AEC", "webrtc").lower()
     if aec_mode in ("1", "webrtc"):
-        from roomkit.voice.pipeline.aec import WebRTCAECProvider
+        from roomkit_providers.pipeline.aec import WebRTCAECProvider
 
         # AEC3 carries its own noise suppressor and gain control, both off by
         # default. On open speakers the echo AEC3 leaves behind can clear the
@@ -206,7 +205,7 @@ async def main(clients: ChatClients) -> None:
         aec = WebRTCAECProvider(sample_rate=sample_rate, enable_ns=aec_ns, enable_agc=aec_agc)
         logger.info("AEC enabled (WebRTC AEC3, ns=%s, agc=%s)", aec_ns, aec_agc)
     elif aec_mode == "speex":
-        from roomkit.voice.pipeline import SpeexAECProvider
+        from roomkit_providers.pipeline.aec import SpeexAECProvider
 
         aec = SpeexAECProvider(
             frame_size=frame_size,

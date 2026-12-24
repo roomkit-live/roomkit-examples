@@ -44,7 +44,7 @@ Environment, per mode (every variable is optional; extras add to ``livekit``):
                 (Gemini wins when both keys are set); ROOMKIT_VOICE picks
                 the voice, ROOMKIT_ATTRIBUTION=1 keeps
                 the per-track STT beside the provider; replaces TTS and AI
-    VAD         VAD_MODEL (conferencing/models/ten-vad.onnx)         roomkit[sherpa-onnx]
+    VAD         VAD_MODEL (conferencing/models/ten-vad.onnx)         roomkit-providers[sherpa-pipeline]
                 — without the file, the energy VAD
     Resume      ROOMKIT_RESUME=1, see below
 
@@ -384,7 +384,7 @@ def build_vad(notes: list[str]) -> Any:
         os.path.dirname(__file__), "models", "ten-vad.onnx"
     )
     if os.path.exists(model):
-        from roomkit.voice.pipeline.vad import SherpaOnnxVADConfig, SherpaOnnxVADProvider
+        from roomkit_providers.pipeline.vad import SherpaOnnxVADConfig, SherpaOnnxVADProvider
 
         notes.append(f"VAD: TEN-VAD (sherpa-onnx), 700 ms silence — {os.path.basename(model)}")
         # threshold 0.5: the provider's recommendation without a denoiser.

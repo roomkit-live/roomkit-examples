@@ -4,7 +4,7 @@ Records a few seconds of mic audio, processes each frame through the
 AICousticsDenoiserProvider, and prints before/after RMS energy.
 
 Requires:
-    pip install roomkit[aicoustics,local-audio]
+    pip install "roomkit[local-audio]" "roomkit-providers[aicoustics]>=0.14.0"
 
     export AIC_SDK_LICENSE="your-license-key"
 
@@ -31,7 +31,7 @@ from pathlib import Path
 
 import sounddevice as sd
 from roomkit.voice import AudioFrame
-from roomkit.voice.pipeline.denoiser import AICousticsDenoiserConfig, AICousticsDenoiserProvider
+from roomkit_providers.pipeline.denoiser import AICousticsDenoiserConfig, AICousticsDenoiserProvider
 
 SAMPLE_RATE = 16000
 BLOCK_MS = 10

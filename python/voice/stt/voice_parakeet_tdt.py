@@ -11,7 +11,7 @@ Audio pipeline:
   Mic → [Denoiser] → VAD → Parakeet TDT STT → Local LLM → TTS → Speaker
 
 Prerequisites:
-    pip install "roomkit[local-audio,sherpa-onnx]" "roomkit-providers[sherpa-onnx]>=0.11.0"
+    pip install "roomkit[local-audio]" "roomkit-providers[sherpa-pipeline]>=0.14.0"
 
 Models (download once, while online; Parakeet is about 490 MB):
     python -m roomkit.local_models download parakeet-tdt-0.6b-v3-int8 ten-vad
@@ -54,14 +54,10 @@ from roomkit import (
     VoiceChannel,
 )
 from roomkit.voice.backends import LocalAudioBackend
-from roomkit.voice.pipeline import (
-    AudioPipelineConfig,
-    SherpaOnnxDenoiserConfig,
-    SherpaOnnxDenoiserProvider,
-    SherpaOnnxVADConfig,
-    SherpaOnnxVADProvider,
-)
+from roomkit.voice.pipeline import AudioPipelineConfig
 from roomkit_providers.llm.vllm import VLLM, VLLMConfig
+from roomkit_providers.pipeline.denoiser import SherpaOnnxDenoiserConfig, SherpaOnnxDenoiserProvider
+from roomkit_providers.pipeline.vad import SherpaOnnxVADConfig, SherpaOnnxVADProvider
 from roomkit_providers.stt.sherpa_onnx import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
 
 from shared import (

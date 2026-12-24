@@ -4,7 +4,7 @@ Records a few seconds of mic audio, processes each frame through
 RNNoise, and prints before/after RMS energy to prove denoising works.
 
 Usage:
-    uv run --locked python -m voice.audio.test_rnnoise_live
+    uv run --locked --extra local-audio --extra rnnoise python -m voice.audio.test_rnnoise_live
 
 Stay quiet for the first 3 seconds (measures noise floor reduction),
 then speak for the next 3 seconds (measures speech preservation).
@@ -17,7 +17,7 @@ import struct
 import time
 
 import sounddevice as sd
-from roomkit.voice.pipeline.denoiser import RNNoiseDenoiserProvider
+from roomkit_providers.pipeline.denoiser import RNNoiseDenoiserProvider
 
 SAMPLE_RATE = 16000
 BLOCK_MS = 10

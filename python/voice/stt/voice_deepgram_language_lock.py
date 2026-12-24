@@ -16,7 +16,7 @@ the signal it works from (``event.language``) and where it left the session
 call ``voice.set_stt_language`` from the same hook.
 
 Requirements:
-    pip install "roomkit[local-audio,elevenlabs]" "roomkit-providers>=0.9.0" aec-audio-processing
+    pip install "roomkit[local-audio,elevenlabs]" "roomkit-providers[webrtc-aec]>=0.14.0"
 
 Environment variables:
     ANTHROPIC_API_KEY   (required) Anthropic API key

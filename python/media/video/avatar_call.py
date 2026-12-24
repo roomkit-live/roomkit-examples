@@ -18,7 +18,7 @@ Reference image: no portrait ships with the examples. Put one (PNG/JPEG) at
 neither, a solid blue placeholder is used.
 
 Prerequisites:
-    pip install "roomkit[sip,video,video-overlay,local-video,webrtc-aec,elevenlabs]" "roomkit-providers>=0.9.0"
+    pip install "roomkit[sip,video,video-overlay,local-video,elevenlabs]" "roomkit-providers[webrtc-aec]>=0.14.0"
     # --avatar-url also needs: pip install roomkit[websocket]
 
 Environment variables:
@@ -71,8 +71,8 @@ from roomkit.video.pipeline.encoder import PyAVVideoEncoder
 from roomkit.video.pipeline.filter import WatermarkFilter
 from roomkit.voice import InterruptionConfig, InterruptionStrategy, VoiceSession
 from roomkit.voice.pipeline import AudioPipelineConfig
-from roomkit.voice.pipeline.aec import WebRTCAECProvider
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
+from roomkit_providers.pipeline.aec import WebRTCAECProvider
 from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
 from roomkit_providers.tts.elevenlabs import ElevenLabsConfig, ElevenLabsTTSProvider
 

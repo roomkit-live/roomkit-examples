@@ -25,7 +25,7 @@ Model (download once, while online)::
     python -m roomkit.local_models download kokoro-int8-multi-lang-v1_0
 
 Requires:
-    pip install roomkit[sherpa-onnx,local-audio]
+    pip install "roomkit[local-audio]" "roomkit-providers[sherpa-pipeline]>=0.14.0"
 
 Environment variables:
     KOKORO_LANG   espeak-ng language for text other than English or Chinese (default: none)

@@ -59,7 +59,7 @@ def build_aec(
 
     Env: ``AEC=webrtc|speex|1|0`` (default comes from *default* param).
 
-    * ``webrtc`` / ``1`` — WebRTC AEC3 (``pip install aec-audio-processing``)
+    * ``webrtc`` / ``1`` — WebRTC AEC3 (``pip install 'roomkit-providers[webrtc-aec]>=0.14.0'``)
     * ``speex`` — SpeexDSP (``apt install libspeexdsp1``)
     * ``0`` — disabled
 
@@ -72,7 +72,7 @@ def build_aec(
 
     if aec_mode in ("1", "webrtc"):
         try:
-            from roomkit.voice.pipeline.aec import WebRTCAECProvider
+            from roomkit_providers.pipeline.aec import WebRTCAECProvider
 
             try:
                 stream_delay_ms = max(0, int(os.environ.get("AEC_DELAY_MS", "0")))
@@ -90,12 +90,12 @@ def build_aec(
                 stream_delay_ms=stream_delay_ms,
             )
         except ImportError:
-            print("\n  >>> Install AEC: pip install aec-audio-processing <<<\n")
+            print("\n  >>> Install AEC: pip install 'roomkit-providers[webrtc-aec]>=0.14.0' <<<\n")
             return None
 
     if aec_mode == "speex":
         try:
-            from roomkit.voice.pipeline.aec import SpeexAECProvider
+            from roomkit_providers.pipeline.aec import SpeexAECProvider
 
             frame_size = sample_rate * block_ms // 1000
             logger.info("AEC enabled (Speex)")
@@ -110,6 +110,19 @@ def build_aec(
 
     logger.warning("Unknown AEC mode %r — disabling", aec_mode)
     return None
+
+
+def build_agc() -> object | None:
+    """Enable native WebRTC AGC2 with AGC=webrtc. Leave input gain alone by default."""
+    mode = os.environ.get("AGC", "0").lower()
+    if mode == "0":
+        return None
+    if mode != "webrtc":
+        raise ValueError("AGC must be webrtc or 0")
+    from roomkit_providers.pipeline.agc import WebRTCAGCProvider
+
+    logger.info("AGC enabled (WebRTC AGC2)")
+    return WebRTCAGCProvider()
 
 
 # ---------------------------------------------------------------------------
@@ -141,13 +154,13 @@ def build_denoiser(sample_rate: int = 16000, *, default: str = "0") -> object | 
 
     if mode == "webrtc":
         try:
-            from roomkit.voice.pipeline.denoiser import WebRTCNoiseSuppressorProvider
+            from roomkit_providers.pipeline.denoiser import WebRTCNoiseSuppressorProvider
 
             denoiser = WebRTCNoiseSuppressorProvider(sample_rate=sample_rate)
             logger.info("Denoiser enabled (WebRTC NS)")
             return denoiser
         except ImportError:
-            logger.warning("aec-audio-processing not installed — denoiser disabled")
+            logger.warning("Install roomkit-providers[webrtc-aec] for WebRTC noise suppression")
             return None
 
     if mode in ("sherpa", "dpdfnet"):
@@ -158,17 +171,19 @@ def build_denoiser(sample_rate: int = 16000, *, default: str = "0") -> object | 
             local_model = "dpdfnet2-48khz-hr"
         else:
             local_model = "dpdfnet2"
-        model = os.environ.get("DENOISE_MODEL") or local_model
+        manual_model = os.environ.get("DENOISE_MODEL")
+        if not manual_model:
+            require_local_models(local_model)
+        model = manual_model or local_model
         try:
-            from roomkit.voice.pipeline.denoiser import (
+            from roomkit_providers.pipeline.denoiser import (
                 SherpaOnnxDenoiserConfig,
                 SherpaOnnxDenoiserProvider,
             )
 
-            if "DENOISE_MODEL" in os.environ:
+            if manual_model:
                 config = SherpaOnnxDenoiserConfig(model_type=model_type, model=model)
             else:
-                require_local_models(local_model)
                 config = SherpaOnnxDenoiserConfig.from_local_model(local_model)
             denoiser = SherpaOnnxDenoiserProvider(config)
         except (ImportError, ValueError) as exc:
@@ -189,7 +204,7 @@ def build_denoiser(sample_rate: int = 16000, *, default: str = "0") -> object | 
 
     if mode == "rnnoise":
         try:
-            from roomkit.voice.pipeline.denoiser import RNNoiseDenoiserProvider
+            from roomkit_providers.pipeline.denoiser import RNNoiseDenoiserProvider
 
             denoiser = RNNoiseDenoiserProvider(sample_rate=sample_rate)
             logger.info("Denoiser enabled (RNNoise)")
@@ -235,8 +250,8 @@ def build_vad(sample_rate: int = 24000, *, default: str = "energy") -> object | 
     ``ten-vad``); ``VAD_MODEL`` sets a model file instead.
 
     * ``energy`` / ``1`` — Energy-based VAD (no dependencies)
-    * ``silero`` — Silero VAD via sherpa-onnx (``pip install roomkit[sherpa-onnx]``)
-    * ``ten`` — TEN-VAD via sherpa-onnx (``pip install roomkit[sherpa-onnx]``)
+    * ``silero`` — Silero VAD via sherpa-onnx (``pip install "roomkit-providers[sherpa-pipeline]>=0.14.0"``)
+    * ``ten`` — TEN-VAD via sherpa-onnx (``pip install "roomkit-providers[sherpa-pipeline]>=0.14.0"``)
     * ``0`` — disabled
 
     Returns the provider instance or ``None``.
@@ -254,22 +269,25 @@ def build_vad(sample_rate: int = 24000, *, default: str = "energy") -> object | 
         return EnergyVADProvider()
 
     if mode in ("silero", "ten"):
+        model_file = os.environ.get("VAD_MODEL")
+        local_model = f"{mode}-vad"
+        if not model_file:
+            require_local_models(local_model)
         try:
-            from roomkit.voice.pipeline.vad import SherpaOnnxVADConfig, SherpaOnnxVADProvider
+            from roomkit_providers.pipeline.vad import SherpaOnnxVADConfig, SherpaOnnxVADProvider
 
-            model_file = os.environ.get("VAD_MODEL")
             if model_file:
                 config = SherpaOnnxVADConfig(
                     model=model_file, model_type=mode, sample_rate=sample_rate
                 )
             else:
-                local_model = f"{mode}-vad"
-                require_local_models(local_model)
                 config = SherpaOnnxVADConfig.from_local_model(local_model, sample_rate=sample_rate)
             logger.info("VAD enabled (sherpa-onnx %s, model=%s)", mode, config.model)
             return SherpaOnnxVADProvider(config)
         except ImportError:
-            logger.warning("sherpa-onnx not installed — falling back to energy VAD")
+            logger.warning(
+                "Install roomkit-providers[sherpa-pipeline] for Sherpa VAD, using energy VAD"
+            )
             from roomkit.voice.pipeline.vad import EnergyVADProvider
 
             logger.info("VAD enabled (Energy-based, fallback)")
@@ -329,7 +347,7 @@ def build_turn_detector(*, default: str = "0") -> object | None:
     ``TURN_THRESHOLD`` sets the completion probability threshold (default ``0.5``).
 
     * ``smart-turn`` / ``1`` — pipecat-ai/smart-turn ONNX model
-      (``pip install roomkit[smart-turn]``)
+      (``pip install "roomkit-providers[smart-turn]>=0.14.0"``)
     * ``0`` — disabled
 
     Returns the detector instance or ``None``.
@@ -342,14 +360,15 @@ def build_turn_detector(*, default: str = "0") -> object | None:
 
     if mode == "smart-turn":
         model_file = os.environ.get("TURN_MODEL")
+        if not model_file:
+            require_local_models("smart-turn-v3.2-cpu")
         threshold = float(os.environ.get("TURN_THRESHOLD", "0.5"))
         try:
-            from roomkit.voice.pipeline.turn import SmartTurnConfig, SmartTurnDetector
+            from roomkit_providers.pipeline.turn import SmartTurnConfig, SmartTurnDetector
 
             if model_file:
                 config = SmartTurnConfig(model_path=model_file, threshold=threshold)
             else:
-                require_local_models("smart-turn-v3.2-cpu")
                 config = SmartTurnConfig.from_local_model(
                     "smart-turn-v3.2-cpu", threshold=threshold
                 )

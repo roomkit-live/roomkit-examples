@@ -11,7 +11,7 @@ binding it to another interface (MJPEG_HOST=0.0.0.0) shows your webcam
 to anyone who can reach that address.
 
 Requires:
-    pip install "roomkit[local-video,local-audio,sherpa-onnx]" "roomkit-providers>=0.9.0"
+    pip install "roomkit[local-video,local-audio]" "roomkit-providers[sherpa-pipeline]>=0.14.0"
 
 Models (download once, while online):
     python -m roomkit.local_models download ten-vad
@@ -43,9 +43,10 @@ from roomkit.video import VideoFrame, VideoPipelineConfig, get_local_video_backe
 from roomkit.video.pipeline.filter import FilterContext, VideoFilterProvider
 from roomkit.video.pipeline.overlay import Overlay, OverlayPosition, SubtitleManager
 from roomkit.voice.backends import LocalAudioBackend
-from roomkit.voice.pipeline import AudioPipelineConfig, SherpaOnnxVADConfig, SherpaOnnxVADProvider
-from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
+from roomkit.voice.pipeline import AudioPipelineConfig
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
+from roomkit_providers.pipeline.vad import SherpaOnnxVADConfig, SherpaOnnxVADProvider
+from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
 
 from shared import require_local_models, setup_logging, wait_for_stop
 from shared.chat import ChatClients, with_chat_clients

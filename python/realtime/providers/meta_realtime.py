@@ -11,9 +11,9 @@ from pydantic import SecretStr
 from roomkit import RealtimeVoiceChannel, RoomKit
 from roomkit.voice import VoiceSession
 from roomkit.voice.backends import LocalAudioBackend
-from roomkit.voice.pipeline.aec import WebRTCAECProvider
 from roomkit.voice.realtime import AIProviderReasoningBackend
 from roomkit_providers.llm.meta import Meta, MetaConfig
+from roomkit_providers.pipeline.aec import WebRTCAECProvider
 from roomkit_providers.realtime.meta import MetaRealtimeConfig, MetaRealtimeProvider
 
 from shared.chat import ChatClients, with_chat_clients
@@ -78,7 +78,9 @@ def local_audio(*, half_duplex: bool) -> LocalAudioBackend:
         try:
             aec = WebRTCAECProvider(sample_rate=SAMPLE_RATE)
         except ImportError:
-            print("WebRTC AEC unavailable. Install 'roomkit[webrtc-aec]' to enable interruptions.")
+            print(
+                "WebRTC AEC unavailable. Install roomkit-providers[webrtc-aec] to enable interruptions."
+            )
     transport = LocalAudioBackend(
         input_sample_rate=SAMPLE_RATE,
         output_sample_rate=SAMPLE_RATE,

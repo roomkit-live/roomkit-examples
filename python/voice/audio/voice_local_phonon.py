@@ -5,7 +5,7 @@ Everything runs on this machine, microphone included:
   - a local LLM that RoomKit runs itself through llama.cpp (or Ollama)
   - Gradium's Phonon, a 40M-parameter French TTS, on the CPU through its Rust runtime
 
-    Mic → [AEC] → VAD → sherpa-onnx STT (fr) → local LLM → [StripEmoji] → Phonon (fr) → Speaker
+    Mic → [AEC] → [AGC] → VAD → sherpa-onnx STT (fr) → local LLM → [StripEmoji] → Phonon (fr) → Speaker
 
 Requirements:
     Nothing to run beside it: the LLM, Qwen3-4B-Instruct (Q4_K_M), is downloaded
@@ -68,6 +68,7 @@ Environment variables:
     VAD_THRESHOLD       Speech probability threshold 0-1 (default: 0.5)
 
     --- Audio ---
+    AGC                 Adaptive microphone gain: webrtc | 0 (default: 0)
     AEC                 Echo cancellation: webrtc | speex | 0 (default: webrtc)
 
     --- Other ---
@@ -93,15 +94,17 @@ from roomkit import (
 )
 from roomkit.providers.ai import AIProvider
 from roomkit.voice.backends import LocalAudioBackend
-from roomkit.voice.pipeline import AudioPipelineConfig, SherpaOnnxVADConfig, SherpaOnnxVADProvider
+from roomkit.voice.pipeline import AudioPipelineConfig
 from roomkit.voice.tts import StripEmoji
 from roomkit_providers.llm.llamacpp import LlamaCpp, LlamaCppConfig
 from roomkit_providers.llm.ollama import Ollama, OllamaConfig
+from roomkit_providers.pipeline.vad import SherpaOnnxVADConfig, SherpaOnnxVADProvider
 from roomkit_providers.stt.sherpa_onnx import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
 from roomkit_providers.tts.phonon import PhononTTSConfig, PhononTTSProvider
 
 from shared import (
     build_aec,
+    build_agc,
     build_interruption,
     build_turn_detector,
     enable_voice_debug,
@@ -220,7 +223,7 @@ async def main() -> None:
         backend=backend,
         # No aec= here: the backend feeds the echo reference itself and
         # reports NATIVE_AEC, so a pipeline copy would never run.
-        pipeline=AudioPipelineConfig(vad=vad, turn_detector=turn_detector),
+        pipeline=AudioPipelineConfig(agc=build_agc(), vad=vad, turn_detector=turn_detector),
         # The LLM adds emoji despite the prompt; spoken, they sound wrong.
         tts_filter=StripEmoji(),
         interruption=build_interruption(),

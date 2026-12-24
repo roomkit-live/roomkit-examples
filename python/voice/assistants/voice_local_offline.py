@@ -9,7 +9,7 @@ knows their files, pinned to their SHA-256, and downloads them once.
     Mic → RNNoise → TEN-VAD → zipformer STT → Smart Turn → SmolLM2 → Kokoro → Speaker
 
 Requirements:
-    pip install "roomkit[sherpa-onnx,smart-turn,rnnoise,local-audio]" "roomkit-providers[sherpa-onnx]>=0.11.0"
+    pip install "roomkit[local-audio]" "roomkit-providers[sherpa-pipeline,smart-turn,rnnoise]>=0.14.0"
 
 Once, while online (about 220 MB):
     python -m roomkit.local_models download \\
@@ -42,14 +42,11 @@ import os
 
 from roomkit import Agent, ChannelCategory, HookResult, HookTrigger, RoomKit, VoiceChannel
 from roomkit.voice.backends import LocalAudioBackend
-from roomkit.voice.pipeline import (
-    AudioPipelineConfig,
-    RNNoiseDenoiserProvider,
-    SherpaOnnxVADConfig,
-    SherpaOnnxVADProvider,
-)
-from roomkit.voice.pipeline.turn import SmartTurnConfig, SmartTurnDetector
+from roomkit.voice.pipeline import AudioPipelineConfig
 from roomkit_providers.llm.llamacpp import LlamaCpp, LlamaCppConfig
+from roomkit_providers.pipeline.denoiser import RNNoiseDenoiserProvider
+from roomkit_providers.pipeline.turn import SmartTurnConfig, SmartTurnDetector
+from roomkit_providers.pipeline.vad import SherpaOnnxVADConfig, SherpaOnnxVADProvider
 from roomkit_providers.stt.sherpa_onnx import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
 from roomkit_providers.tts.sherpa_onnx import SherpaOnnxTTSConfig, SherpaOnnxTTSProvider
 

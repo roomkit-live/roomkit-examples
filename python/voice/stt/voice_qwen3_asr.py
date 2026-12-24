@@ -63,8 +63,9 @@ from roomkit import (
     VoiceChannel,
 )
 from roomkit.voice.backends import LocalAudioBackend
-from roomkit.voice.pipeline import AudioPipelineConfig, SherpaOnnxVADConfig, SherpaOnnxVADProvider
+from roomkit.voice.pipeline import AudioPipelineConfig
 from roomkit_providers.llm.vllm import VLLM, VLLMConfig
+from roomkit_providers.pipeline.vad import SherpaOnnxVADConfig, SherpaOnnxVADProvider
 from roomkit_providers.stt.sherpa_onnx import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
 
 from shared import (

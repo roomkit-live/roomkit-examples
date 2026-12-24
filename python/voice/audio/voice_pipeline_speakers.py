@@ -24,7 +24,7 @@ The stage's label is the enrolled name, and the default ``sender_name`` would
 read "Speaker Sylvain": an ``ON_TRANSCRIPTION`` hook carries the name as is.
 
 Requires:
-    pip install 'roomkit[local-audio,sherpa-onnx]' 'roomkit-providers>=0.8.0'
+    pip install "roomkit[local-audio]" "roomkit-providers[sherpa-pipeline]>=0.14.0"
     A speaker embedding model, e.g. NeMo TitaNet or 3D-Speaker, from
     https://github.com/k2-fsa/sherpa-onnx/releases/tag/speaker-recongition-models
 

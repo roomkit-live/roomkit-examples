@@ -62,7 +62,9 @@ async def test_microphone_example_starts_and_closes_a_prism_session(
         assert sample_rate == 16000
         return canceller
 
-    monkeypatch.setattr("roomkit.voice.pipeline.aec.WebRTCAECProvider", webrtc_aec)
+    if aec_mode != "0":
+        aec = pytest.importorskip("roomkit_providers.pipeline.aec")
+        monkeypatch.setattr(aec, "WebRTCAECProvider", webrtc_aec)
     captured = asyncio.Event()
     sessions: list[VoiceSession] = []
 

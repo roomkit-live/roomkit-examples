@@ -10,7 +10,7 @@ Until the phrase is heard, no audio leaves the computer. The detector uses about
 6 % of one core.
 
 Requirements:
-    pip install roomkit[realtime-gemini,local-audio,sherpa-onnx]
+    pip install "roomkit[realtime-gemini,local-audio]" "roomkit-providers[sherpa-pipeline]>=0.14.0"
     python -m roomkit.local_models download zipformer-fr-kroko-2025-08-06
     (the weights are for noncommercial use)
 

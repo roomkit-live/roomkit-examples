@@ -10,7 +10,7 @@ Supported VAD models:
   - Silero VAD: widely used, slightly heavier
 
 Prerequisites:
-    pip install roomkit[local-audio,sherpa-onnx]
+    pip install "roomkit[local-audio]" "roomkit-providers[sherpa-pipeline]>=0.14.0"
 
 Models (download once, while online):
     python -m roomkit.local_models download ten-vad gtcrn-simple
@@ -43,9 +43,10 @@ import os
 from roomkit import AIChannel, ChannelCategory, HookExecution, HookTrigger, RoomKit, VoiceChannel
 from roomkit.providers.ai import MockAIProvider
 from roomkit.voice.backends import LocalAudioBackend
-from roomkit.voice.pipeline import AudioPipelineConfig, SherpaOnnxVADConfig, SherpaOnnxVADProvider
+from roomkit.voice.pipeline import AudioPipelineConfig
 from roomkit.voice.stt import MockSTTProvider
 from roomkit.voice.tts import MockTTSProvider
+from roomkit_providers.pipeline.vad import SherpaOnnxVADConfig, SherpaOnnxVADProvider
 
 from shared import (
     env_bool,
@@ -92,7 +93,10 @@ async def main() -> None:
     # --- Denoiser (optional, GTCRN via sherpa-onnx) ----------------------------
     denoiser = None
     if denoise:
-        from roomkit.voice.pipeline import SherpaOnnxDenoiserConfig, SherpaOnnxDenoiserProvider
+        from roomkit_providers.pipeline.denoiser import (
+            SherpaOnnxDenoiserConfig,
+            SherpaOnnxDenoiserProvider,
+        )
 
         denoiser = SherpaOnnxDenoiserProvider(
             SherpaOnnxDenoiserConfig.from_local_model("gtcrn-simple")

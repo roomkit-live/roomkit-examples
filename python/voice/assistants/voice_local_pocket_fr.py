@@ -6,7 +6,7 @@ Everything runs on this machine, microphone included:
   - optional tools from an MCP server started as a command (stdio)
   - Kyutai / Gradium's Pocket TTS, French CPU export
 
-    Mic → [AEC] → VAD → sherpa-onnx STT (fr) → local LLM (+ MCP tools) → [StripEmoji] → Pocket TTS (fr) → Speaker
+    Mic → [AEC] → [AGC] → VAD → sherpa-onnx STT (fr) → local LLM (+ MCP tools) → [StripEmoji] → Pocket TTS (fr) → Speaker
 
 Requirements:
     Nothing to run beside it: the LLM, Qwen3-4B-Instruct (Q4_K_M), is downloaded
@@ -93,6 +93,7 @@ Environment variables:
     POCKET_VOICE        Prepared voice in that export (default: estelle)
 
     --- Audio ---
+    AGC                 Adaptive microphone gain: webrtc | 0 (default: 0)
     AEC                 Echo cancellation: webrtc | speex | 0 (default: webrtc)
     MUTE_MIC            Mute the mic while the assistant speaks: 1 | 0
                         (default: 0 with AEC). Muting disables barge-in.
@@ -122,21 +123,17 @@ from roomkit.local_models import is_downloaded
 from roomkit.providers.ai import AIProvider
 from roomkit.tools import MCPToolProvider
 from roomkit.voice.backends import LocalAudioBackend
-from roomkit.voice.pipeline import (
-    AECProvider,
-    AudioPipelineConfig,
-    PipelineDebugTaps,
-    SherpaOnnxVADConfig,
-    SherpaOnnxVADProvider,
-)
-from roomkit.voice.pipeline.turn import SmartTurnConfig, SmartTurnDetector
+from roomkit.voice.pipeline import AECProvider, AudioPipelineConfig, PipelineDebugTaps
 from roomkit.voice.tts import StripEmoji
 from roomkit_providers.llm.llamacpp import LlamaCpp, LlamaCppConfig
 from roomkit_providers.llm.ollama import Ollama, OllamaConfig
+from roomkit_providers.pipeline.turn import SmartTurnConfig, SmartTurnDetector
+from roomkit_providers.pipeline.vad import SherpaOnnxVADConfig, SherpaOnnxVADProvider
 from roomkit_providers.stt.sherpa_onnx import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
 from roomkit_providers.tts.pocket import PocketTTSConfig, PocketTTSProvider
 
 from shared import (
+    build_agc,
     build_interruption,
     enable_voice_debug,
     log_tool_call,
@@ -246,11 +243,11 @@ def build_debug_taps() -> PipelineDebugTaps | None:
 def build_aec() -> AECProvider | None:
     mode = os.environ.get("AEC", "webrtc").lower()
     if mode in ("1", "webrtc"):
-        from roomkit.voice.pipeline.aec import WebRTCAECProvider
+        from roomkit_providers.pipeline.aec import WebRTCAECProvider
 
         return WebRTCAECProvider(sample_rate=MIC_RATE)
     if mode == "speex":
-        from roomkit.voice.pipeline import SpeexAECProvider
+        from roomkit_providers.pipeline.aec import SpeexAECProvider
 
         frame = MIC_RATE * BLOCK_MS // 1000
         return SpeexAECProvider(frame_size=frame, filter_length=frame * 10, sample_rate=MIC_RATE)
@@ -343,6 +340,7 @@ async def run(stack: AsyncExitStack) -> None:
         # No aec= here: the backend feeds the echo reference itself and
         # reports NATIVE_AEC, so a pipeline copy would never run.
         pipeline=AudioPipelineConfig(
+            agc=build_agc(),
             vad=vad,
             turn_detector=turn_detector,
             turn_incomplete_wait_ms=float(os.environ.get("TURN_WAIT_MS", "1500")),

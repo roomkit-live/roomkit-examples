@@ -20,7 +20,7 @@ How it works:
      Accumulated audio and text are combined when the turn completes.
 
 Requirements:
-    pip install "roomkit[local-audio,sherpa-onnx,smart-turn]" "roomkit-providers[sherpa-onnx]>=0.11.0"
+    pip install "roomkit[local-audio]" "roomkit-providers[sherpa-pipeline,smart-turn]>=0.14.0"
 
 Models (download once, while online):
     python -m roomkit.local_models download \\
@@ -75,9 +75,10 @@ from roomkit import (
     VoiceChannel,
 )
 from roomkit.voice.backends import LocalAudioBackend
-from roomkit.voice.pipeline import AudioPipelineConfig, SherpaOnnxVADConfig, SherpaOnnxVADProvider
-from roomkit.voice.pipeline.turn import SmartTurnConfig, SmartTurnDetector
+from roomkit.voice.pipeline import AudioPipelineConfig
 from roomkit_providers.llm.vllm import VLLM, VLLMConfig
+from roomkit_providers.pipeline.turn import SmartTurnConfig, SmartTurnDetector
+from roomkit_providers.pipeline.vad import SherpaOnnxVADConfig, SherpaOnnxVADProvider
 from roomkit_providers.stt.sherpa_onnx import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
 
 from shared import (

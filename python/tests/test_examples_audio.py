@@ -10,7 +10,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 from roomkit.local_models import find_local_model
 
-from shared.audio import build_denoiser, build_turn_detector, build_vad
+from shared.audio import build_agc, build_denoiser, build_turn_detector, build_vad
 
 
 def _downloaded(monkeypatch: pytest.MonkeyPatch, root: Path, *names: str) -> Path:
@@ -78,13 +78,14 @@ def test_webrtc_denoiser_factory_constructs_before_logging_enabled(
     monkeypatch,
     caplog,
 ) -> None:
+    pytest.importorskip("roomkit_providers.pipeline")
     monkeypatch.delenv("DENOISE", raising=False)
     denoiser = MagicMock()
     constructor = MagicMock(return_value=denoiser)
 
     with (
         patch(
-            "roomkit.voice.pipeline.denoiser.WebRTCNoiseSuppressorProvider",
+            "roomkit_providers.pipeline.denoiser.WebRTCNoiseSuppressorProvider",
             constructor,
         ),
         caplog.at_level(logging.INFO, logger="shared.audio"),
@@ -100,11 +101,12 @@ def test_failed_denoiser_initialization_is_not_logged_as_enabled(
     monkeypatch,
     caplog,
 ) -> None:
+    pytest.importorskip("roomkit_providers.pipeline")
     monkeypatch.setenv("DENOISE", "rnnoise")
 
     with (
         patch(
-            "roomkit.voice.pipeline.denoiser.RNNoiseDenoiserProvider",
+            "roomkit_providers.pipeline.denoiser.RNNoiseDenoiserProvider",
             side_effect=ImportError("librnnoise missing"),
         ),
         caplog.at_level(logging.INFO, logger="shared.audio"),
@@ -117,6 +119,7 @@ def test_failed_denoiser_initialization_is_not_logged_as_enabled(
 
 
 def test_dpdfnet_mode_builds_a_dpdfnet_denoiser(monkeypatch, caplog, tmp_path) -> None:
+    pytest.importorskip("roomkit_providers.pipeline")
     monkeypatch.setenv("DENOISE", "dpdfnet")
     monkeypatch.delenv("DENOISE_MODEL", raising=False)
     root = _downloaded(monkeypatch, tmp_path, "dpdfnet2")
@@ -125,7 +128,7 @@ def test_dpdfnet_mode_builds_a_dpdfnet_denoiser(monkeypatch, caplog, tmp_path) -
 
     with (
         patch(
-            "roomkit.voice.pipeline.denoiser.SherpaOnnxDenoiserProvider",
+            "roomkit_providers.pipeline.denoiser.SherpaOnnxDenoiserProvider",
             constructor,
         ),
         caplog.at_level(logging.INFO, logger="shared.audio"),
@@ -142,6 +145,7 @@ def test_dpdfnet_mode_builds_a_dpdfnet_denoiser(monkeypatch, caplog, tmp_path) -
 def test_dpdfnet_is_left_out_at_a_rate_its_model_does_not_run(
     monkeypatch, caplog, tmp_path
 ) -> None:
+    pytest.importorskip("roomkit_providers.pipeline")
     """At 24 kHz a 16 kHz DPDFNet passed the audio through, logged as enabled."""
     monkeypatch.setenv("DENOISE", "dpdfnet")
     monkeypatch.delenv("DENOISE_MODEL", raising=False)
@@ -151,7 +155,7 @@ def test_dpdfnet_is_left_out_at_a_rate_its_model_does_not_run(
 
     with (
         patch(
-            "roomkit.voice.pipeline.denoiser.SherpaOnnxDenoiserProvider",
+            "roomkit_providers.pipeline.denoiser.SherpaOnnxDenoiserProvider",
             constructor,
         ),
         caplog.at_level(logging.INFO, logger="shared.audio"),
@@ -164,13 +168,14 @@ def test_dpdfnet_is_left_out_at_a_rate_its_model_does_not_run(
 
 
 def test_dpdfnet_takes_the_48khz_model_on_a_48khz_pipeline(monkeypatch, tmp_path) -> None:
+    pytest.importorskip("roomkit_providers.pipeline")
     monkeypatch.setenv("DENOISE", "dpdfnet")
     monkeypatch.delenv("DENOISE_MODEL", raising=False)
     root = _downloaded(monkeypatch, tmp_path, "dpdfnet2-48khz-hr")
     constructor = MagicMock()
     constructor.return_value.model_sample_rate = 48000
 
-    with patch("roomkit.voice.pipeline.denoiser.SherpaOnnxDenoiserProvider", constructor):
+    with patch("roomkit_providers.pipeline.denoiser.SherpaOnnxDenoiserProvider", constructor):
         result = build_denoiser(48000)
 
     assert result is constructor.return_value
@@ -179,40 +184,50 @@ def test_dpdfnet_takes_the_48khz_model_on_a_48khz_pipeline(monkeypatch, tmp_path
 
 
 def test_a_denoiser_model_file_overrides_the_local_model(monkeypatch, tmp_path) -> None:
+    pytest.importorskip("roomkit_providers.pipeline")
     monkeypatch.setenv("DENOISE", "sherpa")
     monkeypatch.setenv("DENOISE_MODEL", "/models/my_gtcrn.onnx")
     monkeypatch.setenv("ROOMKIT_MODELS_DIR", str(tmp_path))  # empty: never consulted
     constructor = MagicMock()
 
-    with patch("roomkit.voice.pipeline.denoiser.SherpaOnnxDenoiserProvider", constructor):
+    with patch("roomkit_providers.pipeline.denoiser.SherpaOnnxDenoiserProvider", constructor):
         build_denoiser(16000)
 
     assert constructor.call_args.args[0].model == "/models/my_gtcrn.onnx"
 
 
+@pytest.mark.parametrize(
+    ("stage", "mode", "model"),
+    [
+        ("DENOISE", "sherpa", "gtcrn-simple"),
+        ("VAD", "ten", "ten-vad"),
+        ("TURN", "1", "smart-turn-v3.2-cpu"),
+    ],
+)
 def test_a_missing_local_model_exits_with_the_download_command(
-    monkeypatch, caplog, tmp_path
+    monkeypatch, caplog, tmp_path, stage, mode, model
 ) -> None:
-    monkeypatch.setenv("DENOISE", "sherpa")
-    monkeypatch.delenv("DENOISE_MODEL", raising=False)
+    monkeypatch.setenv("TURN_DETECTOR" if stage == "TURN" else stage, mode)
+    monkeypatch.delenv(f"{stage}_MODEL", raising=False)
     monkeypatch.setenv("ROOMKIT_MODELS_DIR", str(tmp_path))
-
+    build = {"DENOISE": build_denoiser, "VAD": build_vad, "TURN": build_turn_detector}[stage]
     with pytest.raises(SystemExit) as excinfo, caplog.at_level(logging.ERROR):
-        build_denoiser(16000)
+        build()
 
     assert excinfo.value.code == 1
-    assert "python -m roomkit.local_models download gtcrn-simple" in caplog.text
+    assert f"python -m roomkit.local_models download {model}" in caplog.text
 
 
 @pytest.mark.parametrize("mode", ["ten", "silero"])
 def test_sherpa_vad_runs_its_local_model(monkeypatch, tmp_path, mode: str) -> None:
+    pytest.importorskip("roomkit_providers.pipeline")
     """VAD=ten|silero once built a config with no model file at all."""
     monkeypatch.setenv("VAD", mode)
     monkeypatch.delenv("VAD_MODEL", raising=False)
     root = _downloaded(monkeypatch, tmp_path, f"{mode}-vad")
     constructor = MagicMock()
 
-    with patch("roomkit.voice.pipeline.vad.SherpaOnnxVADProvider", constructor):
+    with patch("roomkit_providers.pipeline.vad.SherpaOnnxVADProvider", constructor):
         build_vad(16000)
 
     config = constructor.call_args.args[0]
@@ -222,15 +237,32 @@ def test_sherpa_vad_runs_its_local_model(monkeypatch, tmp_path, mode: str) -> No
 
 
 def test_turn_detector_runs_the_local_smart_turn(monkeypatch, tmp_path) -> None:
+    pytest.importorskip("roomkit_providers.pipeline")
     monkeypatch.setenv("TURN_DETECTOR", "1")
     monkeypatch.setenv("TURN_THRESHOLD", "0.7")
     monkeypatch.delenv("TURN_MODEL", raising=False)
     root = _downloaded(monkeypatch, tmp_path, "smart-turn-v3.2-cpu")
     constructor = MagicMock()
 
-    with patch("roomkit.voice.pipeline.turn.SmartTurnDetector", constructor):
+    with patch("roomkit_providers.pipeline.turn.SmartTurnDetector", constructor):
         build_turn_detector()
 
     config = constructor.call_args.args[0]
     assert config.model_path == str(root / "smart-turn-v3.2-cpu" / "smart-turn-v3.2-cpu.onnx")
     assert config.threshold == 0.7
+
+
+def test_native_gain_is_opt_in(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("AGC", raising=False)
+    assert build_agc() is None
+    monkeypatch.setenv("AGC", "invalid")
+    with pytest.raises(ValueError, match="AGC"):
+        build_agc()
+
+
+def test_native_gain_uses_webrtc(monkeypatch: pytest.MonkeyPatch) -> None:
+    agc = pytest.importorskip("roomkit_providers.pipeline.agc")
+    monkeypatch.setenv("AGC", "webrtc")
+    provider = build_agc()
+    assert isinstance(provider, agc.WebRTCAGCProvider)
+    provider.close()

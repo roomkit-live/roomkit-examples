@@ -17,7 +17,7 @@ answers both providers with the same key. MAI-Transcribe-2-Streaming must be
 deployed on it (Foundry portal: Build, Models, Deploy a base model).
 
 Requirements:
-    pip install 'roomkit[azure-speech,local-audio]' 'roomkit-providers>=0.13.0' aec-audio-processing
+    pip install 'roomkit[azure-speech,local-audio]' "roomkit-providers[webrtc-aec]>=0.14.0"
 
 Environment variables:
     ANTHROPIC_API_KEY     (required) Anthropic API key

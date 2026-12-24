@@ -102,13 +102,7 @@ from roomkit import (
 from roomkit.local_models import is_downloaded
 from roomkit.providers.ai import AIProvider
 from roomkit.voice.backends import LocalAudioBackend
-from roomkit.voice.pipeline import (
-    AECProvider,
-    AudioPipelineConfig,
-    SherpaOnnxVADConfig,
-    SherpaOnnxVADProvider,
-)
-from roomkit.voice.pipeline.turn import SmartTurnConfig, SmartTurnDetector
+from roomkit.voice.pipeline import AECProvider, AudioPipelineConfig
 from roomkit.voice.tts import (
     StripBrackets,
     StripEmoji,
@@ -117,6 +111,8 @@ from roomkit.voice.tts import (
 )
 from roomkit_providers.llm.llamacpp import LlamaCpp, LlamaCppConfig
 from roomkit_providers.llm.ollama import Ollama, OllamaConfig
+from roomkit_providers.pipeline.turn import SmartTurnConfig, SmartTurnDetector
+from roomkit_providers.pipeline.vad import SherpaOnnxVADConfig, SherpaOnnxVADProvider
 from roomkit_providers.stt.sherpa_onnx import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
 from roomkit_providers.tts.vui import VUI_TAGS, VuiTTSConfig, VuiTTSProvider, VuiVoice
 
@@ -216,11 +212,11 @@ async def start_llm(provider: AIProvider) -> None:
 def build_aec() -> AECProvider | None:
     mode = os.environ.get("AEC", "webrtc").lower()
     if mode in ("1", "webrtc"):
-        from roomkit.voice.pipeline.aec import WebRTCAECProvider
+        from roomkit_providers.pipeline.aec import WebRTCAECProvider
 
         return WebRTCAECProvider(sample_rate=MIC_RATE)
     if mode == "speex":
-        from roomkit.voice.pipeline import SpeexAECProvider
+        from roomkit_providers.pipeline.aec import SpeexAECProvider
 
         frame = MIC_RATE * BLOCK_MS // 1000
         return SpeexAECProvider(frame_size=frame, filter_length=frame * 10, sample_rate=MIC_RATE)

@@ -14,7 +14,7 @@ for a lookup the agent should make without a round-trip through your process —
 see the commented block below.
 
 Requirements:
-    pip install roomkit[realtime-deepgram,local-audio,webrtc-aec]
+    pip install "roomkit[realtime-deepgram,local-audio]" "roomkit-providers[webrtc-aec]>=0.14.0"
 
 Run with:
     DEEPGRAM_API_KEY=... uv run --locked --extra realtime-deepgram --extra local-audio --extra webrtc-aec python -m realtime.realtime_deepgram_tools

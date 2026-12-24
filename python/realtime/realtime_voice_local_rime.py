@@ -1,6 +1,6 @@
 """Talk to Rime Prism using a local microphone and speakers (English).
 
-Install: pip install 'roomkit[rime,local-audio,webrtc-aec,console]'
+Install: pip install "roomkit[rime,local-audio,console]" "roomkit-providers[webrtc-aec]>=0.14.0"
 Run: RIME_API_KEY=... uv run --locked --extra rime --extra local-audio --extra webrtc-aec --extra console python -m realtime.realtime_voice_local_rime
 
 Optional: RIME_VOICE=astra|aurora|brando|wawona, SYSTEM_PROMPT='...'.

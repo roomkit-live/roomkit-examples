@@ -19,7 +19,7 @@ The native STT client uses Gradium's inactivity predictions to confirm
 the end of each turn. No local VAD is needed.
 
 Requirements:
-    pip install "roomkit[local-audio,gradium,webrtc-aec]" "roomkit-providers>=0.10.0"
+    pip install "roomkit[local-audio,gradium]" "roomkit-providers[webrtc-aec]>=0.14.0"
     System (optional): libspeexdsp (apt install libspeexdsp1) for Speex AEC
     System (optional): librnnoise (apt install librnnoise0) for the default
                        RNNoise denoiser -- without it the denoiser is skipped
@@ -166,12 +166,12 @@ async def main(clients: ChatClients) -> None:
     aec = None
     aec_mode = os.environ.get("AEC", "webrtc").lower()
     if aec_mode in ("1", "webrtc"):
-        from roomkit.voice.pipeline.aec import WebRTCAECProvider
+        from roomkit_providers.pipeline.aec import WebRTCAECProvider
 
         aec = WebRTCAECProvider(sample_rate=sample_rate)
         logger.info("AEC enabled (WebRTC AEC3)")
     elif aec_mode == "speex":
-        from roomkit.voice.pipeline import SpeexAECProvider
+        from roomkit_providers.pipeline.aec import SpeexAECProvider
 
         aec = SpeexAECProvider(
             frame_size=frame_size,

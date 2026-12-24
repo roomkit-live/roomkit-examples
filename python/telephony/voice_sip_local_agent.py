@@ -15,7 +15,7 @@ on-premise telephony AI.
 Every call joins the ``support`` room.
 
 Requirements:
-    pip install "roomkit[sip,openai,sherpa-onnx]" "roomkit-providers[sherpa-onnx]>=0.11.0"
+    pip install "roomkit[sip,openai]" "roomkit-providers[sherpa-pipeline]>=0.14.0"
     A local LLM server — pick one:
       Ollama:   ollama pull qwen3:8b && ollama serve
       vLLM:     vllm serve Qwen/Qwen3-8B --port 8000
@@ -111,11 +111,10 @@ from roomkit.voice.pipeline import (
     AudioPipelineContract,
     RecordingChannelMode,
     RecordingConfig,
-    SherpaOnnxVADConfig,
-    SherpaOnnxVADProvider,
     WavFileRecorder,
 )
 from roomkit_providers.llm.vllm import VLLM, VLLMConfig
+from roomkit_providers.pipeline.vad import SherpaOnnxVADConfig, SherpaOnnxVADProvider
 from roomkit_providers.stt.sherpa_onnx import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
 
 # ---------------------------------------------------------------------------
@@ -170,7 +169,10 @@ async def main(clients: ChatClients) -> None:
     # --- Denoiser (optional, sherpa-onnx GTCRN) --------------------------
     denoiser = None
     if denoise:
-        from roomkit.voice.pipeline import SherpaOnnxDenoiserConfig, SherpaOnnxDenoiserProvider
+        from roomkit_providers.pipeline.denoiser import (
+            SherpaOnnxDenoiserConfig,
+            SherpaOnnxDenoiserProvider,
+        )
 
         denoiser = SherpaOnnxDenoiserProvider(
             SherpaOnnxDenoiserConfig.from_local_model("gtcrn-simple", provider="cpu")

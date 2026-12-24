@@ -13,7 +13,7 @@ is ready, it's injected into the advisor's context and shared on the next turn.
     SIP Call → VoiceChannel → Triage → Advisor → (background: Insurance lookup)
 
 Requirements:
-    pip install "roomkit[sip,gemini,elevenlabs,sherpa-onnx]" "roomkit-providers>=0.9.0"
+    pip install "roomkit[sip,gemini,elevenlabs]" "roomkit-providers[sherpa-pipeline]>=0.14.0"
 
 Models (download once, while online):
     python -m roomkit.local_models download ten-vad
@@ -60,9 +60,10 @@ from roomkit.memory import SlidingWindowMemory
 from roomkit.orchestration import HandoffMemoryProvider
 from roomkit.tasks import DelegateHandler, build_delegate_tool, setup_delegation
 from roomkit.voice.backends import SIPVoiceBackend
-from roomkit.voice.pipeline import AudioPipelineConfig, SherpaOnnxVADConfig, SherpaOnnxVADProvider
+from roomkit.voice.pipeline import AudioPipelineConfig
 from roomkit.voice.tts import StripInternalTags
 from roomkit_providers.llm.gemini import Gemini, GeminiConfig
+from roomkit_providers.pipeline.vad import SherpaOnnxVADConfig, SherpaOnnxVADProvider
 from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
 from roomkit_providers.tts.elevenlabs import ElevenLabsConfig, ElevenLabsTTSProvider
 

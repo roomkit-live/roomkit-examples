@@ -185,7 +185,7 @@ class Board:
 
 def local_audio():
     from roomkit.voice.backends import LocalAudioBackend
-    from roomkit.voice.pipeline.aec import WebRTCAECProvider
+    from roomkit_providers.pipeline.aec import WebRTCAECProvider
 
     return LocalAudioBackend(
         input_sample_rate=24000,

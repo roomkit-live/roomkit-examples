@@ -5,6 +5,7 @@ from __future__ import annotations
 from .args import existing_directory, non_negative_int
 from .audio import (
     build_aec,
+    build_agc,
     build_debug_taps,
     build_denoiser,
     build_interruption,
@@ -28,6 +29,7 @@ __all__ = [
     "WebSearchTool",
     "auto_select_provider",
     "build_aec",
+    "build_agc",
     "build_debug_taps",
     "build_denoiser",
     "build_interruption",

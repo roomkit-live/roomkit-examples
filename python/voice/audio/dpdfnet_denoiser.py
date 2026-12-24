@@ -34,7 +34,7 @@ file, ``python -m roomkit.local_models download dpdfnet2-48khz-hr`` and pass
 ``--model "$(python -m roomkit.local_models path dpdfnet2-48khz-hr)/dpdfnet2_48khz_hr.onnx"``.
 
 Requires:
-    pip install roomkit[sherpa-onnx]   # sherpa-onnx 1.12.30 or later
+    pip install "roomkit-providers[sherpa-pipeline]>=0.14.0"
 
 Run with:
     uv run --extra sherpa-onnx python -m voice.audio.dpdfnet_denoiser
@@ -51,12 +51,8 @@ from pathlib import Path
 
 import numpy as np
 from roomkit.voice import AudioFrame
-from roomkit.voice.pipeline import (
-    AudioPipeline,
-    AudioPipelineConfig,
-    SherpaOnnxDenoiserConfig,
-    SherpaOnnxDenoiserProvider,
-)
+from roomkit.voice.pipeline import AudioPipeline, AudioPipelineConfig
+from roomkit_providers.pipeline.denoiser import SherpaOnnxDenoiserConfig, SherpaOnnxDenoiserProvider
 
 from shared import require_local_models, setup_logging
 

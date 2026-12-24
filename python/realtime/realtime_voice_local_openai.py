@@ -4,7 +4,7 @@ Talk to GPT Realtime using your system microphone — AI audio plays
 through your speakers.  OpenAI handles turn detection server-side.
 
 Requirements:
-    pip install roomkit[realtime-openai,local-audio,webrtc-aec]
+    pip install "roomkit[realtime-openai,local-audio]" "roomkit-providers[webrtc-aec]>=0.14.0"
 
 Run with:
     OPENAI_API_KEY=... uv run --locked --extra realtime-openai --extra local-audio --extra webrtc-aec python -m realtime.realtime_voice_local_openai
