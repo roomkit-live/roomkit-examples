@@ -29,8 +29,8 @@ from pathlib import Path
 
 from roomkit.voice import AudioChunk, AudioFrame
 from roomkit.voice.pipeline import LinearResamplerProvider
-from roomkit.voice.tts import GeminiTTSConfig, GeminiTTSProvider
 from roomkit_providers.stt.gemini import GeminiTranscribeConfig, GeminiTranscribeProvider
+from roomkit_providers.tts.gemini import GeminiTTSConfig, GeminiTTSProvider
 
 from shared import pcm_from_wav_url, require_env, setup_logging
 

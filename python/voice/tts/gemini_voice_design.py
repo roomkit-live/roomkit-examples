@@ -11,7 +11,7 @@ word. Google checks both; a refusal is raised as ``VoiceConsentError``. The
 cloned voice is not stored (it expires after seven days).
 
 Requirements:
-    pip install roomkit[gemini]
+    pip install roomkit "roomkit-providers>=0.13.0"
 
 Run with:
     GEMINI_API_KEY=... uv run --locked --extra gemini python -m voice.tts.gemini_voice_design
@@ -34,10 +34,9 @@ import tempfile
 from pathlib import Path
 
 from roomkit.voice import VoiceConsentError
-from roomkit.voice.tts import (
+from roomkit_providers.tts.gemini import GeminiTTSConfig, GeminiTTSProvider
+from roomkit_providers.tts.gemini_library import (
     CONSENT_STATEMENTS,
-    GeminiTTSConfig,
-    GeminiTTSProvider,
     GeminiVoiceLibrary,
     GeminiVoiceLibraryConfig,
 )

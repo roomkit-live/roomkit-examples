@@ -6,7 +6,7 @@ play a short support call in one clip (``synthesize_dialogue``), each line with
 its own direction. The WAV is written to a temporary folder.
 
 Requirements:
-    pip install roomkit[gemini]
+    pip install roomkit "roomkit-providers>=0.13.0"
 
 Run with:
     GEMINI_API_KEY=... uv run --locked --extra gemini python -m voice.tts.gemini_tts_voices
@@ -24,7 +24,7 @@ import tempfile
 from pathlib import Path
 
 from roomkit.voice import DialogueTurn, filter_voices
-from roomkit.voice.tts import GeminiTTSConfig, GeminiTTSProvider
+from roomkit_providers.tts.gemini import GeminiTTSConfig, GeminiTTSProvider
 
 from shared import require_env, setup_logging, voice_language
 

@@ -41,8 +41,8 @@ from collections.abc import AsyncIterator
 from pathlib import Path
 
 from roomkit.voice import AudioChunk
-from roomkit.voice.tts import GeminiTTSConfig, GeminiTTSProvider
 from roomkit_providers.stt.meta import MetaSttConfig, MetaSttProvider
+from roomkit_providers.tts.gemini import GeminiTTSConfig, GeminiTTSProvider
 
 from shared import pcm_from_wav_url, require_env, setup_logging
 

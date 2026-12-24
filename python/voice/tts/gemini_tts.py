@@ -21,7 +21,7 @@ turn-taking — use ElevenLabs/Gradium, or Gemini Live's speech-to-speech path,
 for conversation.
 
 Requires:
-    pip install roomkit[gemini]
+    pip install roomkit "roomkit-providers>=0.13.0"
 
 Environment variables:
     GEMINI_API_KEY — Google Gemini API key
@@ -38,7 +38,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from roomkit.voice.tts import GeminiTTSConfig, GeminiTTSProvider
+from roomkit_providers.tts.gemini import GeminiTTSConfig, GeminiTTSProvider
 
 from shared import require_env, wav_bytes
 

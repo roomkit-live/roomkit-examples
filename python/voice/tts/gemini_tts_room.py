@@ -60,7 +60,7 @@ import asyncio
 
 from roomkit import CLIChannel, HookResult, HookTrigger, RoomKit, VoiceChannel
 from roomkit.voice.backends import LocalAudioBackend
-from roomkit.voice.tts import GeminiTTSConfig, GeminiTTSProvider
+from roomkit_providers.tts.gemini import GeminiTTSConfig, GeminiTTSProvider
 
 from shared import require_env
 

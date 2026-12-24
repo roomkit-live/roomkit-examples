@@ -3,19 +3,17 @@
 The same three-response conversation is synthesized twice: once with the
 TTS conversation context, where each request carries the ``request_id`` of
 the responses before it (ElevenLabs request stitching), and once without.
-Both land in WAV files so the two can be compared by ear; the debug log shows
-the stitching arguments each request carried.
+Both land in WAV files so the two can be compared by ear.
 
 Run: ELEVENLABS_API_KEY=... uv run --locked --extra elevenlabs python -m voice.tts.voice_elevenlabs_context
 Writes elevenlabs_with_context.wav and elevenlabs_without_context.wav into a
 fresh temporary directory, logged at the end. Requires
-``pip install roomkit[elevenlabs]``; no audio device needed.
+``pip install roomkit "roomkit-providers>=0.13.0"``; no audio device needed.
 """
 
 from __future__ import annotations
 
 import asyncio
-import logging
 import tempfile
 import wave
 from pathlib import Path
@@ -27,7 +25,6 @@ from roomkit_providers.tts.elevenlabs import ElevenLabsConfig, ElevenLabsTTSProv
 from shared import require_env, setup_logging
 
 logger = setup_logging("voice_elevenlabs_context")
-logging.getLogger("roomkit.voice.tts.elevenlabs").setLevel(logging.DEBUG)
 
 RATE = 24000
 RESPONSES = [
