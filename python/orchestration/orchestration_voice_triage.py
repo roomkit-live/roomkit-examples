@@ -61,9 +61,10 @@ from roomkit.orchestration import HandoffMemoryProvider
 from roomkit.tasks import DelegateHandler, build_delegate_tool, setup_delegation
 from roomkit.voice.backends import SIPVoiceBackend
 from roomkit.voice.pipeline import AudioPipelineConfig, SherpaOnnxVADConfig, SherpaOnnxVADProvider
-from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
-from roomkit.voice.tts import ElevenLabsConfig, ElevenLabsTTSProvider, StripInternalTags
+from roomkit.voice.tts import StripInternalTags
 from roomkit_providers.llm.gemini import Gemini, GeminiConfig
+from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
+from roomkit_providers.tts.elevenlabs import ElevenLabsConfig, ElevenLabsTTSProvider
 
 from shared import (
     require_env,

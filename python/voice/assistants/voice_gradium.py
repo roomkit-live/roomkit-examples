@@ -95,9 +95,9 @@ from roomkit.voice.pipeline import (
     RecordingConfig,
     WavFileRecorder,
 )
-from roomkit.voice.tts import GradiumTTSConfig, GradiumTTSProvider
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 from roomkit_providers.stt.gradium import GradiumSTTConfig, GradiumSTTProvider
+from roomkit_providers.tts.gradium import GradiumTTSConfig, GradiumTTSProvider
 
 from shared import (
     build_denoiser,

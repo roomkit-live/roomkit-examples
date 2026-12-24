@@ -22,7 +22,7 @@ from pathlib import Path
 
 from roomkit import RoomKit, VoiceChannel
 from roomkit.voice.backends import MockVoiceBackend
-from roomkit.voice.tts import ElevenLabsConfig, ElevenLabsTTSProvider
+from roomkit_providers.tts.elevenlabs import ElevenLabsConfig, ElevenLabsTTSProvider
 
 from shared import require_env, setup_logging
 

@@ -123,9 +123,9 @@ from roomkit.voice.pipeline import (
     SherpaOnnxVADProvider,
     WavFileRecorder,
 )
-from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
-from roomkit.voice.tts import ElevenLabsConfig, ElevenLabsTTSProvider
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
+from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
+from roomkit_providers.tts.elevenlabs import ElevenLabsConfig, ElevenLabsTTSProvider
 
 from shared import (
     build_denoiser,

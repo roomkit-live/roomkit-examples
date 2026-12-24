@@ -19,7 +19,7 @@ from contextlib import aclosing
 from pathlib import Path
 
 from roomkit import DialogueTurn
-from roomkit.voice.tts import GradiumTTSConfig, GradiumTTSProvider
+from roomkit_providers.tts.gradium import GradiumTTSConfig, GradiumTTSProvider
 
 logger = logging.getLogger("roomkit.radio_orbite")
 VOICES = {"Chloé": "rIYDMY3dLccdauWA", "Max": "x7b22W95zSLZopBh"}

@@ -47,9 +47,9 @@ from roomkit import (
 )
 from roomkit.video.backends import FastRTCVideoBackend, mount_fastrtc_av
 from roomkit.voice.pipeline import AudioPipelineConfig, EnergyVADProvider
-from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
-from roomkit.voice.tts import ElevenLabsConfig, ElevenLabsTTSProvider
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
+from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
+from roomkit_providers.tts.elevenlabs import ElevenLabsConfig, ElevenLabsTTSProvider
 from roomkit_providers.vision.openai import OpenAIVision, OpenAIVisionConfig
 
 from shared import require_env, setup_logging

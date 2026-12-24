@@ -251,7 +251,7 @@ def build_providers() -> tuple[Any, TTSProvider, list[str]]:
         )
 
     if os.getenv("ELEVENLABS_API_KEY"):
-        from roomkit.voice.tts import ElevenLabsConfig, ElevenLabsTTSProvider
+        from roomkit_providers.tts.elevenlabs import ElevenLabsConfig, ElevenLabsTTSProvider
 
         tts: TTSProvider = ElevenLabsTTSProvider(
             ElevenLabsConfig(

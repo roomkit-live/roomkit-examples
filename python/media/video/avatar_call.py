@@ -72,9 +72,9 @@ from roomkit.video.pipeline.filter import WatermarkFilter
 from roomkit.voice import InterruptionConfig, InterruptionStrategy, VoiceSession
 from roomkit.voice.pipeline import AudioPipelineConfig
 from roomkit.voice.pipeline.aec import WebRTCAECProvider
-from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
-from roomkit.voice.tts import ElevenLabsConfig, ElevenLabsTTSProvider
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
+from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
+from roomkit_providers.tts.elevenlabs import ElevenLabsConfig, ElevenLabsTTSProvider
 
 from shared import env_bool, require_env, setup_logging, voice_language, wait_for_stop
 from shared.chat import ChatClients, with_chat_clients
