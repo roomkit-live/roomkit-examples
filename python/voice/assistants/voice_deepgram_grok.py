@@ -6,7 +6,7 @@ and xAI Grok for text-to-speech:
   Mic -> [Pipeline] -> Deepgram STT -> Claude Haiku -> Grok TTS -> Speaker
 
 Requirements:
-    pip install "roomkit[local-audio,websocket,webrtc-aec]" "roomkit-providers>=0.9.0"
+    pip install "roomkit[local-audio,webrtc-aec]" "roomkit-providers>=0.13.0"
     Optional, for RECORDING_DIR as MP4: pip install roomkit[video]
 
 Environment variables:
@@ -34,7 +34,7 @@ Environment variables:
 
 Run with:
     ANTHROPIC_API_KEY=... DEEPGRAM_API_KEY=... XAI_API_KEY=... \\
-        uv run --locked --extra local-audio --extra providers --extra deepgram --extra websocket --extra webrtc-aec python -m voice.assistants.voice_deepgram_grok
+        uv run --locked --extra local-audio --extra providers --extra deepgram --extra webrtc-aec python -m voice.assistants.voice_deepgram_grok
 
 Press Ctrl+C to stop.
 """
@@ -57,9 +57,9 @@ from roomkit import (
 from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import AudioPipelineConfig, WebRTCNoiseSuppressorProvider
 from roomkit.voice.pipeline.aec import WebRTCAECProvider
-from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
-from roomkit.voice.tts import GrokTTSConfig, GrokTTSProvider
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
+from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
+from roomkit_providers.tts.grok import GrokTTSConfig, GrokTTSProvider
 
 from shared import (
     env_bool,

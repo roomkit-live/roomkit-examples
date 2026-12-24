@@ -14,7 +14,7 @@ extra software and arguments before running an example.
 | [resume_after_cut](assistants/resume_after_cut.py) | An agent that knows it was cut off, and goes on when the person lets it | `uv run --locked python -m voice.assistants.resume_after_cut` |
 | [voice_azure_mai_agent](assistants/voice_azure_mai_agent.py) | A voice agent on Microsoft's MAI models: talk to it through your microphone | `uv run --locked --extra azure-speech --extra providers --extra local-audio python -m voice.assistants.voice_azure_mai_agent` |
 | [voice_cloud](assistants/voice_cloud.py) | Cloud voice assistant with local microphone | `uv run --locked --extra local-audio --extra providers --extra deepgram --extra elevenlabs --extra sherpa-onnx --extra webrtc-aec python -m voice.assistants.voice_cloud` |
-| [voice_deepgram_grok](assistants/voice_deepgram_grok.py) | Voice assistant with Deepgram STT + Claude Haiku + Grok TTS | `uv run --locked --extra local-audio --extra providers --extra deepgram --extra websocket --extra webrtc-aec python -m voice.assistants.voice_deepgram_grok` |
+| [voice_deepgram_grok](assistants/voice_deepgram_grok.py) | Voice assistant with Deepgram STT + Claude Haiku + Grok TTS | `uv run --locked --extra local-audio --extra providers --extra deepgram --extra webrtc-aec python -m voice.assistants.voice_deepgram_grok` |
 | [voice_delivery_idempotency](assistants/voice_delivery_idempotency.py) | Deduplicate proactive voice delivery, including retries and a SQLite restart | `uv run --locked --extra providers python -m voice.assistants.voice_delivery_idempotency` |
 | [voice_fastrtc](assistants/voice_fastrtc.py) | Voice assistant over FastRTC (WebSocket transport) | `uv run --locked --extra fastrtc --extra providers --extra deepgram --extra elevenlabs uvicorn voice.assistants.voice_fastrtc:app` |
 | [voice_fluxions](assistants/voice_fluxions.py) | Vui hosted by fluxions.ai: the voices, a streamed reply, a whole render | `uv run --locked --extra fluxions python -m voice.assistants.voice_fluxions` |
@@ -74,7 +74,7 @@ extra software and arguments before running an example.
 | [gemini_tts_room](tts/gemini_tts_room.py) | A room that speaks whatever is written in it | `uv run --locked --extra gemini --extra local-audio python -m voice.tts.gemini_tts_room` |
 | [gemini_tts_voices](tts/gemini_tts_voices.py) | Find voices in Gemini's catalog and voice a dialogue with two of them | `uv run --locked --extra gemini python -m voice.tts.gemini_tts_voices` |
 | [gemini_voice_design](tts/gemini_voice_design.py) | Make a Gemini voice from a description, or from your own recording | `uv run --locked --extra gemini python -m voice.tts.gemini_voice_design` |
-| [grok_tts](tts/grok_tts.py) | Grok (xAI) text-to-speech example | `uv run --locked --extra websocket python -m voice.tts.grok_tts` |
+| [grok_tts](tts/grok_tts.py) | Grok (xAI) text-to-speech example | `uv run --locked --extra providers python -m voice.tts.grok_tts` |
 | [kokoro_tts_room](tts/kokoro_tts_room.py) | A room that speaks whatever is written in it, with Kokoro | `uv run --locked --extra sherpa-onnx --extra local-audio python -m voice.tts.kokoro_tts_room` |
 | [list_voices](tts/list_voices.py) | Discover the voices each realtime (speech-to-speech) provider supports | `uv run --locked python -m voice.tts.list_voices` |
 | [voice_elevenlabs_context](tts/voice_elevenlabs_context.py) | ElevenLabs continues its voice from one response to the next (RFC §12.2.2) | `uv run --locked --extra elevenlabs python -m voice.tts.voice_elevenlabs_context` |

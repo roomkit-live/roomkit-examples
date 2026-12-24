@@ -28,7 +28,7 @@ filterwarnings = [
 
 [project.optional-dependencies]
 tools = ["roomkit-tools[roomkit]"]
-providers = ["roomkit-providers>=0.12.0"]
+providers = ["roomkit-providers>=0.13.0"]
 ui = ["PySide6-Essentials", "qasync"]
 acp = ["roomkit[acp]"]
 aicoustics = ["roomkit[aicoustics]"]
@@ -79,7 +79,7 @@ realtime-gemini = ["roomkit[realtime-gemini]"]
 realtime-openai = ["roomkit[realtime-openai]"]
 # The turn examples use redis-py to check connectivity and remove their test keys.
 redis = ["roomkit-providers>=0.7.0", "redis>=5.0.2"]
-rime = ["roomkit[rime]", "roomkit-providers>=0.12.0"]
+rime = ["roomkit[rime]", "roomkit-providers>=0.13.0"]
 rnnoise = ["roomkit[rnnoise]"]
 rtp = ["roomkit[rtp]"]
 screen-capture = ["roomkit[screen-capture]"]

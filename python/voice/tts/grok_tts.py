@@ -4,20 +4,20 @@ Demonstrates using the xAI Grok TTS provider for voice synthesis with
 both REST and WebSocket streaming modes.
 
 Requires:
-    pip install roomkit[websocket]
+    pip install 'roomkit-providers>=0.13.0'
 
 Environment variables:
     XAI_API_KEY — xAI API key
 
 Run with:
-    uv run --locked --extra websocket python -m voice.tts.grok_tts
+    uv run --locked --extra providers python -m voice.tts.grok_tts
 """
 
 from __future__ import annotations
 
 import asyncio
 
-from roomkit.voice.tts import GrokTTSConfig, GrokTTSProvider
+from roomkit_providers.tts.grok import GrokTTSConfig, GrokTTSProvider
 
 from shared import require_env
 
