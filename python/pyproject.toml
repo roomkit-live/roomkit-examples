@@ -13,7 +13,7 @@ conflicts = [
 ]
 
 [tool.uv.sources]
-roomkit = { git = "https://github.com/roomkit-live/roomkit.git", rev = "b5313b77d6e90b1336080d7104291d7505e198aa" }
+roomkit = { git = "https://github.com/roomkit-live/roomkit.git", rev = "cd1a7baa14fd6bc802f716d5a4fa3e29ff13d4a7" }
 roomkit-tools = { git = "https://github.com/roomkit-live/roomkit-tools.git", rev = "12dfebb7efa81f451e04f7756df70b08a05afefd" }
 
 [dependency-groups]
@@ -68,7 +68,7 @@ ollama = ["roomkit-providers>=0.7.0"]
 openai = ["roomkit[openai]", "roomkit-providers>=0.7.0"]
 openrouter = ["roomkit[openrouter]", "roomkit-providers>=0.7.0"]
 opentelemetry = ["roomkit-providers[opentelemetry]>=0.7.0"]
-phonon = ["roomkit[phonon]"]
+phonon = ["roomkit-providers>=0.12.0"]
 pocket-tts = ["roomkit[pocket-tts]"]
 polargrid = ["roomkit-providers>=0.7.0"]
 postgres = ["roomkit-providers>=0.7.0"]

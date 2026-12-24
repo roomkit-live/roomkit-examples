@@ -7,10 +7,6 @@ Everything runs on this machine, microphone included:
 
     Mic → [AEC] → VAD → sherpa-onnx STT (fr) → local LLM → [StripEmoji] → Phonon (fr) → Speaker
 
-Phonon needs neither torch nor a GPU. Measured on a desktop CPU with two
-threads, ``phonon-40m-fr`` runs about ten times faster than real time and
-starts speaking ~50 ms after it gets a sentence.
-
 Requirements:
     Nothing to run beside it: the LLM, Qwen3-4B-Instruct (Q4_K_M), is downloaded
     on first run with the llama.cpp build for this machine, and RoomKit starts
@@ -18,10 +14,12 @@ Requirements:
     Headphones are recommended: echo cancellation is never perfect on
     speakers, and the assistant hearing itself reads as a barge-in.
 
-    The Phonon 40m models are gated: accept their terms on
-    https://huggingface.co/gradium/phonon-40m-fr (its licence is stated
-    there), then run ``hf auth login`` or set HF_TOKEN. The weights (75 MB)
-    and the voice you pick download on first run.
+    Prepare the French model before the first run. Check its terms at
+    https://huggingface.co/gradium/phonon-40m-fr and use hf auth login if needed.
+    hf download gradium/phonon-40m-fr config.json tokenizer.json model.q8.gguf default-voice.safetensors --revision 313e09abe39ebe470160d58b6e9adfd59a0f3e6a
+
+    Optional for PHONON_VOICE=Coralie:
+    hf download gradium/phonon-voices voices.jsonl voices/ZeSg853xFACESHHI.safetensors --revision 48cc4f312168a83651a71485b58640f09ad4bc36
 
 Models (download once, while online): TEN-VAD, and Kroko, a French streaming
 Zipformer transducer (model license: huggingface.co/Banafo/Kroko-ASR):
@@ -29,7 +27,7 @@ Zipformer transducer (model license: huggingface.co/Banafo/Kroko-ASR):
     (with TURN_DETECTOR=smart-turn, add smart-turn-v3.2-cpu)
 
 Run (from roomkit-examples/python/):
-    uv run --extra local-audio --extra webrtc-aec --extra llamacpp \\
+    uv run --locked --extra local-audio --extra webrtc-aec --extra llamacpp \\
         --extra sherpa-onnx --extra phonon \\
         python -m voice.audio.voice_local_phonon
 
@@ -38,16 +36,14 @@ Run (from roomkit-examples/python/):
 
 Environment variables:
     --- Phonon ---
-    PHONON_MODEL        Hugging Face repo or local checkpoint
-                        (default: hf://gradium/phonon-40m-fr; also
-                        hf://gradium/phonon-40m-multilingual)
+    PHONON_MODEL        Cached model name (default: phonon-40m-fr) or local directory
+    PHONON_CATALOG      Optional path to a local voices.jsonl file or its directory
     PHONON_LANGUAGE     How numbers, dates and symbols are spelled out:
                         en | fr | de | es | pt (default: fr)
-    PHONON_VOICE        A voice from huggingface.co/gradium/phonon-voices, by
-                        name (Noémie, Lucien...) or id (default: the model's own)
+    PHONON_VOICE        A locally cached catalog voice, by
+                        name (e.g. Coralie) or id (default: the model's own)
     PHONON_SPEED        Speaking rate: negative is faster, positive slower,
                         e.g. -0.2 (default: the model's)
-    PHONON_THREADS      CPU threads of the runtime (default: 2)
 
     --- LLM ---
     LLM_BACKEND         llamacpp | ollama (default: llamacpp)
@@ -86,7 +82,6 @@ import asyncio
 import logging
 import os
 
-import ptts
 from roomkit import (
     AIChannel,
     ChannelCategory,
@@ -99,10 +94,11 @@ from roomkit import (
 from roomkit.providers.ai import AIProvider
 from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import AudioPipelineConfig, SherpaOnnxVADConfig, SherpaOnnxVADProvider
-from roomkit.voice.tts import PhononTTSConfig, PhononTTSProvider, StripEmoji
+from roomkit.voice.tts import StripEmoji
 from roomkit_providers.llm.llamacpp import LlamaCpp, LlamaCppConfig
 from roomkit_providers.llm.ollama import Ollama, OllamaConfig
 from roomkit_providers.stt.sherpa_onnx import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
+from roomkit_providers.tts.phonon import PhononTTSConfig, PhononTTSProvider
 
 from shared import (
     build_aec,
@@ -161,13 +157,15 @@ async def start_llm(provider: AIProvider) -> None:
 
 
 def build_tts() -> PhononTTSProvider:
-    """Phonon in French; the runtime's thread pool is sized before the model loads."""
-    ptts.set_num_threads(int(os.environ.get("PHONON_THREADS", "2")))
+    """Use local Phonon weights and a cached voice, if selected."""
+    if "PHONON_THREADS" in os.environ:
+        logger.warning("PHONON_THREADS is no longer supported by the native Phonon provider")
     speed = os.environ.get("PHONON_SPEED")
     config = PhononTTSConfig(
-        model=os.environ.get("PHONON_MODEL", "hf://gradium/phonon-40m-fr"),
+        model=os.environ.get("PHONON_MODEL", "phonon-40m-fr"),
         language=os.environ.get("PHONON_LANGUAGE", "fr"),
         voice=os.environ.get("PHONON_VOICE") or None,
+        catalog=os.environ.get("PHONON_CATALOG") or None,
         duration_delta=float(speed) if speed else None,
     )
     logger.info("Phonon: %s, voice %s", config.model, config.voice or "of the model")

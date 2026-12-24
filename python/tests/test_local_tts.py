@@ -111,3 +111,22 @@ def test_qwen_decodes_once_after_vad_with_a_language_hint(monkeypatch, language)
     monkeypatch.setattr(demo, "VoiceChannel", check_channel)
     with pytest.raises(ChannelReady):
         asyncio.run(demo.main())
+
+
+def test_phonon_demo_preserves_zero_speed_and_warns_about_threads(monkeypatch):
+    phonon = pytest.importorskip("roomkit_providers.tts.phonon")
+    from voice.audio import voice_local_phonon as demo
+
+    warnings = []
+    monkeypatch.setenv("PHONON_THREADS", "4")
+    monkeypatch.setenv("PHONON_SPEED", "0")
+    monkeypatch.setenv("PHONON_CATALOG", "local/voices.jsonl")
+    monkeypatch.setenv("PHONON_VOICE", "Coralie")
+    monkeypatch.setattr(demo.logger, "warning", warnings.append)
+    monkeypatch.setattr(demo, "PhononTTSProvider", lambda config: config)
+    config = demo.build_tts()
+    assert isinstance(config, phonon.PhononTTSConfig)
+    assert config.duration_delta == 0
+    assert config.voice == "Coralie"
+    assert config.catalog == "local/voices.jsonl"
+    assert len(warnings) == 1 and "PHONON_THREADS" in warnings[0]
