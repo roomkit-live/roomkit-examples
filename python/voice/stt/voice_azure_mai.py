@@ -14,7 +14,7 @@ answers both providers with the same key. MAI-Transcribe-2-Streaming must be
 deployed on it (Foundry portal: Build, Models, Deploy a base model).
 
 Requires:
-    pip install roomkit[azure-speech]
+    pip install 'roomkit[azure-speech]' 'roomkit-providers>=0.12.0'
 
 Environment variables:
     AZURE_SPEECH_KEY      (required) the resource's key
@@ -37,8 +37,8 @@ import time
 from collections.abc import AsyncIterator
 
 from roomkit.voice import AudioChunk
-from roomkit.voice.stt import AzureMAISTTConfig, AzureMAISTTProvider
 from roomkit.voice.tts import AzureSpeechTTSConfig, AzureSpeechTTSProvider
+from roomkit_providers.stt.azure_mai import AzureMAISTTConfig, AzureMAISTTProvider
 
 from shared import require_env, setup_logging
 
