@@ -13,7 +13,7 @@ It writes ``vui_conversation.wav`` (what the user heard) into a fresh
 temporary directory, and logs where, and how the cache follows the dialogue.
 
 Run: uv run --extra vui python -m voice.assistants.voice_vui_context
-Requires Python 3.12, a CUDA GPU and ``pip install roomkit[vui]``; weights
+Requires Python 3.12, a CUDA GPU and ``pip install roomkit-providers[vui]>=0.13.0``; weights
 download from Hugging Face on first run. If the codec fails with
 ``CUDNN_STATUS_SUBLIBRARY_VERSION_MISMATCH`` (a system cuDNN shadowing
 PyTorch's), run with ``VUI_DISABLE_CUDNN=1``.
@@ -35,14 +35,14 @@ from roomkit import RoomKit, TTSContextConfig, VoiceChannel
 from roomkit.voice import AudioFrame, VoiceCapability
 from roomkit.voice.backends import MockVoiceBackend
 from roomkit.voice.stt import MockSTTProvider
-from roomkit.voice.tts import VuiTTSConfig, VuiTTSProvider, VuiVoice
+from roomkit_providers.tts.vui import VuiTTSConfig, VuiTTSProvider, VuiVoice
 
 from shared import setup_logging
 
 SAMPLE_RATE = 24000  # Vui speaks 24 kHz
 
 logger = setup_logging("voice_vui_context")
-logging.getLogger("roomkit.voice.tts.vui").setLevel(logging.DEBUG)
+logging.getLogger("roomkit_providers.tts.vui").setLevel(logging.DEBUG)
 
 FIRST_REPLY = (
     "Your appointment is confirmed for Tuesday at ten in the morning, and "

@@ -110,18 +110,15 @@ from roomkit.voice.pipeline import (
 )
 from roomkit.voice.pipeline.turn import SmartTurnConfig, SmartTurnDetector
 from roomkit.voice.tts import (
-    VUI_TAGS,
     StripBrackets,
     StripEmoji,
     TTSFilterChain,
     TTSStreamFilter,
-    VuiTTSConfig,
-    VuiTTSProvider,
-    VuiVoice,
 )
 from roomkit_providers.llm.llamacpp import LlamaCpp, LlamaCppConfig
 from roomkit_providers.llm.ollama import Ollama, OllamaConfig
 from roomkit_providers.stt.sherpa_onnx import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
+from roomkit_providers.tts.vui import VUI_TAGS, VuiTTSConfig, VuiTTSProvider, VuiVoice
 
 from shared import (
     build_debug_taps,

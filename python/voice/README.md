@@ -80,7 +80,7 @@ extra software and arguments before running an example.
 | [voice_elevenlabs_context](tts/voice_elevenlabs_context.py) | ElevenLabs continues its voice from one response to the next (RFC §12.2.2) | `uv run --locked --extra elevenlabs python -m voice.tts.voice_elevenlabs_context` |
 | [voice_expressive](tts/voice_expressive.py) | ElevenLabs expressive voice assistant | `uv run --locked --extra elevenlabs --extra local-audio --extra providers --extra deepgram python -m voice.tts.voice_expressive` |
 | [voice_fish_audio](tts/voice_fish_audio.py) | Fish Audio Drama 3: a plain line, a directed one, a fed stream and a dialogue | `uv run --locked --extra fish-audio python -m voice.tts.voice_fish_audio` |
-| [voice_neutts](tts/voice_neutts.py) | Voice assistant with NeuTTS French voice cloning | `uv run --locked --extra local-audio --extra vllm --extra sherpa-onnx --extra neutts python -m voice.tts.voice_neutts` |
+| [voice_neutts](tts/voice_neutts.py) | Local French assistant with NeuTTS Mini 1 | `uv run --locked --extra local-audio --extra vllm --extra sherpa-onnx --extra neutts python -m voice.tts.voice_neutts` |
 | [voice_qwen3_tts](tts/voice_qwen3_tts.py) | Voice assistant with Qwen3-TTS zero-shot voice cloning | `uv run --locked --extra local-audio --extra openai --extra sherpa-onnx --extra qwen-tts python -m voice.tts.voice_qwen3_tts` |
 | [voice_rime](tts/voice_rime.py) | Synthesize speech with Rime Coda or Mist v3, then transcribe it with Rime STT | `uv run --locked --extra rime python -m voice.tts.voice_rime` |
 | [voice_say_play](tts/voice_say_play.py) | Proactive voice: say() and play() | `uv run --locked python -m voice.tts.voice_say_play` |

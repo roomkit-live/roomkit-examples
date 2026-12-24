@@ -1,46 +1,25 @@
-"""RoomKit -- Voice assistant with NeuTTS French voice cloning.
+"""RoomKit -- Local French assistant with NeuTTS Mini 1.
 
-Uses NeuTTS for LLM-based text-to-speech with zero-shot voice cloning from a
-short reference audio clip (3-15 seconds). NeuTTS uses a Qwen2.5 backbone with
-NeuCodec for high-quality 24kHz audio, with native streaming via GGUF models.
-
-Audio flow:
-    Mic -> [Pipeline] -> VAD -> STT -> LLM -> NeuTTS (voice clone) -> Speaker
+Use the microphone, TEN-VAD, Kroko French, an OpenAI-compatible server and
+NeuTTS Mini 1. Prepare the model and voices before starting capture.
 
 Requirements:
-    pip install "roomkit[local-audio,sherpa-onnx,neutts]" "roomkit-providers[sherpa-onnx]>=0.11.0"
+    pip install "roomkit[local-audio,sherpa-onnx]" "roomkit-providers[neutts,sherpa-onnx]>=0.13.0"
+    python -m roomkit.local_models download zipformer-fr-kroko-2025-08-06 ten-vad
 
-    System dependencies:
-    - espeak-ng (required by neutts for phonemization)
-      Ubuntu: sudo apt install espeak-ng
-      macOS:  brew install espeak-ng
-
-    A local LLM server:
-      Ollama: ollama pull qwen3:8b && ollama serve
-
-    Models (download once, while online) — French STT to match the French
-    voice and prompt (Kroko, model license: huggingface.co/Banafo/Kroko-ASR):
-      python -m roomkit.local_models download zipformer-fr-kroko-2025-08-06 ten-vad
-
-    Reference audio for voice cloning:
-      Record 3-15 seconds of clean speech and provide the transcript.
-      Save as a WAV file (mono, 16-44 kHz). Use a same-language reference
-      for best results (French for the default model).
+    Accept the terms at https://huggingface.co/neuphonic/neutts-mini-1,
+    then download the pinned model with an authorized account:
+    hf download neuphonic/neutts-mini-1 --exclude "japanese/*" --revision 0d00c58515ae2063ef41a9781a64005a0bab6ed0
 
 Run (from roomkit-examples/python/):
-    REF_AUDIO=reference_fr.wav \\
-    REF_TEXT="Bonjour, je suis un assistant vocal." \\
-    LLM_MODEL=qwen3:8b \\
-    LLM_BASE_URL=http://localhost:11434/v1 \\
+    LLM_MODEL=qwen3:8b NEUTTS_VOICE=camille \
     uv run --locked --extra local-audio --extra vllm --extra sherpa-onnx --extra neutts python -m voice.tts.voice_neutts
 
 Environment variables:
-    --- NeuTTS ---
-    REF_AUDIO           (required) Path to reference audio for voice cloning (3-15s)
-    REF_TEXT            (required) Transcript of the reference audio
-    TTS_BACKBONE        HF repo or local path (default: neuphonic/neutts-nano-french-q8-gguf)
-    TTS_CODEC           HF repo or local path (default: neuphonic/neucodec)
-    TTS_DEVICE          Inference device: cpu | cuda (default: cpu)
+    NEUTTS_LIBRARY      Optional installed package directory or shared library path
+    NEUTTS_MODEL        Local Mini model directory (defaults to the pinned cache)
+    NEUTTS_VOICE        French voice name (camille, chloe or louis)
+    NEUTTS_VOICES       Optional directory with .mtv files and voices.json
 
     --- LLM ---
     LLM_MODEL           (required) Model name (e.g. qwen3:8b)
@@ -61,8 +40,8 @@ Press Ctrl+C to stop.
 from __future__ import annotations
 
 import asyncio
-import logging
 import os
+from importlib.util import find_spec
 
 from roomkit import (
     AIChannel,
@@ -75,9 +54,9 @@ from roomkit import (
 )
 from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import AudioPipelineConfig, SherpaOnnxVADConfig, SherpaOnnxVADProvider
-from roomkit.voice.tts import NeuTTSConfig, NeuTTSProvider, NeuTTSVoiceConfig
 from roomkit_providers.llm.vllm import VLLM, VLLMConfig
 from roomkit_providers.stt.sherpa_onnx import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
+from roomkit_providers.tts.neutts import NeuTTSConfig, NeuTTSProvider
 
 from shared import (
     require_env,
@@ -89,14 +68,39 @@ from shared import (
 from shared.chat import ChatClients, with_chat_clients
 
 logger = setup_logging("voice_neutts")
-# Suppress espeak-ng language-switch warnings (harmless, fires on mixed-language text)
-logging.getLogger("phonemizer").setLevel(logging.ERROR)
+
+
+def build_tts() -> NeuTTSProvider:
+    """Validate local settings before creating the microphone backend."""
+    legacy = ("REF_AUDIO", "REF_TEXT", "TTS_BACKBONE", "TTS_CODEC", "TTS_DEVICE")
+    if obsolete := [key for key in legacy if key in os.environ]:
+        raise SystemExit(
+            "NeuTTS Mini cannot use Nano/Air settings. Unset "
+            + ", ".join(obsolete)
+            + " and select NEUTTS_VOICE or a directory of Mini voices with NEUTTS_VOICES."
+        )
+    library = os.environ.get("NEUTTS_LIBRARY")
+    if not library:
+        spec = find_spec("neutts")
+        if spec is None or not spec.submodule_search_locations:
+            raise SystemExit("Install roomkit-providers[neutts] or set NEUTTS_LIBRARY.")
+        library = spec.submodule_search_locations[0]
+    return NeuTTSProvider(
+        NeuTTSConfig(
+            library=library,
+            language="fr",
+            voice=os.environ.get("NEUTTS_VOICE") or None,
+            voices=os.environ.get("NEUTTS_VOICES") or None,
+            model=os.environ.get("NEUTTS_MODEL") or None,
+        )
+    )
 
 
 @with_chat_clients
 async def main(clients: ChatClients) -> None:
     require_local_models("zipformer-fr-kroko-2025-08-06", "ten-vad")
-    env = require_env("REF_AUDIO", "REF_TEXT", "LLM_MODEL")
+    env = require_env("LLM_MODEL")
+    tts = build_tts()
 
     kit = RoomKit()
     clients.close_kit_first(kit)
@@ -142,33 +146,6 @@ async def main(clients: ChatClients) -> None:
         )
     )
     logger.info("STT: sherpa-onnx Kroko French")
-
-    # --- TTS (NeuTTS with voice cloning) --------------------------------------
-    ref_audio = env["REF_AUDIO"]
-    ref_text = env["REF_TEXT"]
-
-    # Auto-detect CUDA if available, override with TTS_DEVICE env var
-    tts_device = os.environ.get("TTS_DEVICE")
-    if tts_device is None:
-        try:
-            import torch
-
-            tts_device = "cuda" if torch.cuda.is_available() else "cpu"
-        except ImportError:
-            tts_device = "cpu"
-
-    tts_config = NeuTTSConfig(
-        backbone_repo=os.environ.get("TTS_BACKBONE", "neuphonic/neutts-nano-french-q8-gguf"),
-        codec_repo=os.environ.get("TTS_CODEC", "neuphonic/neucodec"),
-        device=tts_device,
-        voices={
-            "default": NeuTTSVoiceConfig(ref_audio=ref_audio, ref_text=ref_text),
-        },
-        # GPU is fast enough for real-time streaming; skip pre-buffer
-        streaming_pre_buffer=0 if tts_device == "cuda" else 2,
-    )
-    tts = NeuTTSProvider(tts_config)
-    logger.info("TTS: NeuTTS (backbone=%s, ref_audio=%s)", tts_config.backbone_repo, ref_audio)
 
     # --- LLM (local via OpenAI-compatible API) --------------------------------
     llm_model = env["LLM_MODEL"]
@@ -229,7 +206,7 @@ async def main(clients: ChatClients) -> None:
         return HookResult.allow()
 
     # --- Warmup: pre-load models ----------------------------------------------
-    logger.info("Loading models (NeuTTS downloads on first run)...")
+    logger.info("Loading cached models...")
     await asyncio.gather(stt.warmup(), tts.warmup())
     logger.info("Models loaded — ready!")
 
@@ -237,7 +214,7 @@ async def main(clients: ChatClients) -> None:
     await kit.attach_channel("neutts-voice", "voice")
 
     logger.info("")
-    logger.info("Voice cloning active — speaking as '%s'", ref_audio)
+    logger.info("NeuTTS Mini ready for French speech")
     logger.info("Speak into your microphone. Press Ctrl+C to stop.")
     logger.info("")
 

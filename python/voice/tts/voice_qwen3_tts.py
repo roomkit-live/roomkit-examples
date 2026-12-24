@@ -8,7 +8,7 @@ Audio flow:
     Mic -> [Pipeline] -> VAD -> STT -> LLM -> Qwen3-TTS (voice clone) -> Speaker
 
 Requirements:
-    pip install "roomkit[local-audio,openai,sherpa-onnx,qwen-tts]" "roomkit-providers[sherpa-onnx]>=0.11.0"
+    pip install "roomkit[local-audio,openai,sherpa-onnx]" "roomkit-providers[sherpa-onnx,qwen-tts]>=0.13.0"
 
     System dependencies:
     - CUDA GPU with 4GB+ VRAM (for Qwen3-TTS 1.7B model)
@@ -71,9 +71,9 @@ from roomkit import (
 )
 from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import AudioPipelineConfig, SherpaOnnxVADConfig, SherpaOnnxVADProvider
-from roomkit.voice.tts import Qwen3TTSConfig, Qwen3TTSProvider, Qwen3VoiceCloneConfig
 from roomkit_providers.llm.vllm import VLLM, VLLMConfig
 from roomkit_providers.stt.sherpa_onnx import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
+from roomkit_providers.tts.qwen3 import Qwen3TTSConfig, Qwen3TTSProvider, VoiceCloneConfig
 
 from shared import (
     require_env,
@@ -146,7 +146,7 @@ async def main(clients: ChatClients) -> None:
         language=os.environ.get("TTS_LANGUAGE", "English"),
         x_vector_only_mode=os.environ.get("TTS_X_VECTOR_ONLY", "0") == "1",
         voices={
-            "default": Qwen3VoiceCloneConfig(ref_audio=ref_audio, ref_text=ref_text),
+            "default": VoiceCloneConfig(ref_audio=ref_audio, ref_text=ref_text),
         },
     )
     tts = Qwen3TTSProvider(tts_config)

@@ -130,3 +130,34 @@ def test_phonon_demo_preserves_zero_speed_and_warns_about_threads(monkeypatch):
     assert config.voice == "Coralie"
     assert config.catalog == "local/voices.jsonl"
     assert len(warnings) == 1 and "PHONON_THREADS" in warnings[0]
+
+
+@pytest.mark.parametrize(
+    "option", ["REF_AUDIO", "REF_TEXT", "TTS_BACKBONE", "TTS_CODEC", "TTS_DEVICE"]
+)
+def test_neutts_demo_rejects_legacy_options_before_capture(monkeypatch, option):
+    pytest.importorskip("roomkit_providers.tts.neutts")
+    from voice.tts.voice_neutts import build_tts
+
+    monkeypatch.setenv(option, "discarded")
+    with pytest.raises(SystemExit, match=option) as error:
+        build_tts()
+    assert "discarded" not in str(error.value)
+
+
+def test_neutts_demo_loads_mini_settings_without_importing_the_model(monkeypatch):
+    import sys
+
+    pytest.importorskip("roomkit_providers.tts.neutts")
+    from voice.tts import voice_neutts as demo
+
+    for key in ("REF_AUDIO", "REF_TEXT", "TTS_BACKBONE", "TTS_CODEC", "TTS_DEVICE"):
+        monkeypatch.delenv(key, raising=False)
+    monkeypatch.setitem(sys.modules, "neutts", None)
+    monkeypatch.setenv("NEUTTS_LIBRARY", "runtime")
+    monkeypatch.setenv("NEUTTS_MODEL", "model")
+    monkeypatch.setenv("NEUTTS_VOICE", "louis")
+    monkeypatch.setattr(demo, "NeuTTSProvider", lambda config: config)
+    config = demo.build_tts()
+    assert (config.language, config.voice) == ("fr", "louis")
+    assert (config.library, config.model) == ("runtime", "model")
