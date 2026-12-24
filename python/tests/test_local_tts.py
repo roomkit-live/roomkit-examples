@@ -26,7 +26,7 @@ def test_piper_explains_the_missing_frontend_before_capture(monkeypatch):
 
 
 def test_sherpa_override_uses_the_voice_rate_and_options(monkeypatch):
-    from roomkit.voice import tts
+    from roomkit_providers.tts import sherpa_onnx as tts
 
     monkeypatch.setenv("TTS_MODEL", "kokoro-int8-multi-lang-v1_0")
     monkeypatch.setenv("TTS_SPEAKER_ID", "3")

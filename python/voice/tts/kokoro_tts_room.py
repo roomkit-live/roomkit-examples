@@ -51,7 +51,7 @@ import os
 
 from roomkit import CLIChannel, HookResult, HookTrigger, RoomKit, VoiceChannel
 from roomkit.voice.backends import LocalAudioBackend
-from roomkit.voice.tts import SherpaOnnxTTSConfig, SherpaOnnxTTSProvider
+from roomkit_providers.tts.sherpa_onnx import SherpaOnnxTTSConfig, SherpaOnnxTTSProvider
 
 from shared import require_local_models, setup_logging
 

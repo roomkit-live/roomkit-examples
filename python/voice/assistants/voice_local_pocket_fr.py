@@ -1,16 +1,12 @@
-"""RoomKit -- Local French voice assistant with Pocket TTS, on CPU or GPU.
+"""RoomKit -- Local French voice assistant with a local Pocket TTS export on CPU.
 
 Everything runs on this machine, microphone included:
   - sherpa-onnx neural VAD and French speech-to-text (CPU)
   - a local LLM that RoomKit runs itself through llama.cpp (or Ollama)
   - optional tools from an MCP server started as a command (stdio)
-  - Kyutai / Gradium's Pocket TTS, French model, on the CPU (default) or a CUDA GPU
+  - Kyutai / Gradium's Pocket TTS, French CPU export
 
     Mic → [AEC] → VAD → sherpa-onnx STT (fr) → local LLM (+ MCP tools) → [StripEmoji] → Pocket TTS (fr) → Speaker
-
-Pocket TTS is a 100M-parameter model that streams faster than real time on
-two CPU cores: no GPU is needed for the voice. Measured on a desktop CPU, the
-``french`` model starts speaking ~80 ms after it gets a sentence.
 
 Requirements:
     Nothing to run beside it: the LLM, Qwen3-4B-Instruct (Q4_K_M), is downloaded
@@ -26,8 +22,9 @@ Models (download once, while online):
     # Turn detection (optional, multilingual): a pause no longer splits a sentence
     python -m roomkit.local_models download smart-turn-v3.2-cpu
 
-    Pocket TTS weights and its pre-made voices download from Hugging Face on
-    first run (licences per voice: huggingface.co/kyutai/tts-voices).
+    Extract the French INT8 export from
+    https://huggingface.co/Duf-1/pocket-tts-sherpa-onnx and set
+    POCKET_MODEL_DIR to the directory containing pocket.json.
 
 Run (from roomkit-examples/python/):
     uv run --extra local-audio --extra webrtc-aec --extra llamacpp \\
@@ -37,10 +34,6 @@ Run (from roomkit-examples/python/):
     With tools from an MCP server started as a command (add --extra mcp):
     MCP_COMMAND="uvx mcp-server-time" uv run ... --extra mcp \\
         python -m voice.assistants.voice_local_pocket_fr
-
-    On Linux this installs the CUDA build of PyTorch (~3 GB). For CPU only,
-    install torch from https://download.pytorch.org/whl/cpu first (see the
-    Pocket TTS guide).
 
 Environment variables:
     --- LLM ---
@@ -95,16 +88,9 @@ Environment variables:
     VAD_THRESHOLD       Speech probability threshold 0-1 (default: 0.5)
 
     --- Pocket TTS ---
-    POCKET_DEVICE       cpu | cuda (default: cpu)
-    POCKET_LANGUAGE     french | french_24l (default: french). french_24l
-                        sounds better but is ~3x slower, and often stops a
-                        long sentence at its first comma.
-    POCKET_VOICE        A pre-made voice (default: estelle, the French one) or
-                        the path of a clean speech clip to clone
-    POCKET_QUANTIZE     1 for int8 quantization, CPU only (default: 0)
-    POCKET_DISABLE_CUDNN
-                        1 if the GPU run fails with CUDNN_STATUS_SUBLIBRARY_VERSION_MISMATCH
-                        (a system cuDNN shadowing PyTorch's)
+    POCKET_MODEL_DIR    Export with pocket.json. Defaults to
+                        ~/.cache/roomkit/models/pocket-french-int8/pocket-french-int8
+    POCKET_VOICE        Prepared voice in that export (default: estelle)
 
     --- Audio ---
     AEC                 Echo cancellation: webrtc | speex | 0 (default: webrtc)
@@ -121,6 +107,7 @@ import logging
 import os
 import shlex
 from contextlib import AsyncExitStack
+from pathlib import Path
 
 from roomkit import (
     AIChannel,
@@ -143,10 +130,11 @@ from roomkit.voice.pipeline import (
     SherpaOnnxVADProvider,
 )
 from roomkit.voice.pipeline.turn import SmartTurnConfig, SmartTurnDetector
-from roomkit.voice.tts import PocketTTSConfig, PocketTTSProvider, StripEmoji
+from roomkit.voice.tts import StripEmoji
 from roomkit_providers.llm.llamacpp import LlamaCpp, LlamaCppConfig
 from roomkit_providers.llm.ollama import Ollama, OllamaConfig
 from roomkit_providers.stt.sherpa_onnx import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
+from roomkit_providers.tts.pocket import PocketTTSConfig, PocketTTSProvider
 
 from shared import (
     build_interruption,
@@ -158,8 +146,8 @@ from shared import (
 )
 
 logger = setup_logging("voice_local_pocket_fr")
-# Keep the terminal readable: request lines and Pocket's per-sentence timers.
-for _noisy in ("httpx", "httpx2", "pocket_tts"):
+# Keep the terminal readable: request lines.
+for _noisy in ("httpx", "httpx2"):
     logging.getLogger(_noisy).setLevel(logging.WARNING)
 
 MIC_RATE = 16000
@@ -277,11 +265,6 @@ async def main() -> None:
 
 async def run(stack: AsyncExitStack) -> None:
     require_local_models("ten-vad", STT_MODEL)
-    if os.environ.get("POCKET_DISABLE_CUDNN") == "1":
-        import torch
-
-        torch.backends.cudnn.enabled = False
-
     kit = RoomKit()
 
     # --- Microphone and speaker ----------------------------------------------
@@ -321,16 +304,15 @@ async def run(stack: AsyncExitStack) -> None:
         stt_config = stt_config.model_copy(update={"stream_language": "fr"})
     stt = SherpaOnnxSTTProvider(stt_config)
 
-    # --- Pocket TTS: French, on the CPU or the GPU -----------------------------
     voice_name = os.environ.get("POCKET_VOICE", "estelle")
-    tts = PocketTTSProvider(
-        PocketTTSConfig(
-            language=os.environ.get("POCKET_LANGUAGE", "french"),
-            voices={"assistant": voice_name},
-            device=os.environ.get("POCKET_DEVICE", "cpu"),
-            quantize=os.environ.get("POCKET_QUANTIZE") == "1",
+    export = Path(
+        os.getenv(
+            "POCKET_MODEL_DIR", "~/.cache/roomkit/models/pocket-french-int8/pocket-french-int8"
         )
-    )
+    ).expanduser()
+    if not (export / "pocket.json").is_file():
+        raise SystemExit("Set POCKET_MODEL_DIR to the export directory containing pocket.json.")
+    tts = PocketTTSProvider(PocketTTSConfig.from_directory(export, voice_name))
 
     # --- LLM: thinking off, a spoken reply cannot wait ----------------------------
     ai_provider = build_llm()

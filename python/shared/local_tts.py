@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import logging
 import os
-from dataclasses import replace
 
 from roomkit.voice.tts import TTSProvider
 
@@ -25,7 +24,7 @@ def local_tts(onnx_provider: str = "cpu") -> tuple[TTSProvider, int]:
         logger.info("TTS: Gradium Phonon (%s, local CPU, 24 kHz)", model)
         return PhononTTSProvider(config), 24000
 
-    from roomkit.voice.tts import SherpaOnnxTTSConfig, SherpaOnnxTTSProvider
+    from roomkit_providers.tts.sherpa_onnx import SherpaOnnxTTSConfig, SherpaOnnxTTSProvider
 
     if model.startswith("vits-piper-"):
         raise SystemExit(
@@ -40,6 +39,8 @@ def local_tts(onnx_provider: str = "cpu") -> tuple[TTSProvider, int]:
         provider=onnx_provider,
     )
     if os.environ.get("TTS_SAMPLE_RATE"):
-        sherpa = replace(sherpa, sample_rate=int(os.environ["TTS_SAMPLE_RATE"]))
+        sherpa = SherpaOnnxTTSConfig.model_validate(
+            {**sherpa.model_dump(), "sample_rate": int(os.environ["TTS_SAMPLE_RATE"])}
+        )
     logger.info("TTS: sherpa-onnx (%s, %d Hz)", model, sherpa.sample_rate)
     return SherpaOnnxTTSProvider(sherpa), sherpa.sample_rate

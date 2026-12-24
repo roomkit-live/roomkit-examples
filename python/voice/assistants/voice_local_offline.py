@@ -49,9 +49,9 @@ from roomkit.voice.pipeline import (
     SherpaOnnxVADProvider,
 )
 from roomkit.voice.pipeline.turn import SmartTurnConfig, SmartTurnDetector
-from roomkit.voice.tts import SherpaOnnxTTSConfig, SherpaOnnxTTSProvider
 from roomkit_providers.llm.llamacpp import LlamaCpp, LlamaCppConfig
 from roomkit_providers.stt.sherpa_onnx import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
+from roomkit_providers.tts.sherpa_onnx import SherpaOnnxTTSConfig, SherpaOnnxTTSProvider
 
 from shared import require_local_models, run_until_stopped, setup_logging
 
