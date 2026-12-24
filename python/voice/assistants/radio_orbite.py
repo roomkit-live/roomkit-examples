@@ -19,7 +19,6 @@ from contextlib import aclosing
 from pathlib import Path
 
 from roomkit import DialogueTurn
-from roomkit_providers.tts.gradium import GradiumTTSConfig, GradiumTTSProvider
 
 logger = logging.getLogger("roomkit.radio_orbite")
 VOICES = {"Chloé": "rIYDMY3dLccdauWA", "Max": "x7b22W95zSLZopBh"}
@@ -102,6 +101,8 @@ def save(directory: Path, tracks: dict[str, bytearray], words: list[dict[str, ob
 
 
 async def main(args: argparse.Namespace) -> None:
+    from roomkit_providers.tts.gradium import GradiumTTSConfig, GradiumTTSProvider
+
     if args.output.exists():
         raise FileExistsError(f"Choose a new output directory. {args.output} already exists.")
     provider = GradiumTTSProvider(

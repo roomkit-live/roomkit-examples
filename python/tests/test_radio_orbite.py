@@ -10,12 +10,14 @@ from pathlib import Path
 
 import pytest
 from roomkit.voice import AudioChunk
-from roomkit_providers.tts.gradium import GradiumDialogueEvent, GradiumTTSProvider
 
 
 async def test_radio_show_exports_audio_and_word_times(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
+    pytest.importorskip("roomkit_providers")
+    from roomkit_providers.tts.gradium import GradiumDialogueEvent, GradiumTTSProvider
+
     from voice.assistants import radio_orbite
 
     async def events(self, turns, voices, *, separate_output_streams):

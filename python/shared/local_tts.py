@@ -24,13 +24,14 @@ def local_tts(onnx_provider: str = "cpu") -> tuple[TTSProvider, int]:
         logger.info("TTS: Gradium Phonon (%s, local CPU, 24 kHz)", model)
         return PhononTTSProvider(config), 24000
 
-    from roomkit_providers.tts.sherpa_onnx import SherpaOnnxTTSConfig, SherpaOnnxTTSProvider
-
     if model.startswith("vits-piper-"):
         raise SystemExit(
             "These Piper exports require the phonemizer removed in Sherpa 2. "
             "Unset TTS_MODEL for Phonon or use TTS_MODEL=kokoro-int8-multi-lang-v1_0."
         )
+
+    from roomkit_providers.tts.sherpa_onnx import SherpaOnnxTTSConfig, SherpaOnnxTTSProvider
+
     require_local_models(model)
     sherpa = SherpaOnnxTTSConfig.from_local_model(
         model,
