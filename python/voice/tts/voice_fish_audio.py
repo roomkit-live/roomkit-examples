@@ -16,7 +16,7 @@ API credit is separate from the Fish Audio platform's: a key without it is
 refused (402).
 
 Requires:
-    pip install roomkit[fish-audio]
+    pip install roomkit "roomkit-providers>=0.13.0"
 
 Environment variables:
     FISH_API_KEY          Fish Audio API key
@@ -37,7 +37,7 @@ from collections.abc import AsyncIterator
 from pathlib import Path
 
 from roomkit.voice import AudioChunk, DialogueTurn
-from roomkit.voice.tts import FishAudioTTSConfig, FishAudioTTSProvider
+from roomkit_providers.tts.fish_audio import FishAudioTTSConfig, FishAudioTTSProvider
 
 from shared import pcm_from_wav_url, require_env, setup_logging, wav_bytes
 
