@@ -10,7 +10,7 @@ Until the phrase is heard, no audio leaves the computer. The detector uses about
 6 % of one core.
 
 Requirements:
-    pip install "roomkit[realtime-gemini,local-audio]" "roomkit-providers[sherpa-pipeline]>=0.14.0"
+    pip install "roomkit[realtime-gemini,local-audio]" "roomkit-providers[sherpa-pipeline]>=0.15.0"
     python -m roomkit.local_models download zipformer-fr-kroko-2025-08-06
     (the weights are for noncommercial use)
 
@@ -37,14 +37,9 @@ import os
 
 from roomkit import RealtimeVoiceChannel, RoomKit
 from roomkit.providers.gemini import GeminiLiveProvider
-from roomkit.voice import (
-    LocalMicSource,
-    SessionEnding,
-    SherpaOnnxWakeWordConfig,
-    SherpaOnnxWakeWordDetector,
-    WakeWordListener,
-)
+from roomkit.voice import LocalMicSource, SessionEnding, WakeWordListener
 from roomkit.voice.backends import LocalAudioBackend
+from roomkit_providers.pipeline.wake import SherpaOnnxWakeWordConfig, SherpaOnnxWakeWordDetector
 
 from shared import require_env, run_until_stopped, setup_logging
 
