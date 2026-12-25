@@ -7,7 +7,8 @@ pub(super) fn selected() -> Result<Option<Arc<dyn DenoiserProvider>>, ChannelErr
         Err(env::VarError::NotPresent) | Ok("off") => Ok(None),
         Ok("voxlock") => voxlock(),
         Ok("dpdfnet") => Ok(Some(dpdfnet()?)),
-        _ => Err("DENOISE must be off, dpdfnet or voxlock".into()),
+        Ok("nearfield") => Ok(Some(nearfield()?)),
+        _ => Err("DENOISE must be off, dpdfnet, voxlock or nearfield".into()),
     }
 }
 
@@ -92,4 +93,30 @@ fn dpdfnet() -> Result<Arc<dyn DenoiserProvider>, ChannelError> {
 #[cfg(not(feature = "sherpa-onnx"))]
 fn voxlock() -> Result<Option<Arc<dyn DenoiserProvider>>, ChannelError> {
     Err("build voice_channel with --features webrtc-aec,sherpa-onnx to use VoxLock".into())
+}
+
+#[cfg(feature = "nearfield")]
+fn nearfield() -> Result<Arc<dyn DenoiserProvider>, ChannelError> {
+    use roomkit_providers_local_models::local_model_config;
+    use roomkit_providers_nearfield::NearfieldDenoiserProvider;
+    let model = |name| local_model_config(name, "nearfield-denoiser", None);
+    let provider = match env::var("NEARFIELD_QUALITY").as_deref() {
+        Err(env::VarError::NotPresent) | Ok("fast") => {
+            NearfieldDenoiserProvider::fast(model("nearfield-fast-v2.3.1")?.path("model")?)?
+        }
+        Ok("best") => {
+            NearfieldDenoiserProvider::best(model("nearfield-best-v2.3")?.path("model")?)?
+        }
+        _ => return Err("NEARFIELD_QUALITY must be fast or best".into()),
+    };
+    println!(
+        "RoomKit denoiser | Nearfield | nearest voice | {} ms algorithmic delay",
+        provider.delay_ms()
+    );
+    Ok(Arc::new(provider))
+}
+
+#[cfg(not(feature = "nearfield"))]
+fn nearfield() -> Result<Arc<dyn DenoiserProvider>, ChannelError> {
+    Err("build voice_channel with --features webrtc-aec,nearfield to use Nearfield".into())
 }

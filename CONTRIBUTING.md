@@ -25,7 +25,7 @@ for Rust executions, and `make check` for both. To try a candidate Rust SDK
 without editing either lockfile, use
 `python3 scripts/check_rust.py --sdk ../roomkit-rs` with Python 3.11+.
 
-For the Rust integrations use Rust 1.94+ and `make check-tools check-providers`.
+For the Rust integrations use Rust 1.94.1+ and `make check-tools check-providers`.
 Node.js runs the web chat check. Use `make examples` in a sibling Tools or
 Providers checkout to exercise its current code. That target builds a temporary
 copy of the package against local crates. The temporary Providers manifest

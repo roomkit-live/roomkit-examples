@@ -5,7 +5,7 @@
 ## RoomKit Providers
 
 For the following tables, run from `roomkit-examples/rust/providers/` with
-Rust 1.94 or later. This package has its own lockfile. Inspect each example
+Rust 1.94.1 or later. This package has its own lockfile. Inspect each example
 before using devices, databases, paid APIs or live input. See the
 [setup guide](https://github.com/roomkit-live/roomkit-providers/tree/main/guide).
 

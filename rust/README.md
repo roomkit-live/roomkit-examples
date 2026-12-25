@@ -30,7 +30,7 @@ and checks. The [Python catalogue](../python/README.md) uses the same topic name
 
 The 20 [Tools integrations](tools/README.md#roomkit-tools) and 38
 [Providers integrations](providers/README.md) use separate Cargo packages.
-Run their commands from `rust/tools/` or `rust/providers/` with Rust 1.94+.
+Run their commands from `rust/tools/` or `rust/providers/` with Rust 1.94.1+.
 The other 43 examples use the SDK package at `rust/`.
 
 To run every Rust SDK example, use `make check-rust` at the repository root

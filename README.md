@@ -60,7 +60,7 @@ and permissions. Some programs can make calls or control the desktop.
 ## Try Tools and Providers
 
 [Tools](rust/tools/README.md#roomkit-tools) and [Providers](rust/providers/README.md)
-have separate Rust packages with their own lockfiles and Rust 1.94 minimum.
+have separate Rust packages with their own lockfiles and Rust 1.94.1 minimum.
 Python examples use optional dependencies in the existing topic directories.
 For Amazon Bedrock, [stream a reply with Ergo](python/models/README.md#amazon-ergo)
 or [talk to Nova Sonic](python/realtime/README.md#amazon-nova-sonic).

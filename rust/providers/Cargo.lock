@@ -10,23 +10,12 @@ checksum = "320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa"
 
 [[package]]
 name = "aead"
-version = "0.5.2"
+version = "0.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d122413f284cf2d62fb1b7db97e02edb8cda96d769b16e443a4f6195e35662b0"
+checksum = "1973cfbc1a2daf9cf550e74e1f088c28e7f7d8c1e1418fb6c9dc5184b7e84c99"
 dependencies = [
- "crypto-common 0.1.7",
- "generic-array",
-]
-
-[[package]]
-name = "aes"
-version = "0.8.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b169f7a6d4742236a0a00c541b845991d0ac43e546831af1249753ab4c3aa3a0"
-dependencies = [
- "cfg-if 1.0.5",
- "cipher 0.4.4",
- "cpufeatures 0.2.17",
+ "crypto-common 0.2.2",
+ "inout",
 ]
 
 [[package]]
@@ -35,7 +24,7 @@ version = "0.9.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fc0fc36d7440d015b45468ba08a21e80e056ebbd014c611c6298bb7503e04bd1"
 dependencies = [
- "cipher 0.5.2",
+ "cipher",
  "cpubits",
  "cpufeatures 0.3.1",
  "zeroize",
@@ -136,27 +125,11 @@ checksum = "7d902e3d592a523def97af8f317b08ce16b7ab854c1985a0c671e6f15cebc236"
 
 [[package]]
 name = "asn1-rs"
-version = "0.6.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5493c3bedbacf7fd7382c6346bbd66687d12bbaad3a89a2d2c303ee6cf20b048"
-dependencies = [
- "asn1-rs-derive 0.5.1",
- "asn1-rs-impl",
- "displaydoc",
- "nom",
- "num-traits",
- "rusticata-macros",
- "thiserror 1.0.69",
- "time",
-]
-
-[[package]]
-name = "asn1-rs"
 version = "0.7.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b7f43a50ac4fdca5df8e885c21b835997f0a1cdee65494a6847694a98652d9d8"
 dependencies = [
- "asn1-rs-derive 0.6.0",
+ "asn1-rs-derive",
  "asn1-rs-impl",
  "displaydoc",
  "nom",
@@ -164,18 +137,6 @@ dependencies = [
  "rusticata-macros",
  "thiserror 2.0.21",
  "time",
-]
-
-[[package]]
-name = "asn1-rs-derive"
-version = "0.5.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "965c2d33e53cb6b267e148a4cb0760bc01f4904c1cd4bb4002a085bb016d1490"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 2.0.119",
- "synstructure 0.13.2",
 ]
 
 [[package]]
@@ -634,14 +595,14 @@ dependencies = [
 
 [[package]]
 name = "ccm"
-version = "0.5.0"
+version = "0.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9ae3c82e4355234767756212c570e29833699ab63e6ffd161887314cc5b43847"
+checksum = "0be9b34d99d395af800e996c5784f810f8400ccd64202f91859dc677825b5378"
 dependencies = [
  "aead",
- "cipher 0.4.4",
+ "cipher",
  "ctr",
- "subtle",
+ "ctutils",
 ]
 
 [[package]]
@@ -703,23 +664,13 @@ dependencies = [
 
 [[package]]
 name = "cipher"
-version = "0.4.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "773f3b9af64447d2ce9850330c473515014aa235e6a783b02db81ff39e4a3dad"
-dependencies = [
- "crypto-common 0.1.7",
- "inout 0.1.4",
-]
-
-[[package]]
-name = "cipher"
 version = "0.5.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e8cf2a2c93cd704877c0858356ed03480ff301ee950b43f1cbe4573b088bfa6c"
 dependencies = [
  "block-buffer 0.12.1",
  "crypto-common 0.2.2",
- "inout 0.2.6",
+ "inout",
 ]
 
 [[package]]
@@ -1117,7 +1068,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "78c8292055d1c1df0cce5d180393dc8cce0abec0a7102adb6c7b1eef6016d60a"
 dependencies = [
  "generic-array",
- "rand_core 0.6.4",
  "typenum",
 ]
 
@@ -1127,16 +1077,18 @@ version = "0.2.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ce6e4c961d6cd6c9a86db418387425e8bdeaf05b3c8bc1411e6dca4c252f1453"
 dependencies = [
+ "getrandom 0.4.3",
  "hybrid-array",
+ "rand_core 0.10.1",
 ]
 
 [[package]]
 name = "ctr"
-version = "0.9.2"
+version = "0.10.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0369ee1ad671834580515889b80f2ea915f23b8be8d0daa4bbaf2ac5c7590835"
+checksum = "baaca1c4b237092596f64d571e9db6ce4109c4ef9742e27590f1709594461f21"
 dependencies = [
- "cipher 0.4.4",
+ "cipher",
 ]
 
 [[package]]
@@ -1369,25 +1321,11 @@ dependencies = [
 
 [[package]]
 name = "der-parser"
-version = "9.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5cd0a5c643689626bec213c4d8bd4d96acc8ffdb4ad4bb6bc16abf27d5f4b553"
-dependencies = [
- "asn1-rs 0.6.2",
- "displaydoc",
- "nom",
- "num-bigint",
- "num-traits",
- "rusticata-macros",
-]
-
-[[package]]
-name = "der-parser"
 version = "10.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "07da5016415d5a3c4dd39b11ed26f915f52fc4e0dc197d87908bc916e51bc1a6"
 dependencies = [
- "asn1-rs 0.7.2",
+ "asn1-rs",
  "displaydoc",
  "nom",
  "num-bigint",
@@ -2436,15 +2374,6 @@ dependencies = [
 
 [[package]]
 name = "inout"
-version = "0.1.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "879f10e63c20629ecabbb64a8010319738c66a5cd0c29b02d63d272b03751d01"
-dependencies = [
- "generic-array",
-]
-
-[[package]]
-name = "inout"
 version = "0.2.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3a580c13f0ffc335ef42dd3f6b1a41b726051c5e1656d9a3aa6fddb3c5dfbbf9"
@@ -2678,9 +2607,9 @@ dependencies = [
 
 [[package]]
 name = "jsonschema"
-version = "0.66.1"
+version = "0.67.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4c61a58bdc092eb91bc2b8753f82109b0a317b892cc74da6e56141375da9326b"
+checksum = "061b5844292e0a0d04dd380535a212efb4bf30a8fc1bb08bbef2a91f2dd880fd"
 dependencies = [
  "ahash",
  "bytecount",
@@ -2706,9 +2635,9 @@ dependencies = [
 
 [[package]]
 name = "jsonschema-graph"
-version = "0.66.1"
+version = "0.67.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ad5e5b98294f58c524d65562fed8c6d50c6326f4d85bccebe2407e96a004a393"
+checksum = "562c65aecec1eaa9953d8e7bda8d1c45a62f99a25604bd40d7fb25013c9f185d"
 dependencies = [
  "ahash",
  "jsonschema-value",
@@ -2718,18 +2647,18 @@ dependencies = [
 
 [[package]]
 name = "jsonschema-regex"
-version = "0.66.1"
+version = "0.67.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f85528c391db0b0197f06b8ebae6e75896619651f94af94d0328488bbda0cad5"
+checksum = "5b5be83ca0dc377cc2faa38cfe82265c72a27fb84f520c86f0c3840624320b45"
 dependencies = [
  "regex-syntax",
 ]
 
 [[package]]
 name = "jsonschema-value"
-version = "0.66.1"
+version = "0.67.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2a339befdd8d68a7f4c4d0a68cd31daf31808a292395a9a48d193c7cd02fa066"
+checksum = "19679c4dfd7c10a27432b8159b09c5ab068b16e3f4d345553923cf52b5faaec2"
 dependencies = [
  "ahash",
  "bytecount",
@@ -3125,16 +3054,6 @@ checksum = "3f607c237553f086e7043417a51df26b2eb899d3caff94e6a67592ff992fedc7"
 dependencies = [
  "autocfg",
  "rawpointer",
-]
-
-[[package]]
-name = "md-5"
-version = "0.10.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d89e7ee0cfbedfc4da3340218492196241d89eefb6dab27de5df917a6d2e78cf"
-dependencies = [
- "cfg-if 1.0.5",
- "digest 0.10.7",
 ]
 
 [[package]]
@@ -3874,20 +3793,11 @@ dependencies = [
 
 [[package]]
 name = "oid-registry"
-version = "0.7.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a8d8034d9489cdaf79228eb9f6a3b8d7bb32ba00d6645ebd48eef4077ceb5bd9"
-dependencies = [
- "asn1-rs 0.6.2",
-]
-
-[[package]]
-name = "oid-registry"
 version = "0.8.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "12f40cff3dde1b6087cc5d5f5d4d65712f34016a03ed60e9c08dcc392736b5b7"
 dependencies = [
- "asn1-rs 0.7.2",
+ "asn1-rs",
 ]
 
 [[package]]
@@ -3986,9 +3896,9 @@ dependencies = [
 
 [[package]]
 name = "ordered-stream"
-version = "0.2.0"
+version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9aa2b01e1d916879f73a53d01d1d6cee68adbb31d6d9177a8cfce093cced1d50"
+checksum = "7e27344bab6bd370563c941d3bc338c1af8c6b93245abbe4a9a75f7c03a8c41f"
 dependencies = [
  "futures-core",
  "pin-project-lite",
@@ -4146,19 +4056,9 @@ checksum = "19b17cddbe7ec3f8bc800887bab5e717348c95ea2ca0b1bf0837fb964dc67099"
 
 [[package]]
 name = "pem"
-version = "3.0.6"
+version = "4.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1d30c53c26bc5b31a98cd02d20f25a7c8567146caf63ed593a9d87b2775291be"
-dependencies = [
- "base64 0.22.1",
- "serde_core",
-]
-
-[[package]]
-name = "pem"
-version = "4.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d354a98a3d1251555de99e8fdd8afda05573c31b82f59063a7b0a29b5527f120"
+checksum = "2562f7914a879222f3cd7641f89ed8f7f0d9784cd17252fb6ca092e7eab03560"
 dependencies = [
  "base64 0.23.1",
  "serde_core",
@@ -4270,7 +4170,7 @@ dependencies = [
  "bytes",
  "fallible-iterator 0.2.0",
  "hmac 0.13.0",
- "md-5 0.11.0",
+ "md-5",
  "memchr",
  "rand 0.10.4",
  "sha2 0.11.3",
@@ -4729,11 +4629,11 @@ version = "0.14.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8774e05a7d0de114588e6a28fe7e71694b82614ed569d86d8b389dfbc98b8ad8"
 dependencies = [
- "pem 4.0.0",
+ "pem",
  "ring",
  "rustls-pki-types",
  "time",
- "x509-parser 0.18.1",
+ "x509-parser",
  "yasna",
 ]
 
@@ -4836,9 +4736,9 @@ dependencies = [
 
 [[package]]
 name = "referencing"
-version = "0.66.1"
+version = "0.67.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cfcf808dd79a497cf7fac45f1035de324b0a5e2b1da251f63bc7aef1590e6fd5"
+checksum = "99d1575e5d3d1e095cf0ef4921d921074813f9599aa22ce3b2b9ed70a07d7c2d"
 dependencies = [
  "ahash",
  "fluent-uri",
@@ -5023,9 +4923,9 @@ dependencies = [
 
 [[package]]
 name = "rmcp"
-version = "3.12.0"
+version = "3.17.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fc4fa9a7558c480e1817c0f02e9a73782001ac1f47fb9d26cc073915963282ea"
+checksum = "7c873a454021a27fbfcb2f04c63f8d1fae9998d3f0b3eff277795ed78794ffcf"
 dependencies = [
  "futures",
  "indexmap",
@@ -5035,7 +4935,7 @@ dependencies = [
  "pin-project-lite",
  "serde",
  "serde_json",
- "sha2 0.11.3",
+ "serde_path_to_error",
  "thiserror 2.0.21",
  "tokio",
  "tokio-stream",
@@ -5046,9 +4946,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "rmp"
+version = "0.8.15"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4ba8be72d372b2c9b35542551678538b562e7cf86c3315773cae48dfbfe7790c"
+dependencies = [
+ "num-traits",
+]
+
+[[package]]
+name = "rmp-serde"
+version = "1.3.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "72f81bee8c8ef9b577d1681a70ebbc962c232461e397b22c208c43c04b67a155"
+dependencies = [
+ "rmp",
+ "serde",
+]
+
+[[package]]
 name = "roomkit"
-version = "0.4.0"
-source = "git+https://github.com/roomkit-live/roomkit-rs?rev=6f77088f617f64fc3dab6cc78619f8a12904fcd9#6f77088f617f64fc3dab6cc78619f8a12904fcd9"
+version = "0.5.0"
+source = "git+https://github.com/roomkit-live/roomkit-rs?rev=ed3f142f2fc3da66251974d44c822520dee9302c#ed3f142f2fc3da66251974d44c822520dee9302c"
 dependencies = [
  "bytes",
  "futures-core",
@@ -5071,8 +4990,8 @@ dependencies = [
 
 [[package]]
 name = "roomkit-ai"
-version = "0.4.0"
-source = "git+https://github.com/roomkit-live/roomkit-rs?rev=6f77088f617f64fc3dab6cc78619f8a12904fcd9#6f77088f617f64fc3dab6cc78619f8a12904fcd9"
+version = "0.5.0"
+source = "git+https://github.com/roomkit-live/roomkit-rs?rev=ed3f142f2fc3da66251974d44c822520dee9302c#ed3f142f2fc3da66251974d44c822520dee9302c"
 dependencies = [
  "base64 0.23.1",
  "fancy-regex 0.21.0",
@@ -5111,8 +5030,8 @@ dependencies = [
 
 [[package]]
 name = "roomkit-core"
-version = "0.4.0"
-source = "git+https://github.com/roomkit-live/roomkit-rs?rev=6f77088f617f64fc3dab6cc78619f8a12904fcd9#6f77088f617f64fc3dab6cc78619f8a12904fcd9"
+version = "0.5.0"
+source = "git+https://github.com/roomkit-live/roomkit-rs?rev=ed3f142f2fc3da66251974d44c822520dee9302c#ed3f142f2fc3da66251974d44c822520dee9302c"
 dependencies = [
  "jiff 0.2.46",
  "serde",
@@ -5125,8 +5044,8 @@ dependencies = [
 
 [[package]]
 name = "roomkit-mcp"
-version = "0.4.0"
-source = "git+https://github.com/roomkit-live/roomkit-rs?rev=6f77088f617f64fc3dab6cc78619f8a12904fcd9#6f77088f617f64fc3dab6cc78619f8a12904fcd9"
+version = "0.5.0"
+source = "git+https://github.com/roomkit-live/roomkit-rs?rev=ed3f142f2fc3da66251974d44c822520dee9302c#ed3f142f2fc3da66251974d44c822520dee9302c"
 dependencies = [
  "jsonschema",
  "nix 0.31.4",
@@ -5144,9 +5063,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "roomkit-providers-agc"
+version = "0.1.0-alpha.1"
+source = "git+https://github.com/roomkit-live/roomkit-providers?rev=05804c93c210846717fdde2864ac2d0baa83b75b#05804c93c210846717fdde2864ac2d0baa83b75b"
+dependencies = [
+ "roomkit",
+ "sonora",
+]
+
+[[package]]
 name = "roomkit-providers-anthropic"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/roomkit-live/roomkit-providers?rev=9dd63eae43052cffe01f23f85c98c822686fb9a3#9dd63eae43052cffe01f23f85c98c822686fb9a3"
+source = "git+https://github.com/roomkit-live/roomkit-providers?rev=05804c93c210846717fdde2864ac2d0baa83b75b#05804c93c210846717fdde2864ac2d0baa83b75b"
 dependencies = [
  "reqwest 0.13.5",
  "roomkit",
@@ -5161,12 +5089,13 @@ dependencies = [
 [[package]]
 name = "roomkit-providers-client"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/roomkit-live/roomkit-providers?rev=9dd63eae43052cffe01f23f85c98c822686fb9a3#9dd63eae43052cffe01f23f85c98c822686fb9a3"
+source = "git+https://github.com/roomkit-live/roomkit-providers?rev=05804c93c210846717fdde2864ac2d0baa83b75b#05804c93c210846717fdde2864ac2d0baa83b75b"
 dependencies = [
  "base64 0.23.1",
  "bytes",
  "futures-core",
  "futures-util",
+ "image",
  "jiff 0.2.46",
  "rcgen",
  "reqwest 0.13.5",
@@ -5191,7 +5120,7 @@ dependencies = [
 [[package]]
 name = "roomkit-providers-deepgram"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/roomkit-live/roomkit-providers?rev=9dd63eae43052cffe01f23f85c98c822686fb9a3#9dd63eae43052cffe01f23f85c98c822686fb9a3"
+source = "git+https://github.com/roomkit-live/roomkit-providers?rev=05804c93c210846717fdde2864ac2d0baa83b75b#05804c93c210846717fdde2864ac2d0baa83b75b"
 dependencies = [
  "bytes",
  "futures-util",
@@ -5199,6 +5128,7 @@ dependencies = [
  "roomkit",
  "roomkit-providers-client",
  "roomkit-providers-http",
+ "serde",
  "serde_json",
  "tokio",
  "tokio-tungstenite 0.30.0",
@@ -5209,7 +5139,7 @@ dependencies = [
 [[package]]
 name = "roomkit-providers-elevenlabs"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/roomkit-live/roomkit-providers?rev=9dd63eae43052cffe01f23f85c98c822686fb9a3#9dd63eae43052cffe01f23f85c98c822686fb9a3"
+source = "git+https://github.com/roomkit-live/roomkit-providers?rev=05804c93c210846717fdde2864ac2d0baa83b75b#05804c93c210846717fdde2864ac2d0baa83b75b"
 dependencies = [
  "base64 0.22.1",
  "bytes",
@@ -5218,6 +5148,7 @@ dependencies = [
  "roomkit",
  "roomkit-providers-client",
  "roomkit-providers-http",
+ "serde",
  "serde_json",
  "tokio",
  "tokio-tungstenite 0.30.0",
@@ -5264,6 +5195,7 @@ dependencies = [
  "roomkit-providers-local-video",
  "roomkit-providers-meta",
  "roomkit-providers-mlx",
+ "roomkit-providers-nearfield",
  "roomkit-providers-nemotron",
  "roomkit-providers-object-detection",
  "roomkit-providers-openai",
@@ -5299,7 +5231,7 @@ dependencies = [
 [[package]]
 name = "roomkit-providers-ffmpeg"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/roomkit-live/roomkit-providers?rev=9dd63eae43052cffe01f23f85c98c822686fb9a3#9dd63eae43052cffe01f23f85c98c822686fb9a3"
+source = "git+https://github.com/roomkit-live/roomkit-providers?rev=05804c93c210846717fdde2864ac2d0baa83b75b#05804c93c210846717fdde2864ac2d0baa83b75b"
 dependencies = [
  "bytes",
  "ffmpeg-next",
@@ -5312,25 +5244,30 @@ dependencies = [
 [[package]]
 name = "roomkit-providers-fish-audio"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/roomkit-live/roomkit-providers?rev=9dd63eae43052cffe01f23f85c98c822686fb9a3#9dd63eae43052cffe01f23f85c98c822686fb9a3"
+source = "git+https://github.com/roomkit-live/roomkit-providers?rev=05804c93c210846717fdde2864ac2d0baa83b75b#05804c93c210846717fdde2864ac2d0baa83b75b"
 dependencies = [
  "base64 0.22.1",
  "bytes",
+ "futures-util",
+ "regex",
+ "rmp-serde",
  "roomkit",
  "roomkit-ai",
  "roomkit-core",
  "roomkit-providers-client",
+ "roomkit-providers-speech",
  "roomkit-realtime",
  "serde",
  "serde_json",
  "tokio",
  "tokio-tungstenite 0.30.0",
+ "tokio-util",
 ]
 
 [[package]]
 name = "roomkit-providers-gemini"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/roomkit-live/roomkit-providers?rev=9dd63eae43052cffe01f23f85c98c822686fb9a3#9dd63eae43052cffe01f23f85c98c822686fb9a3"
+source = "git+https://github.com/roomkit-live/roomkit-providers?rev=05804c93c210846717fdde2864ac2d0baa83b75b#05804c93c210846717fdde2864ac2d0baa83b75b"
 dependencies = [
  "base64 0.23.1",
  "bytes",
@@ -5352,7 +5289,7 @@ dependencies = [
 [[package]]
 name = "roomkit-providers-gradium"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/roomkit-live/roomkit-providers?rev=9dd63eae43052cffe01f23f85c98c822686fb9a3#9dd63eae43052cffe01f23f85c98c822686fb9a3"
+source = "git+https://github.com/roomkit-live/roomkit-providers?rev=05804c93c210846717fdde2864ac2d0baa83b75b#05804c93c210846717fdde2864ac2d0baa83b75b"
 dependencies = [
  "base64 0.22.1",
  "bytes",
@@ -5360,6 +5297,7 @@ dependencies = [
  "roomkit",
  "roomkit-providers-client",
  "roomkit-providers-speech",
+ "serde",
  "serde_json",
  "tokio",
  "tokio-tungstenite 0.30.0",
@@ -5369,7 +5307,7 @@ dependencies = [
 [[package]]
 name = "roomkit-providers-http"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/roomkit-live/roomkit-providers?rev=9dd63eae43052cffe01f23f85c98c822686fb9a3#9dd63eae43052cffe01f23f85c98c822686fb9a3"
+source = "git+https://github.com/roomkit-live/roomkit-providers?rev=05804c93c210846717fdde2864ac2d0baa83b75b#05804c93c210846717fdde2864ac2d0baa83b75b"
 dependencies = [
  "openssl-probe",
  "rustls",
@@ -5382,7 +5320,7 @@ dependencies = [
 [[package]]
 name = "roomkit-providers-jev"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/roomkit-live/roomkit-providers?rev=9dd63eae43052cffe01f23f85c98c822686fb9a3#9dd63eae43052cffe01f23f85c98c822686fb9a3"
+source = "git+https://github.com/roomkit-live/roomkit-providers?rev=05804c93c210846717fdde2864ac2d0baa83b75b#05804c93c210846717fdde2864ac2d0baa83b75b"
 dependencies = [
  "reqwest 0.13.5",
  "roomkit-ai",
@@ -5397,7 +5335,7 @@ dependencies = [
 [[package]]
 name = "roomkit-providers-livekit"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/roomkit-live/roomkit-providers?rev=9dd63eae43052cffe01f23f85c98c822686fb9a3#9dd63eae43052cffe01f23f85c98c822686fb9a3"
+source = "git+https://github.com/roomkit-live/roomkit-providers?rev=05804c93c210846717fdde2864ac2d0baa83b75b#05804c93c210846717fdde2864ac2d0baa83b75b"
 dependencies = [
  "futures-util",
  "livekit",
@@ -5416,7 +5354,7 @@ dependencies = [
 [[package]]
 name = "roomkit-providers-llamacpp"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/roomkit-live/roomkit-providers?rev=9dd63eae43052cffe01f23f85c98c822686fb9a3#9dd63eae43052cffe01f23f85c98c822686fb9a3"
+source = "git+https://github.com/roomkit-live/roomkit-providers?rev=05804c93c210846717fdde2864ac2d0baa83b75b#05804c93c210846717fdde2864ac2d0baa83b75b"
 dependencies = [
  "base64 0.22.1",
  "flate2",
@@ -5444,12 +5382,13 @@ dependencies = [
 [[package]]
 name = "roomkit-providers-local-audio"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/roomkit-live/roomkit-providers?rev=9dd63eae43052cffe01f23f85c98c822686fb9a3#9dd63eae43052cffe01f23f85c98c822686fb9a3"
+source = "git+https://github.com/roomkit-live/roomkit-providers?rev=05804c93c210846717fdde2864ac2d0baa83b75b#05804c93c210846717fdde2864ac2d0baa83b75b"
 dependencies = [
  "bytes",
  "cpal",
  "futures-util",
  "roomkit",
+ "roomkit-providers-agc",
  "serde_json",
  "sonora",
  "tokio",
@@ -5459,7 +5398,7 @@ dependencies = [
 [[package]]
 name = "roomkit-providers-local-models"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/roomkit-live/roomkit-providers?rev=9dd63eae43052cffe01f23f85c98c822686fb9a3#9dd63eae43052cffe01f23f85c98c822686fb9a3"
+source = "git+https://github.com/roomkit-live/roomkit-providers?rev=05804c93c210846717fdde2864ac2d0baa83b75b#05804c93c210846717fdde2864ac2d0baa83b75b"
 dependencies = [
  "bzip2 0.6.1",
  "reqwest 0.13.5",
@@ -5477,7 +5416,7 @@ dependencies = [
 [[package]]
 name = "roomkit-providers-local-video"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/roomkit-live/roomkit-providers?rev=9dd63eae43052cffe01f23f85c98c822686fb9a3#9dd63eae43052cffe01f23f85c98c822686fb9a3"
+source = "git+https://github.com/roomkit-live/roomkit-providers?rev=05804c93c210846717fdde2864ac2d0baa83b75b#05804c93c210846717fdde2864ac2d0baa83b75b"
 dependencies = [
  "image",
  "nokhwa",
@@ -5490,7 +5429,7 @@ dependencies = [
 [[package]]
 name = "roomkit-providers-meta"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/roomkit-live/roomkit-providers?rev=9dd63eae43052cffe01f23f85c98c822686fb9a3#9dd63eae43052cffe01f23f85c98c822686fb9a3"
+source = "git+https://github.com/roomkit-live/roomkit-providers?rev=05804c93c210846717fdde2864ac2d0baa83b75b#05804c93c210846717fdde2864ac2d0baa83b75b"
 dependencies = [
  "base64 0.22.1",
  "bytes",
@@ -5514,7 +5453,7 @@ dependencies = [
 [[package]]
 name = "roomkit-providers-mlx"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/roomkit-live/roomkit-providers?rev=9dd63eae43052cffe01f23f85c98c822686fb9a3#9dd63eae43052cffe01f23f85c98c822686fb9a3"
+source = "git+https://github.com/roomkit-live/roomkit-providers?rev=05804c93c210846717fdde2864ac2d0baa83b75b#05804c93c210846717fdde2864ac2d0baa83b75b"
 dependencies = [
  "roomkit-ai",
  "roomkit-providers-client",
@@ -5524,9 +5463,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "roomkit-providers-nearfield"
+version = "0.1.0-alpha.1"
+source = "git+https://github.com/roomkit-live/roomkit-providers?rev=05804c93c210846717fdde2864ac2d0baa83b75b#05804c93c210846717fdde2864ac2d0baa83b75b"
+dependencies = [
+ "ort",
+ "ort-sys",
+ "realfft",
+ "roomkit",
+ "roomkit-providers-ort",
+ "sha2 0.11.3",
+ "sherpa-onnx-sys",
+ "tracing",
+]
+
+[[package]]
 name = "roomkit-providers-nemotron"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/roomkit-live/roomkit-providers?rev=9dd63eae43052cffe01f23f85c98c822686fb9a3#9dd63eae43052cffe01f23f85c98c822686fb9a3"
+source = "git+https://github.com/roomkit-live/roomkit-providers?rev=05804c93c210846717fdde2864ac2d0baa83b75b#05804c93c210846717fdde2864ac2d0baa83b75b"
 dependencies = [
  "ort-sys",
  "parakeet-rs",
@@ -5541,7 +5495,7 @@ dependencies = [
 [[package]]
 name = "roomkit-providers-object-detection"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/roomkit-live/roomkit-providers?rev=9dd63eae43052cffe01f23f85c98c822686fb9a3#9dd63eae43052cffe01f23f85c98c822686fb9a3"
+source = "git+https://github.com/roomkit-live/roomkit-providers?rev=05804c93c210846717fdde2864ac2d0baa83b75b#05804c93c210846717fdde2864ac2d0baa83b75b"
 dependencies = [
  "image",
  "ort",
@@ -5556,7 +5510,7 @@ dependencies = [
 [[package]]
 name = "roomkit-providers-openai"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/roomkit-live/roomkit-providers?rev=9dd63eae43052cffe01f23f85c98c822686fb9a3#9dd63eae43052cffe01f23f85c98c822686fb9a3"
+source = "git+https://github.com/roomkit-live/roomkit-providers?rev=05804c93c210846717fdde2864ac2d0baa83b75b#05804c93c210846717fdde2864ac2d0baa83b75b"
 dependencies = [
  "base64 0.23.1",
  "bytes",
@@ -5578,7 +5532,7 @@ dependencies = [
 [[package]]
 name = "roomkit-providers-opentelemetry"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/roomkit-live/roomkit-providers?rev=9dd63eae43052cffe01f23f85c98c822686fb9a3#9dd63eae43052cffe01f23f85c98c822686fb9a3"
+source = "git+https://github.com/roomkit-live/roomkit-providers?rev=05804c93c210846717fdde2864ac2d0baa83b75b#05804c93c210846717fdde2864ac2d0baa83b75b"
 dependencies = [
  "opentelemetry",
  "opentelemetry_sdk",
@@ -5590,7 +5544,7 @@ dependencies = [
 [[package]]
 name = "roomkit-providers-ort"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/roomkit-live/roomkit-providers?rev=9dd63eae43052cffe01f23f85c98c822686fb9a3#9dd63eae43052cffe01f23f85c98c822686fb9a3"
+source = "git+https://github.com/roomkit-live/roomkit-providers?rev=05804c93c210846717fdde2864ac2d0baa83b75b#05804c93c210846717fdde2864ac2d0baa83b75b"
 dependencies = [
  "ort",
  "ort-sys",
@@ -5599,7 +5553,7 @@ dependencies = [
 [[package]]
 name = "roomkit-providers-overlay"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/roomkit-live/roomkit-providers?rev=9dd63eae43052cffe01f23f85c98c822686fb9a3#9dd63eae43052cffe01f23f85c98c822686fb9a3"
+source = "git+https://github.com/roomkit-live/roomkit-providers?rev=05804c93c210846717fdde2864ac2d0baa83b75b#05804c93c210846717fdde2864ac2d0baa83b75b"
 dependencies = [
  "fontdb",
  "image",
@@ -5612,7 +5566,7 @@ dependencies = [
 [[package]]
 name = "roomkit-providers-phonon"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/roomkit-live/roomkit-providers?rev=9dd63eae43052cffe01f23f85c98c822686fb9a3#9dd63eae43052cffe01f23f85c98c822686fb9a3"
+source = "git+https://github.com/roomkit-live/roomkit-providers?rev=05804c93c210846717fdde2864ac2d0baa83b75b#05804c93c210846717fdde2864ac2d0baa83b75b"
 dependencies = [
  "futures-util",
  "ptts",
@@ -5625,19 +5579,19 @@ dependencies = [
 [[package]]
 name = "roomkit-providers-pocket-tts"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/roomkit-live/roomkit-providers?rev=9dd63eae43052cffe01f23f85c98c822686fb9a3#9dd63eae43052cffe01f23f85c98c822686fb9a3"
+source = "git+https://github.com/roomkit-live/roomkit-providers?rev=05804c93c210846717fdde2864ac2d0baa83b75b#05804c93c210846717fdde2864ac2d0baa83b75b"
 dependencies = [
+ "hound",
  "roomkit",
  "roomkit-providers-sherpa-onnx",
  "serde",
  "serde_json",
- "sherpa-onnx",
 ]
 
 [[package]]
 name = "roomkit-providers-postgres"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/roomkit-live/roomkit-providers?rev=9dd63eae43052cffe01f23f85c98c822686fb9a3#9dd63eae43052cffe01f23f85c98c822686fb9a3"
+source = "git+https://github.com/roomkit-live/roomkit-providers?rev=05804c93c210846717fdde2864ac2d0baa83b75b#05804c93c210846717fdde2864ac2d0baa83b75b"
 dependencies = [
  "blake2",
  "bytes",
@@ -5659,7 +5613,7 @@ dependencies = [
 [[package]]
 name = "roomkit-providers-python-forms"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/roomkit-live/roomkit-providers?rev=9dd63eae43052cffe01f23f85c98c822686fb9a3#9dd63eae43052cffe01f23f85c98c822686fb9a3"
+source = "git+https://github.com/roomkit-live/roomkit-providers?rev=05804c93c210846717fdde2864ac2d0baa83b75b#05804c93c210846717fdde2864ac2d0baa83b75b"
 dependencies = [
  "roomkit",
  "roomkit-ai",
@@ -5670,22 +5624,26 @@ dependencies = [
 [[package]]
 name = "roomkit-providers-redis"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/roomkit-live/roomkit-providers?rev=9dd63eae43052cffe01f23f85c98c822686fb9a3#9dd63eae43052cffe01f23f85c98c822686fb9a3"
+source = "git+https://github.com/roomkit-live/roomkit-providers?rev=05804c93c210846717fdde2864ac2d0baa83b75b#05804c93c210846717fdde2864ac2d0baa83b75b"
 dependencies = [
+ "futures-util",
  "redis",
  "roomkit",
  "serde",
  "serde_json",
  "tokio",
+ "tracing",
+ "uuid",
 ]
 
 [[package]]
 name = "roomkit-providers-sherpa-onnx"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/roomkit-live/roomkit-providers?rev=9dd63eae43052cffe01f23f85c98c822686fb9a3#9dd63eae43052cffe01f23f85c98c822686fb9a3"
+source = "git+https://github.com/roomkit-live/roomkit-providers?rev=05804c93c210846717fdde2864ac2d0baa83b75b#05804c93c210846717fdde2864ac2d0baa83b75b"
 dependencies = [
  "bytes",
  "futures-util",
+ "libloading",
  "num2words",
  "piper-plus-g2p",
  "roomkit",
@@ -5694,6 +5652,7 @@ dependencies = [
  "serde_json",
  "sha2 0.11.3",
  "sherpa-onnx",
+ "sherpa-onnx-sys",
  "tempfile",
  "tokio",
  "tracing",
@@ -5702,7 +5661,7 @@ dependencies = [
 [[package]]
 name = "roomkit-providers-smart-turn"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/roomkit-live/roomkit-providers?rev=9dd63eae43052cffe01f23f85c98c822686fb9a3#9dd63eae43052cffe01f23f85c98c822686fb9a3"
+source = "git+https://github.com/roomkit-live/roomkit-providers?rev=05804c93c210846717fdde2864ac2d0baa83b75b#05804c93c210846717fdde2864ac2d0baa83b75b"
 dependencies = [
  "ort",
  "ort-sys",
@@ -5716,17 +5675,25 @@ dependencies = [
 [[package]]
 name = "roomkit-providers-speech"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/roomkit-live/roomkit-providers?rev=9dd63eae43052cffe01f23f85c98c822686fb9a3#9dd63eae43052cffe01f23f85c98c822686fb9a3"
+source = "git+https://github.com/roomkit-live/roomkit-providers?rev=05804c93c210846717fdde2864ac2d0baa83b75b#05804c93c210846717fdde2864ac2d0baa83b75b"
 dependencies = [
  "base64 0.22.1",
+ "bytes",
  "futures-util",
+ "reqwest 0.13.5",
  "roomkit",
+ "roomkit-ai",
+ "roomkit-providers-client",
+ "roomkit-providers-http",
+ "serde_json",
+ "tokio",
+ "tokio-tungstenite 0.30.0",
 ]
 
 [[package]]
 name = "roomkit-providers-sqlite"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/roomkit-live/roomkit-providers?rev=9dd63eae43052cffe01f23f85c98c822686fb9a3#9dd63eae43052cffe01f23f85c98c822686fb9a3"
+source = "git+https://github.com/roomkit-live/roomkit-providers?rev=05804c93c210846717fdde2864ac2d0baa83b75b#05804c93c210846717fdde2864ac2d0baa83b75b"
 dependencies = [
  "roomkit",
  "roomkit-core",
@@ -5741,7 +5708,7 @@ dependencies = [
 [[package]]
 name = "roomkit-providers-system-one"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/roomkit-live/roomkit-providers?rev=9dd63eae43052cffe01f23f85c98c822686fb9a3#9dd63eae43052cffe01f23f85c98c822686fb9a3"
+source = "git+https://github.com/roomkit-live/roomkit-providers?rev=05804c93c210846717fdde2864ac2d0baa83b75b#05804c93c210846717fdde2864ac2d0baa83b75b"
 dependencies = [
  "reqwest 0.13.5",
  "roomkit-ai",
@@ -5755,7 +5722,7 @@ dependencies = [
 [[package]]
 name = "roomkit-providers-transcribe-cpp"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/roomkit-live/roomkit-providers?rev=9dd63eae43052cffe01f23f85c98c822686fb9a3#9dd63eae43052cffe01f23f85c98c822686fb9a3"
+source = "git+https://github.com/roomkit-live/roomkit-providers?rev=05804c93c210846717fdde2864ac2d0baa83b75b#05804c93c210846717fdde2864ac2d0baa83b75b"
 dependencies = [
  "bytes",
  "roomkit",
@@ -5768,7 +5735,7 @@ dependencies = [
 [[package]]
 name = "roomkit-providers-webrtc"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/roomkit-live/roomkit-providers?rev=9dd63eae43052cffe01f23f85c98c822686fb9a3#9dd63eae43052cffe01f23f85c98c822686fb9a3"
+source = "git+https://github.com/roomkit-live/roomkit-providers?rev=05804c93c210846717fdde2864ac2d0baa83b75b#05804c93c210846717fdde2864ac2d0baa83b75b"
 dependencies = [
  "async-trait",
  "bytes",
@@ -5778,6 +5745,7 @@ dependencies = [
  "rtc",
  "serde_json",
  "tokio",
+ "tracing",
  "uuid",
  "webrtc",
 ]
@@ -5785,7 +5753,7 @@ dependencies = [
 [[package]]
 name = "roomkit-providers-websocket"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/roomkit-live/roomkit-providers?rev=9dd63eae43052cffe01f23f85c98c822686fb9a3#9dd63eae43052cffe01f23f85c98c822686fb9a3"
+source = "git+https://github.com/roomkit-live/roomkit-providers?rev=05804c93c210846717fdde2864ac2d0baa83b75b#05804c93c210846717fdde2864ac2d0baa83b75b"
 dependencies = [
  "axum",
  "base64 0.22.1",
@@ -5799,8 +5767,8 @@ dependencies = [
 
 [[package]]
 name = "roomkit-realtime"
-version = "0.4.0"
-source = "git+https://github.com/roomkit-live/roomkit-rs?rev=6f77088f617f64fc3dab6cc78619f8a12904fcd9#6f77088f617f64fc3dab6cc78619f8a12904fcd9"
+version = "0.5.0"
+source = "git+https://github.com/roomkit-live/roomkit-rs?rev=ed3f142f2fc3da66251974d44c822520dee9302c#ed3f142f2fc3da66251974d44c822520dee9302c"
 dependencies = [
  "bytes",
  "futures-core",
@@ -5881,15 +5849,15 @@ dependencies = [
 
 [[package]]
 name = "rtc"
-version = "0.21.4"
+version = "0.21.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "685c1ad85f8bd7a58aa2e6fac013f3c43379ab5dbb13686ccedae78c13cb9575"
+checksum = "b72ae76f3444669450dc085a058739abeccd53178d215c06a71c7c59b01d50bd"
 dependencies = [
  "base64 0.22.1",
  "bytes",
  "hex",
  "log",
- "pem 3.0.6",
+ "pem",
  "rand 0.10.4",
  "rcgen",
  "rtc-crypto",
@@ -5913,23 +5881,23 @@ dependencies = [
  "serde",
  "unicase",
  "url",
- "x509-parser 0.16.0",
+ "x509-parser",
 ]
 
 [[package]]
 name = "rtc-crypto"
-version = "0.21.4"
+version = "0.21.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f7bba9867373acea82d3430c336dc89d108d82f9716cecc5d20fb4764d510f79"
+checksum = "5d8d97cafd8fb9a76f0bfe73b42d80c32455d22eefaee2a37fba6d697f617d95"
 dependencies = [
- "aes 0.8.4",
+ "aes",
  "ccm",
  "ctr",
- "hmac 0.12.1",
- "md-5 0.10.6",
+ "hmac 0.13.0",
+ "md-5",
  "rand 0.10.4",
  "ring",
- "sha1 0.10.7",
+ "sha1 0.11.0",
  "subtle",
  "thiserror 2.0.21",
  "zeroize",
@@ -5937,9 +5905,9 @@ dependencies = [
 
 [[package]]
 name = "rtc-datachannel"
-version = "0.21.4"
+version = "0.21.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8126a989e8fae8c2e1fd001ed189f6fd49b0ce3deab602eb460be95e0f0116c9"
+checksum = "f5129dead6a4aa6611775c35e97b108edd9f256f17d9f4f75968249a347c15ef"
 dependencies = [
  "bytes",
  "log",
@@ -5950,29 +5918,29 @@ dependencies = [
 
 [[package]]
 name = "rtc-dtls"
-version = "0.21.4"
+version = "0.21.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8b8f0eed64d3d8b256c1fd24613df4722e051774d41f65bd72792213a15ff2a5"
+checksum = "4435dc4ec580ec5faa26bd987deb1fbf60d8f77a4eaed4c12de385751ea796e9"
 dependencies = [
  "bytecheck",
  "byteorder",
  "bytes",
- "der-parser 9.0.0",
+ "der-parser",
  "log",
- "pem 3.0.6",
+ "pem",
  "rcgen",
  "rkyv",
  "rtc-crypto",
  "rtc-shared",
  "rustls",
- "x509-parser 0.16.0",
+ "x509-parser",
 ]
 
 [[package]]
 name = "rtc-ice"
-version = "0.21.4"
+version = "0.21.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "268a7b731e6d8d0cfe39bc396b53083b4e17c0b0094486e168c4b31b62f70757"
+checksum = "377f4a3207a4dfc3da18806b71e0903112142fc2a44c51567bfab2a47719cef7"
 dependencies = [
  "bytes",
  "crc",
@@ -5989,9 +5957,9 @@ dependencies = [
 
 [[package]]
 name = "rtc-interceptor"
-version = "0.21.4"
+version = "0.21.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f8171f15937020d875dfde5fac33299a1c042b2fc8cfc59980e6150fdf38e3dc"
+checksum = "bb6dc27ca0a2e7bcd96feaee466343719d03f8046c47258b0e139430cb941256"
 dependencies = [
  "log",
  "rand 0.10.4",
@@ -6003,9 +5971,9 @@ dependencies = [
 
 [[package]]
 name = "rtc-mdns"
-version = "0.21.4"
+version = "0.21.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "459117c8f3c2a103bf6ecffc49e27bb8ec75a0dc8fdd6a85eaf047f7595d73db"
+checksum = "d84353697bb6e5b04b702b0b06cd91ced79d54fa79492dbd2c3fed02745d240a"
 dependencies = [
  "bytes",
  "log",
@@ -6016,9 +5984,9 @@ dependencies = [
 
 [[package]]
 name = "rtc-media"
-version = "0.21.4"
+version = "0.21.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bdbe69bcff94ed9e3837fe2c1d07b02f747b09cadf7184cd2e1dd7802a07c238"
+checksum = "c87b5d2af1098319d7ffb9aa4cb0b95cf4e804a3362bfdd08950d001ddc94e6d"
 dependencies = [
  "byteorder",
  "bytes",
@@ -6030,9 +5998,9 @@ dependencies = [
 
 [[package]]
 name = "rtc-rtcp"
-version = "0.21.4"
+version = "0.21.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5ca4d923992e9a7f15aa1f15fd5528d2169826a06d1f3367fc6d685634e6889f"
+checksum = "35df8a8a88dae5dd557233af026278ecaa0d935a112b86292170dca13be3a662"
 dependencies = [
  "bytes",
  "rtc-shared",
@@ -6040,9 +6008,9 @@ dependencies = [
 
 [[package]]
 name = "rtc-rtp"
-version = "0.21.4"
+version = "0.21.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3e4148122f544f7834671c1f26cb62bc9cf802db0f225917be8891d05feb38c3"
+checksum = "c161d753dcacdec9b8ad11b381ae55927cfb9b964ca133caa899b6aa4627e289"
 dependencies = [
  "bytes",
  "memchr",
@@ -6053,9 +6021,9 @@ dependencies = [
 
 [[package]]
 name = "rtc-sctp"
-version = "0.21.4"
+version = "0.21.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b1ac97dad05d6d65a5004eb49f29af0c56c9936c4e2a6d1fc2b7cc92bd041964"
+checksum = "5819c9bcf16e079d29c449cff1d26819f48986dcc0ca747215a70c3f9a776ac7"
 dependencies = [
  "bytes",
  "crc32c",
@@ -6069,9 +6037,9 @@ dependencies = [
 
 [[package]]
 name = "rtc-sdp"
-version = "0.21.4"
+version = "0.21.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bb7cfbe2ed8009ad945dde1ed6928d886e505279b0c801355493dde3c6fb1716"
+checksum = "b507410cb9cee6c6712396044af299233b4800624b2ce0b6f68641348a36df75"
 dependencies = [
  "rand 0.10.4",
  "rtc-shared",
@@ -6080,11 +6048,11 @@ dependencies = [
 
 [[package]]
 name = "rtc-shared"
-version = "0.21.4"
+version = "0.21.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2eae9f91b1d59a3242caa1ff297364bd19c52ef411160cda04a37d8a254a0fb9"
+checksum = "a975993e542da47b32c6ef36631c6888cd4a82eeced1756a6e3b212f888719a3"
 dependencies = [
- "bitflags 1.3.2",
+ "bitflags 2.13.2",
  "bytes",
  "nix 0.31.4",
  "rand 0.10.4",
@@ -6097,9 +6065,9 @@ dependencies = [
 
 [[package]]
 name = "rtc-srtp"
-version = "0.21.4"
+version = "0.21.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "40efaee5d5de1909d5359db3b81dd8f83a866a0e32e9e6388221cc4dcd1fb1d9"
+checksum = "9897cb13293c8573e7e3ecbbd6166945073c8caec673f237d702bff4b79c36bb"
 dependencies = [
  "byteorder",
  "bytes",
@@ -6111,9 +6079,9 @@ dependencies = [
 
 [[package]]
 name = "rtc-stun"
-version = "0.21.4"
+version = "0.21.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "28e9da4c4b27c1d2c838436783be85d66fda9db5e900af76de9a8269725931cd"
+checksum = "329a19478d83feb285918ba6941c3faba48db63289ac1509faff694918547e81"
 dependencies = [
  "base64 0.22.1",
  "bytes",
@@ -6128,15 +6096,17 @@ dependencies = [
 
 [[package]]
 name = "rtc-turn"
-version = "0.21.4"
+version = "0.21.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fb8a5cf00277cd48c666d1907c0a7fff0b183916f93bddbc6b4e8b716d32f8ad"
+checksum = "a0877bf323f45c88da283de19f00ddbbb746e4e097bff811da6bdb279211084e"
 dependencies = [
  "bytes",
  "log",
+ "rcgen",
  "rtc-crypto",
  "rtc-shared",
  "rtc-stun",
+ "rustls",
  "sansio",
 ]
 
@@ -6336,7 +6306,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2f874456e72520ff1375a06c588eaf074b0f01f9e9e1aada45bd9b7954a6e42c"
 dependencies = [
  "cfg-if 1.0.5",
- "cipher 0.5.2",
+ "cipher",
 ]
 
 [[package]]
@@ -6625,9 +6595,9 @@ dependencies = [
 
 [[package]]
 name = "sherpa-onnx"
-version = "2.0.3"
+version = "2.0.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fc2e2d06c5cdeb6ac49cf859a2d1588aa7c27795ef2b16232ae9c60ab3754251"
+checksum = "94bbe65b8f630a618f47a4dd3a38719059723ea11a7500cb92348f76dc491b85"
 dependencies = [
  "serde",
  "serde_json",
@@ -6636,9 +6606,9 @@ dependencies = [
 
 [[package]]
 name = "sherpa-onnx-sys"
-version = "2.0.3"
+version = "2.0.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "10f04396502e412187635ed9f0eb1b6ee9f9680d9bd04cdfdd4c8b709019c1f1"
+checksum = "1ee2ef90bb91b86238e1a5537c3bd054819019e4e6bb9bd0a8bb15f597348cd9"
 dependencies = [
  "bzip2 0.4.4",
  "tar",
@@ -7940,9 +7910,9 @@ dependencies = [
 
 [[package]]
 name = "webrtc"
-version = "0.21.4"
+version = "0.21.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "96c51aba7ffa10fc9627b5bb6867cdb3f26ce3799b115ab7f898a825ccfdf2c3"
+checksum = "5f2002ab11d130ba5a3a7e59c17c80a8b9d1e7e9cc77fed22e0e8c153a8729fe"
 dependencies = [
  "async-broadcast",
  "async-channel",
@@ -8269,6 +8239,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "windows-sys"
+version = "0.101.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "eed2df9f5f458664c87437f6758f0d93085b06433bf66b2b84c23c19f3d2012c"
+dependencies = [
+ "windows-link 0.101.0",
+]
+
+[[package]]
 name = "windows-targets"
 version = "0.42.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -8462,33 +8441,16 @@ dependencies = [
 
 [[package]]
 name = "x509-parser"
-version = "0.16.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fcbc162f30700d6f3f82a24bf7cc62ffe7caea42c0b2cba8bf7f3ae50cf51f69"
-dependencies = [
- "asn1-rs 0.6.2",
- "data-encoding",
- "der-parser 9.0.0",
- "lazy_static",
- "nom",
- "oid-registry 0.7.1",
- "rusticata-macros",
- "thiserror 1.0.69",
- "time",
-]
-
-[[package]]
-name = "x509-parser"
 version = "0.18.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d43b0f71ce057da06bc0851b23ee24f3f86190b07203dd8f567d0b706a185202"
 dependencies = [
- "asn1-rs 0.7.2",
+ "asn1-rs",
  "data-encoding",
- "der-parser 10.0.0",
+ "der-parser",
  "lazy_static",
  "nom",
- "oid-registry 0.8.1",
+ "oid-registry",
  "ring",
  "rusticata-macros",
  "thiserror 2.0.21",
@@ -8693,9 +8655,9 @@ dependencies = [
 
 [[package]]
 name = "zbus"
-version = "6.6.0"
+version = "6.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1e0ea2f1a9da0558d47969ca08a4bb5397aa0a2d1e700e599c72f2064b2c0abe"
+checksum = "9aefdaeb64fd23280fd64bb0a13426ee68489806517c05b2702156b0c7199882"
 dependencies = [
  "async-trait",
  "bitflags 2.13.2",
@@ -8704,26 +8666,25 @@ dependencies = [
  "hex",
  "libc",
  "ordered-stream",
- "rustix 1.1.6",
  "serde",
  "serde_repr",
- "socket2",
  "tokio",
  "uds_windows",
  "uuid",
- "windows-sys 0.61.2",
+ "windows-sys 0.101.0",
  "winnow",
  "zbus_macros",
  "zbus_utils",
  "zcheapstr",
+ "zocket",
  "zruntime",
 ]
 
 [[package]]
 name = "zbus_macros"
-version = "6.6.0"
+version = "6.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f6101224e3a5ff01f23f19510837e30aae926060869781b79f7b230203420c26"
+checksum = "1dfa059ddc1df07102fa4990cce0fa04b784ed11da0633e4ef77b0fdf088b9e8"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -8859,7 +8820,7 @@ version = "9.8.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2d8dbe089cf6b0448b78f5fc50139ab5aaa40d08ac07cdc1baf2c13add35fcce"
 dependencies = [
- "aes 0.9.4",
+ "aes",
  "bzip2 0.6.1",
  "constant_time_eq",
  "crc32fast",
@@ -8894,6 +8855,16 @@ name = "zmij"
 version = "1.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"
+
+[[package]]
+name = "zocket"
+version = "0.2.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5c1011bb7a399425406a26c6f596feccb54832e0aa26faec7281561a5c514cc1"
+dependencies = [
+ "libc",
+ "windows-sys 0.61.2",
+]
 
 [[package]]
 name = "zopfli"
