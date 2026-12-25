@@ -16,7 +16,7 @@ tool call for digit 1, then confirms in text. Swap in real STT/AI/TTS
 providers to navigate a real IVR.
 
 Requirements:
-    pip install roomkit[sip]
+    pip install roomkit-providers[sip]
 
 Run with:
     uv run --locked --extra sip python -m telephony.voice_sip_dtmf
@@ -53,7 +53,6 @@ from roomkit import (
 )
 from roomkit.providers.ai import AIResponse, AIToolCall, MockAIProvider
 from roomkit.voice import VoiceSession
-from roomkit.voice.backends import PT_PCMU, SIPVoiceBackend
 from roomkit.voice.pipeline import (
     AudioPipelineConfig,
     MockVADProvider,
@@ -63,6 +62,7 @@ from roomkit.voice.pipeline import (
 from roomkit.voice.pipeline.dtmf import MockDTMFDetector
 from roomkit.voice.stt import MockSTTProvider
 from roomkit.voice.tts import MockTTSProvider
+from roomkit_providers.voice import PT_PCMU, SIPVoiceBackend
 
 # ---------------------------------------------------------------------------
 # Configuration

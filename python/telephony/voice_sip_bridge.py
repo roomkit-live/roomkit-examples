@@ -18,7 +18,7 @@ Architecture::
                                                        (live transcript log)
 
 Requirements:
-    pip install "roomkit[sip]" "roomkit-providers>=0.9.0"
+    pip install "roomkit-providers[sip]>=0.17.0"
 
 Run with:
     DEEPGRAM_API_KEY=... uv run --locked --extra sip --extra deepgram python -m telephony.voice_sip_bridge
@@ -47,8 +47,8 @@ from roomkit import (
     RoomKit,
     VoiceChannel,
 )
-from roomkit.voice.backends import SIPVoiceBackend
 from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
+from roomkit_providers.voice import SIPVoiceBackend
 
 # ---------------------------------------------------------------------------
 # Configuration

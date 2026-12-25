@@ -14,7 +14,7 @@ refuses known spam numbers and the refused call is hung up. Route on
 directly chooses its value.
 
 Requirements:
-    pip install roomkit[sip,realtime-gemini]
+    pip install roomkit[realtime-gemini] roomkit-providers[sip]
 
 Usage:
     GEMINI_API_KEY=... uv run --locked --extra sip --extra realtime-gemini python -m telephony.realtime_voice_sip_gemini
@@ -42,8 +42,8 @@ from roomkit import HookResult, HookTrigger, RealtimeVoiceChannel, RoomContext, 
 from roomkit.models import ProtocolTrace, SystemContent
 from roomkit.providers.gemini import GeminiLiveProvider
 from roomkit.voice import parse_voice_session
-from roomkit.voice.backends import SIPVoiceBackend
-from roomkit.voice.realtime import RealtimeTranscriptionEvent, SIPRealtimeTransport
+from roomkit.voice.realtime import RealtimeTranscriptionEvent
+from roomkit_providers.voice import SIPRealtimeTransport, SIPVoiceBackend
 
 # ---------------------------------------------------------------------------
 # Configuration

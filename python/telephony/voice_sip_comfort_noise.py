@@ -17,7 +17,7 @@ There is no STT/TTS here: on each call the agent plays a one-second tone
 (standing in for a spoken response), then goes quiet.
 
 Requirements:
-    pip install roomkit[sip]
+    pip install roomkit-providers[sip]
 
 Usage:
     uv run --locked --extra sip python -m telephony.voice_sip_comfort_noise
@@ -45,7 +45,7 @@ from shared import run_until_stopped, setup_console, setup_logging
 logger = setup_logging("voice_sip_comfort_noise")
 
 from roomkit import RoomKit, VoiceChannel
-from roomkit.voice.backends import SIPVoiceBackend
+from roomkit_providers.voice import SIPVoiceBackend
 
 LOCAL_PORT = int(os.environ.get("SIP_LOCAL_PORT", "5060"))
 RTP_PORT_START = int(os.environ.get("SIP_RTP_PORT_START", "10000"))

@@ -18,7 +18,7 @@ route on it only behind a PBX that sets the header, since a caller who
 reaches the port directly chooses its value.
 
 Requirements:
-    pip install roomkit[sip]
+    pip install roomkit-providers[sip]
 
 Usage:
     uv run --locked --extra sip python -m telephony.voice_sip
@@ -45,7 +45,7 @@ logger = setup_logging("voice_sip_example")
 from roomkit import HookResult, HookTrigger, RoomContext, RoomEvent, RoomKit, VoiceChannel
 from roomkit.models import ProtocolTrace, SystemContent
 from roomkit.voice import parse_voice_session
-from roomkit.voice.backends import SIPVoiceBackend
+from roomkit_providers.voice import SIPVoiceBackend
 
 # ---------------------------------------------------------------------------
 # Configuration

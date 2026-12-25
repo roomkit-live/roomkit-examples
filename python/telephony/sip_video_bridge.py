@@ -20,7 +20,7 @@ detects is "transcribed" as a canned text ("Hello", then "How can I help
 you?"). Swap in a real STT provider to get real transcripts.
 
 Prerequisites:
-    pip install roomkit[sip,video]
+    pip install roomkit[video] roomkit-providers[sip]
     (video brings numpy, which the voice channel's audio-level path needs)
 
 Run with:
@@ -47,11 +47,11 @@ import os
 
 from roomkit import AudioVideoChannel, HookExecution, HookResult, HookTrigger, RoomKit
 from roomkit.video import VideoBridgeConfig
-from roomkit.video.backends import SIPVideoBackend
 from roomkit.voice import VoiceSession
 from roomkit.voice.pipeline import AudioPipelineConfig, EnergyVADProvider
 from roomkit.voice.stt import MockSTTProvider
 from roomkit.voice.tts import MockTTSProvider
+from roomkit_providers.voice import SIPVideoBackend
 
 from shared import run_until_stopped, setup_logging
 

@@ -11,7 +11,7 @@ README for closed-relay onboarding); membership in each ephemeral huddle is
 granted automatically by the relay via the parent channel.
 
 Requirements:
-    pip install roomkit[buzz,realtime-gemini]
+    pip install roomkit[realtime-gemini] roomkit-providers[buzz]
 
 Run with:
     GEMINI_API_KEY=... BUZZ_RELAY_URL=wss://... BUZZ_PRIVATE_KEY=nsec1... \
@@ -38,8 +38,8 @@ import os
 
 from roomkit import RealtimeVoiceChannel, RoomKit
 from roomkit.providers.gemini import GeminiLiveProvider
-from roomkit.voice.backends import BuzzHuddleBackend, BuzzHuddleWatcher
 from roomkit_providers.buzz.relay import BuzzConfig
+from roomkit_providers.voice import BuzzHuddleBackend, BuzzHuddleWatcher
 
 from shared import require_env, run_until_stopped, setup_logging
 

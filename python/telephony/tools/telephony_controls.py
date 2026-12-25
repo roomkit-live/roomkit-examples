@@ -11,7 +11,7 @@ import socket
 from contextlib import AsyncExitStack, ExitStack, asynccontextmanager
 
 from aiosipua import CallSession, SipUAC, SipUAS, UdpSipTransport, build_sdp, notify_refer
-from roomkit.voice.backends import SIPVoiceBackend
+from roomkit_providers.voice import SIPVoiceBackend
 from roomkit_tools import (
     AccessRefusedError,
     TelephonyBlindTransferTool,

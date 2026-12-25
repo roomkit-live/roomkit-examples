@@ -24,7 +24,7 @@ summary, then detached: attached during the call, it would answer every
 transcribed sentence.
 
 Requirements:
-    pip install "roomkit[sip]" "roomkit-providers>=0.9.0"
+    pip install "roomkit-providers[sip]>=0.17.0"
 
 Run with:
     DEEPGRAM_API_KEY=... ANTHROPIC_API_KEY=... \
@@ -62,9 +62,9 @@ from roomkit import (
     TextContent,
     VoiceChannel,
 )
-from roomkit.voice.backends import SIPVoiceBackend
-from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
+from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
+from roomkit_providers.voice import SIPVoiceBackend
 
 # ---------------------------------------------------------------------------
 # Configuration

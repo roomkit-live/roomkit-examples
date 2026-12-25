@@ -18,7 +18,7 @@ backend directly instead of going through the broadcast pipeline.
 
 Modes:
     default       in-memory demo with MockVoiceBackend -- runs anywhere
-    SIP_MODE=1    accept real SIP INVITEs (requires ``pip install roomkit[sip]``)
+    SIP_MODE=1    accept real SIP INVITEs (requires ``pip install roomkit-providers[sip]``)
 
 Run with:
     uv run --locked --extra sip python -m telephony.voice_sip_play_prompt
@@ -317,9 +317,9 @@ async def run_mock(wav: Path) -> None:
 
 
 async def run_sip(wav: Path) -> None:
-    # Local import: SIP is an optional extra (roomkit[sip]) and mock mode
+    # Local import: SIP is an optional extra (roomkit-providers[sip]) and mock mode
     # must run without it installed.
-    from roomkit.voice.backends import SIPVoiceBackend
+    from roomkit_providers.voice import SIPVoiceBackend
 
     sip_host = os.environ.get("SIP_HOST", "0.0.0.0")  # nosec B104
     sip_port = int(os.environ.get("SIP_PORT", "5060"))

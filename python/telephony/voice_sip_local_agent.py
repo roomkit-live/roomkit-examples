@@ -15,7 +15,7 @@ on-premise telephony AI.
 Every call joins the ``support`` room.
 
 Requirements:
-    pip install "roomkit[sip,openai]" "roomkit-providers[sherpa-pipeline]>=0.14.0"
+    pip install "roomkit[openai]" "roomkit-providers[sip,sherpa-pipeline]>=0.17.0"
     A local LLM server — pick one:
       Ollama:   ollama pull qwen3:8b && ollama serve
       vLLM:     vllm serve Qwen/Qwen3-8B --port 8000
@@ -104,7 +104,6 @@ from roomkit import (
     VoiceChannel,
 )
 from roomkit.models import ProtocolTrace
-from roomkit.voice.backends import SIPVoiceBackend
 from roomkit.voice.pipeline import (
     AudioFormat,
     AudioPipelineConfig,
@@ -116,6 +115,7 @@ from roomkit.voice.pipeline import (
 from roomkit_providers.llm.vllm import VLLM, VLLMConfig
 from roomkit_providers.pipeline.vad import SherpaOnnxVADConfig, SherpaOnnxVADProvider
 from roomkit_providers.stt.sherpa_onnx import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider
+from roomkit_providers.voice import SIPVoiceBackend
 
 # ---------------------------------------------------------------------------
 # Configuration

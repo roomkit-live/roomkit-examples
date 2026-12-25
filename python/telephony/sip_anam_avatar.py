@@ -4,7 +4,7 @@ Accept incoming SIP video calls and connect them to an Anam AI avatar.
 Caller audio → Anam STT → LLM → TTS → avatar audio+video → SIP/RTP → caller.
 
 Prerequisites:
-    pip install roomkit[anam,sip,video,local-video]
+    pip install roomkit[anam,video,local-video] roomkit-providers[sip]
     (local-video brings OpenCV for the watermark and the "connecting" frame)
 
 Run with:
@@ -40,10 +40,10 @@ import signal
 
 from roomkit.providers.anam import AnamConfig, AnamRealtimeProvider
 from roomkit.video import make_text_frame
-from roomkit.video.backends import SIPVideoBackend
 from roomkit.video.pipeline import VideoPipelineConfig, WatermarkFilter
 from roomkit.video.pipeline.encoder import PyAVVideoEncoder
 from roomkit.voice.realtime import RealtimeAVBridge
+from roomkit_providers.voice import SIPVideoBackend
 
 from shared import require_env, setup_logging
 

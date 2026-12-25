@@ -12,7 +12,7 @@ call a hook refuses is hung up. Route on ``X-Room-ID`` only behind a PBX
 that sets it — a caller reaching the port directly chooses its value.
 
 Requirements:
-    pip install roomkit[sip,realtime-elevenlabs]
+    pip install roomkit[realtime-elevenlabs] roomkit-providers[sip]
 
 Usage:
     ELEVENLABS_API_KEY=... ELEVENLABS_AGENT_ID=... \
@@ -42,8 +42,8 @@ from roomkit import HookResult, HookTrigger, RealtimeVoiceChannel, RoomContext, 
 from roomkit.models import ProtocolTrace, SystemContent
 from roomkit.providers.elevenlabs import ElevenLabsRealtimeConfig, ElevenLabsRealtimeProvider
 from roomkit.voice import parse_voice_session
-from roomkit.voice.backends import SIPVoiceBackend
-from roomkit.voice.realtime import RealtimeTranscriptionEvent, SIPRealtimeTransport
+from roomkit.voice.realtime import RealtimeTranscriptionEvent
+from roomkit_providers.voice import SIPRealtimeTransport, SIPVoiceBackend
 
 # ---------------------------------------------------------------------------
 # Configuration

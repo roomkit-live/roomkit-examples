@@ -13,7 +13,7 @@ final transcript. The receiver can keep delivering silence after the
 sender stops, so a gap in RTP packets does not itself end a turn.
 
 Prerequisites:
-    pip install "roomkit[rtp]" "roomkit-providers>=0.10.0"
+    pip install "roomkit-providers[rtp]>=0.17.0"
 
 Run with:
     GRADIUM_API_KEY=... uv run --locked --extra rtp --extra providers python -m telephony.rtp_gradium_stt
@@ -58,7 +58,6 @@ from roomkit import (
     RoomKit,
     VoiceChannel,
 )
-from roomkit.voice.backends import RTPVoiceBackend
 from roomkit.voice.pipeline import AudioFormat, AudioPipelineConfig, AudioPipelineContract
 from roomkit.voice.pipeline.recorder import (
     RecordingChannelMode,
@@ -69,6 +68,7 @@ from roomkit.voice.pipeline.recorder import (
 from roomkit.voice.pipeline.resampler import SincResamplerProvider
 from roomkit.voice.tts import MockTTSProvider
 from roomkit_providers.stt.gradium import GradiumSTTConfig, GradiumSTTProvider
+from roomkit_providers.voice import RTPVoiceBackend
 
 from shared import (
     env_bool,

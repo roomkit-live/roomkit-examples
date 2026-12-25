@@ -38,7 +38,7 @@ Prerequisites:
 
     2.  Install aioquic::
 
-            pip install 'roomkit[webtransport]'
+            pip install 'roomkit-providers[webtransport]'
 
 Run::
 
@@ -54,7 +54,7 @@ to ``chrome://flags/#allow-insecure-localhost`` or launch with::
     google-chrome --origin-to-force-quic-on=localhost:4433
 
 Requirements:
-    pip install 'roomkit[webtransport]'
+    pip install 'roomkit-providers[webtransport]'
 
 Environment variables:
     WT_HOST          -- Bind address (default: 127.0.0.1 — anonymous echo,
@@ -78,7 +78,7 @@ logger = setup_logging("voice_webtransport")
 
 from roomkit import RoomKit, VoiceChannel
 from roomkit.voice import AudioChunk
-from roomkit.voice.backends import WebTransportBackend
+from roomkit_providers.voice import WebTransportBackend
 
 # ---------------------------------------------------------------------------
 # Configuration

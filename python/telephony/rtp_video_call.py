@@ -15,7 +15,7 @@ Video flow:
     RTP video → H.264 NAL → on_video_received → print
 
 Prerequisites:
-    pip install roomkit[rtp,video]
+    pip install roomkit[video] roomkit-providers[rtp]
     (video brings numpy, which the voice channel's audio-level path needs)
 
 Run with:
@@ -50,10 +50,10 @@ from roomkit import (
     HookTrigger,
     RoomKit,
 )
-from roomkit.video.backends import RTPVideoBackend
 from roomkit.voice.pipeline import AudioPipelineConfig, EnergyVADProvider
 from roomkit.voice.stt import MockSTTProvider
 from roomkit.voice.tts import MockTTSProvider
+from roomkit_providers.voice import RTPVideoBackend
 
 from shared import run_until_stopped, setup_console, setup_logging
 

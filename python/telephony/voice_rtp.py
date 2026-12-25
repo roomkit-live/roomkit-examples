@@ -5,7 +5,7 @@ Useful for testing RTP integration with a PBX, SIP gateway, or tools
 like ffmpeg/GStreamer that can send/receive RTP streams.
 
 Prerequisites:
-    pip install roomkit[rtp]
+    pip install roomkit-providers[rtp]
 
 Run with:
     uv run --locked --extra rtp python -m telephony.voice_rtp
@@ -33,7 +33,6 @@ from roomkit import (
     VoiceChannel,
 )
 from roomkit.providers.ai import MockAIProvider
-from roomkit.voice.backends import RTPVoiceBackend
 from roomkit.voice.pipeline import (
     AudioPipelineConfig,
     MockVADProvider,
@@ -43,6 +42,7 @@ from roomkit.voice.pipeline import (
 from roomkit.voice.pipeline.dtmf import MockDTMFDetector
 from roomkit.voice.stt import MockSTTProvider
 from roomkit.voice.tts import MockTTSProvider
+from roomkit_providers.voice import RTPVoiceBackend
 
 from shared import run_until_stopped, setup_console, setup_logging
 

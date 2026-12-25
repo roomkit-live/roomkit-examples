@@ -16,7 +16,7 @@ so a BEFORE_BROADCAST hook can refuse them (here: outside 8:00-20:00 UTC);
 a refused call is hung up. No STT/TTS: nothing is said to the caller.
 
 Requirements:
-    pip install roomkit[sip]
+    pip install roomkit-providers[sip]
 
 Usage:
     # Inbound auth only (no PBX registration):
@@ -53,7 +53,7 @@ logger = setup_logging("voice_sip_auth")
 from roomkit import HookResult, HookTrigger, RoomContext, RoomEvent, RoomKit, VoiceChannel
 from roomkit.models import SystemContent
 from roomkit.voice import parse_voice_session
-from roomkit.voice.backends import SIPVoiceBackend
+from roomkit_providers.voice import SIPVoiceBackend
 
 # ---------------------------------------------------------------------------
 # Configuration
