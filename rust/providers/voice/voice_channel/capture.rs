@@ -1,7 +1,10 @@
 //! Configure microphone gain, denoising and optional WAV captures for the example.
 use roomkit::{
     ChannelError,
-    voice::pipeline::{AgcConfig, AudioPipelineConfig, PipelineDebugTaps},
+    voice::{
+        AudioFormat,
+        pipeline::{AgcConfig, AudioPipelineConfig, AudioPipelineContract, PipelineDebugTaps},
+    },
 };
 use std::{
     env,
@@ -36,11 +39,29 @@ pub(super) fn configure(
         _ => return Err("VOICE_AGC must be off, simple or webrtc".into()),
     }
     pipeline.denoiser = super::denoise::selected()?;
+    convert_for_local_models(pipeline);
     pipeline.debug_taps = selected(pipeline, native_aec, playback)?;
     if pipeline.debug_taps.is_some() && pipeline.denoiser.is_none() {
         println!("RoomKit denoiser | off | 04_post_denoiser contains the input to this stage");
     }
     Ok(())
+}
+
+/// The local detectors and denoisers accept 16 kHz only. On macOS a microphone
+/// keeps the rate other applications use, 48 or 96 kHz for example.
+fn convert_for_local_models(pipeline: &mut AudioPipelineConfig) {
+    if pipeline.vad.is_none() && pipeline.denoiser.is_none() {
+        return;
+    }
+    pipeline.contract = Some(AudioPipelineContract {
+        internal_format: AudioFormat::default(),
+        transport_inbound_format: AudioFormat::default(),
+        // The speaker converts to its own rate. Keep the whole band until there.
+        transport_outbound_format: AudioFormat {
+            sample_rate: 48_000,
+            ..Default::default()
+        },
+    });
 }
 
 fn selected(
