@@ -15,7 +15,7 @@ Audio flows through the full pipeline:
   -> Deepgram STT -> Claude -> ElevenLabs TTS -> [Recorder tap] -> Speaker
 
 Requirements:
-    pip install "roomkit[local-audio,elevenlabs]" "roomkit-providers[sherpa-pipeline,webrtc-aec]>=0.14.0"
+    pip install "roomkit[elevenlabs]" "roomkit-providers[local-audio,sherpa-pipeline,webrtc-aec]>=0.16.0"
     System (optional): libspeexdsp (apt install libspeexdsp1) for Speex AEC
     System (optional): librnnoise (apt install librnnoise0) for the default
                        RNNoise denoiser -- without it the denoiser is skipped
@@ -111,7 +111,6 @@ from roomkit import (
     VoiceChannel,
 )
 from roomkit.voice import InterruptionConfig, InterruptionStrategy
-from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import (
     AudioPipelineConfig,
     DenoiserProvider,
@@ -121,6 +120,7 @@ from roomkit.voice.pipeline import (
     RecordingConfig,
     WavFileRecorder,
 )
+from roomkit_providers.local_audio import LocalAudioBackend
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 from roomkit_providers.pipeline.vad import SherpaOnnxVADConfig, SherpaOnnxVADProvider
 from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider

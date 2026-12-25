@@ -9,8 +9,8 @@ import sys
 
 from PySide6.QtCore import QProcess
 from roomkit.voice import AudioFrame
-from roomkit.voice.capture import LocalMicSource
 from roomkit.voice.pipeline.vad import EnergyVADProvider, VADEventType
+from roomkit_providers.local_audio import LocalMicSource
 
 
 def pcm16_rms(data: bytes) -> float:

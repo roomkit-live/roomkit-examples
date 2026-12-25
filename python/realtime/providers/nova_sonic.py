@@ -19,7 +19,7 @@ from typing import Any
 
 from roomkit import RealtimeVoiceChannel, RoomKit
 from roomkit.voice import VoiceSession
-from roomkit.voice.backends import LocalAudioBackend
+from roomkit_providers.local_audio import LocalAudioBackend
 from roomkit_providers.realtime.bedrock import NovaSonicConfig, NovaSonicProvider
 
 from shared.env import require_env

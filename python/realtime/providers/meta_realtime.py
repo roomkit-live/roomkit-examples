@@ -10,8 +10,8 @@ from typing import Any
 from pydantic import SecretStr
 from roomkit import RealtimeVoiceChannel, RoomKit
 from roomkit.voice import VoiceSession
-from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.realtime import AIProviderReasoningBackend
+from roomkit_providers.local_audio import LocalAudioBackend
 from roomkit_providers.llm.meta import Meta, MetaConfig
 from roomkit_providers.pipeline.aec import WebRTCAECProvider
 from roomkit_providers.realtime.meta import MetaRealtimeConfig, MetaRealtimeProvider

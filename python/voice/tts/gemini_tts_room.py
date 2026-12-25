@@ -43,7 +43,7 @@ pressing Enter and hearing the line. The ``BEFORE_TTS`` hook below prints what
 is about to be spoken so the wait is visible.
 
 Requires:
-    pip install roomkit[gemini,local-audio]
+    pip install "roomkit[gemini]" "roomkit-providers[local-audio]>=0.16.0"
 
 Environment variables:
     GEMINI_API_KEY — Google Gemini API key
@@ -59,7 +59,7 @@ from __future__ import annotations
 import asyncio
 
 from roomkit import CLIChannel, HookResult, HookTrigger, RoomKit, VoiceChannel
-from roomkit.voice.backends import LocalAudioBackend
+from roomkit_providers.local_audio import LocalAudioBackend
 from roomkit_providers.tts.gemini import GeminiTTSConfig, GeminiTTSProvider
 
 from shared import require_env

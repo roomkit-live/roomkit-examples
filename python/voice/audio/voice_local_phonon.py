@@ -93,9 +93,9 @@ from roomkit import (
     VoiceChannel,
 )
 from roomkit.providers.ai import AIProvider
-from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import AudioPipelineConfig
 from roomkit.voice.tts import StripEmoji
+from roomkit_providers.local_audio import LocalAudioBackend
 from roomkit_providers.llm.llamacpp import LlamaCpp, LlamaCppConfig
 from roomkit_providers.llm.ollama import Ollama, OllamaConfig
 from roomkit_providers.pipeline.vad import SherpaOnnxVADConfig, SherpaOnnxVADProvider

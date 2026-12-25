@@ -12,7 +12,7 @@ The framework handles everything:
     Human (voice) → Grok → [Technical | Business] → Grok → Human (voice)
 
 Requirements:
-    pip install "roomkit[local-audio,websocket]" "roomkit-providers[webrtc-aec]>=0.14.0"
+    pip install "roomkit[websocket]" "roomkit-providers[local-audio,webrtc-aec]>=0.16.0"
 
 Run with:
     XAI_API_KEY=xai-... ANTHROPIC_API_KEY=sk-... \\
@@ -45,8 +45,8 @@ from roomkit import (
 )
 from roomkit.memory import SlidingWindowMemory
 from roomkit.providers.xai import XAIRealtimeConfig, XAIRealtimeProvider
-from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import AudioPipelineConfig
+from roomkit_providers.local_audio import LocalAudioBackend
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 from roomkit_providers.pipeline.aec import WebRTCAECProvider
 from roomkit_providers.pipeline.denoiser import WebRTCNoiseSuppressorProvider

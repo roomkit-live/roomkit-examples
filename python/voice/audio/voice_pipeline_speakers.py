@@ -24,7 +24,7 @@ The stage's label is the enrolled name, and the default ``sender_name`` would
 read "Speaker Sylvain": an ``ON_TRANSCRIPTION`` hook carries the name as is.
 
 Requires:
-    pip install "roomkit[local-audio]" "roomkit-providers[sherpa-pipeline]>=0.15.0"
+    pip install "roomkit-providers[local-audio,sherpa-pipeline]>=0.16.0"
     A speaker embedding model, e.g. NeMo TitaNet or 3D-Speaker, from
     https://github.com/k2-fsa/sherpa-onnx/releases/tag/speaker-recongition-models
 
@@ -50,8 +50,8 @@ from typing import Any
 
 import numpy as np
 from roomkit import HookExecution, HookResult, HookTrigger, RoomKit, VoiceChannel
-from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import AudioPipelineConfig
+from roomkit_providers.local_audio import LocalAudioBackend
 from roomkit_providers.pipeline.diarization import (
     SherpaOnnxDiarizationConfig,
     SherpaOnnxDiarizationProvider,

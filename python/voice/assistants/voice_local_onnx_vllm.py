@@ -15,7 +15,7 @@ Audio flows through the full pipeline:
   → sherpa-onnx STT → Local LLM → Phonon TTS → [Recorder tap] → Speaker
 
 Requirements:
-    pip install "roomkit[local-audio]" "roomkit-providers[sherpa-pipeline]>=0.14.0"
+    pip install "roomkit-providers[local-audio,sherpa-pipeline]>=0.16.0"
     Optional: roomkit-providers[webrtc-aec] for AEC=webrtc, roomkit-providers[smart-turn] for
     SMART_TURN=1
     A local LLM server — pick one:
@@ -148,7 +148,6 @@ from roomkit import (
     RoomKit,
     VoiceChannel,
 )
-from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import (
     AudioPipelineConfig,
     PipelineDebugTaps,
@@ -156,6 +155,7 @@ from roomkit.voice.pipeline import (
     RecordingConfig,
     WavFileRecorder,
 )
+from roomkit_providers.local_audio import LocalAudioBackend
 from roomkit_providers.llm.vllm import VLLM, VLLMConfig
 from roomkit_providers.pipeline.vad import SherpaOnnxVADConfig, SherpaOnnxVADProvider
 from roomkit_providers.stt.sherpa_onnx import SherpaOnnxSTTConfig, SherpaOnnxSTTProvider

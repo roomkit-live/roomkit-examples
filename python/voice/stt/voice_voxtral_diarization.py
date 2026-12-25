@@ -21,7 +21,7 @@ with. An ``ON_TRANSCRIPTION`` hook makes that name the message's
 the references do not match is numbered after them ("Speaker 3").
 
 Requires:
-    pip install "roomkit[mistral-voice,local-audio]" "roomkit-providers>=0.12.0"
+    pip install "roomkit[mistral-voice]" "roomkit-providers[local-audio]>=0.16.0"
 
 Environment variables:
     MISTRAL_API_KEY     (required) Mistral API key
@@ -42,8 +42,8 @@ from pathlib import Path
 from typing import Any
 
 from roomkit import HookExecution, HookResult, HookTrigger, RoomKit, VoiceChannel
-from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import AudioPipelineConfig
+from roomkit_providers.local_audio import LocalAudioBackend
 from roomkit_providers.stt.voxtral import VoxtralSTTConfig, VoxtralSTTProvider
 
 from shared import require_env, run_until_stopped, setup_logging, voice_language

@@ -19,8 +19,8 @@ from typing import Any
 
 from roomkit import RealtimeVoiceChannel, RoomKit
 from roomkit.providers.ai import ProviderError
-from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.realtime import QwenLiveConfig, QwenLiveProvider
+from roomkit_providers.local_audio import LocalAudioBackend
 
 from shared import build_aec, require_env, run_until_stopped, setup_logging
 

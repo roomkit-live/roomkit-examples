@@ -18,7 +18,7 @@ accent, background noise, and the model deciding on its own which language you
 are in (``language_codes=[]``).
 
 Requires:
-    pip install "roomkit[local-audio]" "roomkit-providers>=0.12.0"
+    pip install "roomkit-providers[local-audio]>=0.16.0"
 
 Environment variables:
     GEMINI_API_KEY   (required) Gemini API key
@@ -37,7 +37,7 @@ import os
 from collections.abc import AsyncIterator
 
 from roomkit.voice import AudioChunk, AudioFrame, VoiceSession
-from roomkit.voice.backends import LocalAudioBackend
+from roomkit_providers.local_audio import LocalAudioBackend
 from roomkit_providers.stt.gemini import GeminiTranscribeConfig, GeminiTranscribeProvider
 
 from shared import require_env, setup_logging

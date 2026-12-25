@@ -23,7 +23,7 @@ Speak French, English or any of the recogniser's 85+ languages: it detects
 the language and the model answers in it. Set VOICE_LANGUAGE to pin one.
 
 Requirements:
-    pip install "roomkit[gemini,local-audio]" "roomkit-providers>=0.13.0"
+    pip install "roomkit[gemini]" "roomkit-providers[local-audio]>=0.16.0"
 
 Run with:
     GEMINI_API_KEY=... uv run --locked --extra gemini --extra local-audio python -m voice.assistants.voice_gemini
@@ -47,7 +47,7 @@ import os
 
 from roomkit import AIChannel, ChannelCategory, HookResult, HookTrigger, RoomKit, VoiceChannel
 from roomkit.voice import VoiceBackend
-from roomkit.voice.backends import LocalAudioBackend
+from roomkit_providers.local_audio import LocalAudioBackend
 from roomkit_providers.llm.gemini import Gemini, GeminiConfig
 from roomkit_providers.stt.gemini import GeminiTranscribeConfig, GeminiTranscribeProvider
 from roomkit_providers.tts.gemini import GeminiTTSConfig, GeminiTTSProvider

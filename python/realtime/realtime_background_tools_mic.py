@@ -22,7 +22,7 @@ running, so the thing you are listening for is also written down:
 microphone, for CI and for a machine with no audio device.
 
 Requires:
-    pip install roomkit[realtime-gemini,local-audio]
+    pip install "roomkit[realtime-gemini]" "roomkit-providers[local-audio]>=0.16.0"
 
 Environment variables:
     GEMINI_API_KEY         (required) Gemini API key
@@ -48,7 +48,7 @@ from typing import Any
 from roomkit import RealtimeVoiceChannel, RoomKit
 from roomkit.providers.gemini import GeminiLiveProvider
 from roomkit.voice import VoiceSession
-from roomkit.voice.backends import LocalAudioBackend
+from roomkit_providers.local_audio import LocalAudioBackend
 
 from shared import build_aec, build_pipeline, require_env, run_until_stopped, setup_logging
 

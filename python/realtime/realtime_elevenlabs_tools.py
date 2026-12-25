@@ -15,7 +15,7 @@ Setup:
     3. Export its id as ELEVENLABS_AGENT_ID
 
 Requirements:
-    pip install roomkit[realtime-elevenlabs,local-audio]
+    pip install "roomkit[realtime-elevenlabs]" "roomkit-providers[local-audio]>=0.16.0"
 
 Run with:
     ELEVENLABS_API_KEY=... ELEVENLABS_AGENT_ID=... \
@@ -39,7 +39,7 @@ import os
 
 from roomkit import RealtimeVoiceChannel, RoomKit
 from roomkit.providers.elevenlabs import ElevenLabsRealtimeConfig, ElevenLabsRealtimeProvider
-from roomkit.voice.backends import LocalAudioBackend
+from roomkit_providers.local_audio import LocalAudioBackend
 
 from shared import require_env, run_until_stopped, setup_console, setup_logging
 

@@ -142,7 +142,7 @@ async def preview_track(
 async def converse(caller: AudioTelemetry, agent: AudioTelemetry) -> None:
     from roomkit import RealtimeVoiceChannel, RoomKit
     from roomkit.providers.gemini import GeminiLiveProvider
-    from roomkit.voice.backends import LocalAudioBackend
+    from roomkit_providers.local_audio import LocalAudioBackend
 
     from shared import build_aec
 

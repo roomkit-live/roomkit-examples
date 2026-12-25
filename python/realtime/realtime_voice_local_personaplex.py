@@ -5,7 +5,7 @@ through your speakers.  PersonaPlex handles turn detection, interruptions,
 and backchannels natively (Moshi architecture, 7B parameters).
 
 Requirements:
-    pip install roomkit[local-audio] websockets 'sphn>=0.1.4,<0.2' numpy
+    pip install "roomkit-providers[local-audio]>=0.16.0" websockets 'sphn>=0.1.4,<0.2' numpy
     A running PersonaPlex server (GPU: A100/H100 recommended):
         git clone https://github.com/NVIDIA/personaplex
         cd personaplex && pip install -r requirements.txt
@@ -36,7 +36,7 @@ import os
 
 from roomkit import RealtimeVoiceChannel, RoomKit
 from roomkit.providers.personaplex import PersonaPlexRealtimeProvider
-from roomkit.voice.backends import LocalAudioBackend
+from roomkit_providers.local_audio import LocalAudioBackend
 
 from shared import (
     build_aec,

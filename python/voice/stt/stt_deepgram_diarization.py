@@ -16,7 +16,7 @@ tells the voices apart.
 Pass ``--wav recording.wav`` to transcribe a file instead of the microphone.
 
 Requires:
-    pip install "roomkit[local-audio]" "roomkit-providers>=0.9.0"
+    pip install "roomkit-providers[local-audio]>=0.16.0"
 
 Environment variables:
     DEEPGRAM_API_KEY  (required) Deepgram API key
@@ -32,7 +32,7 @@ import wave
 from pathlib import Path
 
 from roomkit.voice import AudioChunk, AudioFrame, VoiceSession
-from roomkit.voice.backends import LocalAudioBackend
+from roomkit_providers.local_audio import LocalAudioBackend
 from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
 
 from shared import require_env, setup_logging

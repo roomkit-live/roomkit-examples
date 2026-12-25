@@ -20,7 +20,7 @@ Say something like: "My flight UA482 this morning — can you check it, and get
 me on something else if it's not running?"
 
 Requirements:
-    pip install "roomkit[realtime-openai,local-audio]" "roomkit-providers[webrtc-aec]>=0.14.0"
+    pip install "roomkit[realtime-openai]" "roomkit-providers[local-audio,webrtc-aec]>=0.16.0"
 
 Run with:
     OPENAI_API_KEY=... ANTHROPIC_API_KEY=... \\
@@ -60,7 +60,7 @@ from roomkit import (
     RoomKit,
 )
 from roomkit.providers.openai import IntegratorReasoning, OpenAILiveProvider
-from roomkit.voice.backends import LocalAudioBackend
+from roomkit_providers.local_audio import LocalAudioBackend
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 
 from shared import (

@@ -19,7 +19,7 @@ The native STT client uses Gradium's inactivity predictions to confirm
 the end of each turn. No local VAD is needed.
 
 Requirements:
-    pip install "roomkit[local-audio,gradium]" "roomkit-providers[webrtc-aec]>=0.14.0"
+    pip install "roomkit[gradium]" "roomkit-providers[local-audio,webrtc-aec]>=0.16.0"
     System (optional): libspeexdsp (apt install libspeexdsp1) for Speex AEC
     System (optional): librnnoise (apt install librnnoise0) for the default
                        RNNoise denoiser -- without it the denoiser is skipped
@@ -86,7 +86,6 @@ from roomkit import (
     RoomKit,
     VoiceChannel,
 )
-from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import (
     AudioPipelineConfig,
     DenoiserProvider,
@@ -95,6 +94,7 @@ from roomkit.voice.pipeline import (
     RecordingConfig,
     WavFileRecorder,
 )
+from roomkit_providers.local_audio import LocalAudioBackend
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 from roomkit_providers.stt.gradium import GradiumSTTConfig, GradiumSTTProvider
 from roomkit_providers.tts.gradium import GradiumTTSConfig, GradiumTTSProvider

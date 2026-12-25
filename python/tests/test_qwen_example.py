@@ -16,6 +16,8 @@ from roomkit import RoomKit
 
 from tests.fake_audio_devices import FakeMic, FakeSpeaker
 
+pytest.importorskip("roomkit_providers")
+
 _BLOCK = 960
 
 
@@ -100,11 +102,11 @@ _TTS_REFUSAL = {
 def test_microphone_cli_reports_cloud_refusal_once(
     socket: Socket, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
-    from roomkit.voice import backends
     from roomkit.voice.realtime import MockRealtimeTransport
+    from roomkit_providers import local_audio
 
     transport = MockRealtimeTransport()
-    monkeypatch.setitem(vars(backends), "LocalAudioBackend", lambda **kw: transport)
+    monkeypatch.setattr(local_audio, "LocalAudioBackend", lambda **kw: transport)
     monkeypatch.setattr(
         "shared.run_until_stopped",
         AsyncMock(side_effect=AssertionError("Refused session started")),

@@ -19,7 +19,7 @@ to repeat it, because the words you spoke before the session opened were
 replayed into it.
 
 Requirements:
-    pip install roomkit[realtime-gemini,local-audio]
+    pip install "roomkit[realtime-gemini]" "roomkit-providers[local-audio]>=0.16.0"
 
 Run with:
     GEMINI_API_KEY=... uv run --locked --extra realtime-gemini --extra local-audio python -m voice.audio.shared_mic_capture
@@ -43,9 +43,9 @@ import os
 from roomkit import RealtimeVoiceChannel, RoomKit
 from roomkit.providers.gemini import GeminiLiveProvider
 from roomkit.voice import AudioFrame
-from roomkit.voice.backends import LocalAudioBackend
-from roomkit.voice.capture import CaptureMark, CaptureSubscription, LocalMicSource
+from roomkit.voice.capture import CaptureMark, CaptureSubscription
 from roomkit.voice.pipeline.vad import EnergyVADProvider, VADEventType
+from roomkit_providers.local_audio import LocalAudioBackend, LocalMicSource
 
 from shared import require_env, run_until_stopped, setup_logging
 

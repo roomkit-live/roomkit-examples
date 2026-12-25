@@ -6,7 +6,7 @@ and xAI Grok for text-to-speech:
   Mic -> [Pipeline] -> Deepgram STT -> Claude Haiku -> Grok TTS -> Speaker
 
 Requirements:
-    pip install "roomkit[local-audio]" "roomkit-providers[webrtc-aec]>=0.14.0"
+    pip install "roomkit-providers[local-audio,webrtc-aec]>=0.16.0"
     Optional, for RECORDING_DIR as MP4: pip install roomkit[video]
 
 Environment variables:
@@ -54,8 +54,8 @@ from roomkit import (
     RoomKit,
     VoiceChannel,
 )
-from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import AudioPipelineConfig
+from roomkit_providers.local_audio import LocalAudioBackend
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 from roomkit_providers.pipeline.aec import WebRTCAECProvider
 from roomkit_providers.pipeline.denoiser import WebRTCNoiseSuppressorProvider

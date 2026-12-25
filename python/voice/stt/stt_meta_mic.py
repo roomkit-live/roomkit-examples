@@ -21,7 +21,7 @@ directly; ``voice_meta_diarization.py`` runs the same model through a
 ``VoiceChannel``, where each turn becomes a room message with its speaker.
 
 Requires:
-    pip install 'roomkit[local-audio]' 'roomkit-providers>=0.8.0'
+    pip install "roomkit-providers[local-audio]>=0.16.0"
 
 Environment variables:
     META_API_KEY    (required) Meta Model API key
@@ -40,7 +40,7 @@ import os
 from collections.abc import AsyncIterator
 
 from roomkit.voice import AudioChunk, AudioFrame, VoiceSession
-from roomkit.voice.backends import LocalAudioBackend
+from roomkit_providers.local_audio import LocalAudioBackend
 from roomkit_providers.stt.meta import MetaSttConfig, MetaSttProvider
 
 from shared import require_env, setup_logging

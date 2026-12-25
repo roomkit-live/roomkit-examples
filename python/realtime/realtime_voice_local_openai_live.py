@@ -13,7 +13,7 @@ you speak (RFC §12.4.1). The microphone stays open during playback, so keep an
 AEC (or headphones) so the model does not hear itself.
 
 Requirements:
-    pip install "roomkit[realtime-openai,local-audio]" "roomkit-providers[webrtc-aec]>=0.14.0"
+    pip install "roomkit[realtime-openai]" "roomkit-providers[local-audio,webrtc-aec]>=0.16.0"
 
 Run with:
     OPENAI_API_KEY=... uv run --locked --extra realtime-openai --extra local-audio --extra webrtc-aec python -m realtime.realtime_voice_local_openai_live
@@ -48,7 +48,7 @@ from roomkit.providers.openai import (
     LiveDelegationPolicy,
     OpenAILiveProvider,
 )
-from roomkit.voice.backends import LocalAudioBackend
+from roomkit_providers.local_audio import LocalAudioBackend
 
 from shared import (
     build_aec,

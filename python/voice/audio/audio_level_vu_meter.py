@@ -8,7 +8,7 @@ A text-based VU meter prints continuously for both input (mic) and
 output (speaker) directions.
 
 Prerequisites:
-    pip install roomkit[local-audio]
+    pip install "roomkit-providers[local-audio]>=0.16.0"
 
 Run with:
     uv run --locked --extra local-audio python -m voice.audio.audio_level_vu_meter
@@ -31,7 +31,6 @@ from roomkit import (
     VoiceChannel,
 )
 from roomkit.providers.ai import MockAIProvider
-from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import (
     AudioPipelineConfig,
     MockVADProvider,
@@ -40,6 +39,7 @@ from roomkit.voice.pipeline import (
 )
 from roomkit.voice.stt import MockSTTProvider
 from roomkit.voice.tts import MockTTSProvider
+from roomkit_providers.local_audio import LocalAudioBackend
 
 from shared import run_until_stopped, setup_console, setup_logging
 

@@ -34,7 +34,7 @@ async def main() -> None:
     if not key:
         raise SystemExit("Set FISH_API_KEY to use Fish Audio Realtime.")
 
-    from roomkit.voice.backends import LocalAudioBackend
+    from roomkit_providers.local_audio import LocalAudioBackend
 
     config = FishAudioRealtimeConfig(api_key=SecretStr(key), language=os.getenv("FISH_LANGUAGE"))
     provider = FishAudioRealtimeProvider(config)

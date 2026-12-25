@@ -101,7 +101,6 @@ from roomkit import (
 )
 from roomkit.local_models import is_downloaded
 from roomkit.providers.ai import AIProvider
-from roomkit.voice.backends import LocalAudioBackend
 from roomkit.voice.pipeline import AECProvider, AudioPipelineConfig
 from roomkit.voice.tts import (
     StripBrackets,
@@ -109,6 +108,7 @@ from roomkit.voice.tts import (
     TTSFilterChain,
     TTSStreamFilter,
 )
+from roomkit_providers.local_audio import LocalAudioBackend
 from roomkit_providers.llm.llamacpp import LlamaCpp, LlamaCppConfig
 from roomkit_providers.llm.ollama import Ollama, OllamaConfig
 from roomkit_providers.pipeline.turn import SmartTurnConfig, SmartTurnDetector

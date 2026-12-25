@@ -21,7 +21,7 @@ Tags used here (v4 documents many more):
   [excited]   — energetic delivery
 
 Requirements:
-    pip install "roomkit[elevenlabs,local-audio]" "roomkit-providers>=0.9.0"
+    pip install "roomkit[elevenlabs]" "roomkit-providers[local-audio]>=0.16.0"
 
 Run with:
     ANTHROPIC_API_KEY=... \\
@@ -43,7 +43,7 @@ import asyncio
 import os
 
 from roomkit import AIChannel, ChannelCategory, HookExecution, HookTrigger, RoomKit, VoiceChannel
-from roomkit.voice.backends import LocalAudioBackend
+from roomkit_providers.local_audio import LocalAudioBackend
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
 from roomkit_providers.tts.elevenlabs import ElevenLabsConfig, ElevenLabsTTSProvider
