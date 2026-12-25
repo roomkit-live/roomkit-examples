@@ -14,7 +14,7 @@ Image input needs a model that accepts it: `gpt-realtime-2.1` or later.  PNG
 and JPEG are the only formats the API reads.
 
 Requirements:
-    pip install roomkit[realtime-openai]
+    pip install "roomkit-providers>=0.20.0"
 
 Run with:
     OPENAI_API_KEY=... IMAGE=path/to/picture.png \\
@@ -36,9 +36,9 @@ import os
 from pathlib import Path
 
 from roomkit import RealtimeVoiceChannel, RoomKit
-from roomkit.providers.openai import OpenAIRealtimeProvider
 from roomkit.voice import VoiceSession
 from roomkit.voice.realtime import MockRealtimeTransport
+from roomkit_providers.realtime.openai import OpenAIRealtimeConfig, OpenAIRealtimeProvider
 
 from shared import require_env
 
@@ -65,8 +65,10 @@ async def main() -> None:
 
     model = os.environ.get("OPENAI_MODEL")
     provider = OpenAIRealtimeProvider(
-        api_key=env["OPENAI_API_KEY"],
-        **({"model": model} if model else {}),
+        OpenAIRealtimeConfig(
+            api_key=env["OPENAI_API_KEY"],
+            **({"model": model} if model else {}),
+        )
     )
 
     answered = asyncio.Event()

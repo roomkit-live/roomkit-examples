@@ -18,8 +18,8 @@ from pathlib import Path
 from typing import Any
 
 from roomkit import HookTrigger, RealtimeVoiceChannel, RoomKit, VoiceTrace
-from roomkit.providers.gemini import GeminiLiveProvider
 from roomkit.voice import VoiceSession
+from roomkit_providers.realtime.gemini import GeminiLiveConfig, GeminiLiveProvider
 
 from shared import IncomingScenarioBackend
 
@@ -71,7 +71,7 @@ def write_evidence(
 
 async def run(api_key: str, output: Path) -> dict[str, Any]:
     """Run one bounded session and retain evidence even when it fails."""
-    provider = GeminiLiveProvider(api_key=api_key, model="gemini-3.8-live")
+    provider = GeminiLiveProvider(GeminiLiveConfig(api_key=api_key, model="gemini-3.8-live"))
     backend = IncomingScenarioBackend(capture_sample_rate=24000)
     kit = RoomKit()
     trace = VoiceTrace(kit, triggers=[HookTrigger.BEFORE_TOOL_USE, HookTrigger.ON_TOOL_CALL])

@@ -25,7 +25,7 @@ Each connection gets its own room and Gemini session; closing the socket
 ends the session.
 
 Requirements:
-    pip install roomkit[realtime-gemini,websocket]
+    pip install "roomkit[websocket]" "roomkit-providers>=0.20.0"
 
 Run with:
     GEMINI_API_KEY=... uv run --locked --extra realtime-gemini --extra websocket python -m realtime.realtime_voice_gemini
@@ -46,8 +46,8 @@ from http import HTTPStatus
 from pathlib import Path
 
 from roomkit import RealtimeVoiceChannel, RoomKit
-from roomkit.providers.gemini import GeminiLiveProvider
 from roomkit.voice.realtime import WebSocketRealtimeTransport
+from roomkit_providers.realtime.gemini import GeminiLiveConfig, GeminiLiveProvider
 from websockets.asyncio.server import ServerConnection, serve
 from websockets.http11 import Request, Response
 from websockets.typing import Origin
@@ -92,7 +92,9 @@ async def main() -> None:
     # receive 24 kHz, Gemini Live's native rates.
     channel = RealtimeVoiceChannel(
         "realtime-voice",
-        provider=GeminiLiveProvider(api_key=env["GEMINI_API_KEY"], model="gemini-3.8-live"),
+        provider=GeminiLiveProvider(
+            GeminiLiveConfig(api_key=env["GEMINI_API_KEY"], model="gemini-3.8-live")
+        ),
         transport=WebSocketRealtimeTransport(),
         system_prompt="You are a friendly voice assistant. Be concise.",
         voice="Aoede",  # Gemini voice preset

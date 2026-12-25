@@ -10,7 +10,7 @@ Audio is resampled transparently between telephony rates (8/16 kHz)
 and Gemini's native rates (16 kHz input, 24 kHz output).
 
 Requirements:
-    pip install roomkit[realtime-gemini] roomkit-providers[sip]
+    pip install "roomkit-providers[sip]>=0.20.0"
 
 Usage:
     GEMINI_API_KEY=... uv run --locked --extra sip --extra realtime-gemini python -m telephony.voice_sip_dial
@@ -49,8 +49,8 @@ logger = setup_logging("voice_sip_dial")
 
 from roomkit import HookResult, HookTrigger, RealtimeVoiceChannel, RoomContext, RoomKit
 from roomkit.models import ProtocolTrace
-from roomkit.providers.gemini import GeminiLiveProvider
 from roomkit.voice.realtime import RealtimeTranscriptionEvent
+from roomkit_providers.realtime.gemini import GeminiLiveConfig, GeminiLiveProvider
 from roomkit_providers.voice import PT_G722, PT_PCMA, PT_PCMU, SIPRealtimeTransport, SIPVoiceBackend
 
 # ---------------------------------------------------------------------------
@@ -153,7 +153,7 @@ async def main() -> None:
     )
 
     # -- Gemini Live provider --
-    gemini = GeminiLiveProvider(api_key=env["GEMINI_API_KEY"], model=GEMINI_MODEL)
+    gemini = GeminiLiveProvider(GeminiLiveConfig(api_key=env["GEMINI_API_KEY"], model=GEMINI_MODEL))
 
     # -- Bridge: SIP audio <-> Gemini audio --
     transport = SIPRealtimeTransport(backend)

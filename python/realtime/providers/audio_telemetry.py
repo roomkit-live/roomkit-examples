@@ -141,8 +141,8 @@ async def preview_track(
 
 async def converse(caller: AudioTelemetry, agent: AudioTelemetry) -> None:
     from roomkit import RealtimeVoiceChannel, RoomKit
-    from roomkit.providers.gemini import GeminiLiveProvider
     from roomkit_providers.local_audio import LocalAudioBackend
+    from roomkit_providers.realtime.gemini import GeminiLiveConfig, GeminiLiveProvider
 
     from shared import build_aec
 
@@ -172,7 +172,9 @@ async def converse(caller: AudioTelemetry, agent: AudioTelemetry) -> None:
 
     unsubscribe = transport.on_aec_tap(publish)
     assert unsubscribe is not None
-    provider = GeminiLiveProvider(api_key=key, model=os.getenv("GEMINI_MODEL", "gemini-3.8-live"))
+    provider = GeminiLiveProvider(
+        GeminiLiveConfig(api_key=key, model=os.getenv("GEMINI_MODEL", "gemini-3.8-live"))
+    )
 
     def error(session: VoiceSession, code: str, message: str) -> None:
         nonlocal failed

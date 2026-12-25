@@ -20,8 +20,8 @@ from pathlib import Path
 from typing import Any
 
 from roomkit import HookTrigger, RealtimeVoiceChannel, RoomKit, VoiceTrace
-from roomkit.providers.gemini import GeminiLiveProvider
 from roomkit.skills import SkillRegistry
+from roomkit_providers.realtime.gemini import GeminiLiveConfig, GeminiLiveProvider
 
 from shared import IncomingScenarioBackend, require_env
 
@@ -37,7 +37,7 @@ async def main() -> None:
         registry.discover, Path(__file__).resolve().parents[1] / "tools" / "skills" / "resources"
     )
     output = Path(await asyncio.to_thread(tempfile.mkdtemp, prefix="realtime-skills-"))
-    provider = GeminiLiveProvider(api_key=api_key, model="gemini-3.8-live")
+    provider = GeminiLiveProvider(GeminiLiveConfig(api_key=api_key, model="gemini-3.8-live"))
     backend = IncomingScenarioBackend(capture_sample_rate=24000)
     kit = RoomKit()
     trace = VoiceTrace(kit, triggers=[HookTrigger.ON_TOOL_CALL])

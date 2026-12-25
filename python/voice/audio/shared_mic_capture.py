@@ -19,7 +19,7 @@ to repeat it, because the words you spoke before the session opened were
 replayed into it.
 
 Requirements:
-    pip install "roomkit[realtime-gemini]" "roomkit-providers[local-audio]>=0.16.0"
+    pip install "roomkit-providers[local-audio]>=0.20.0"
 
 Run with:
     GEMINI_API_KEY=... uv run --locked --extra realtime-gemini --extra local-audio python -m voice.audio.shared_mic_capture
@@ -41,11 +41,11 @@ import asyncio
 import os
 
 from roomkit import RealtimeVoiceChannel, RoomKit
-from roomkit.providers.gemini import GeminiLiveProvider
 from roomkit.voice import AudioFrame
 from roomkit.voice.capture import CaptureMark, CaptureSubscription
 from roomkit.voice.pipeline.vad import EnergyVADProvider, VADEventType
 from roomkit_providers.local_audio import LocalAudioBackend, LocalMicSource
+from roomkit_providers.realtime.gemini import GeminiLiveConfig, GeminiLiveProvider
 
 from shared import require_env, run_until_stopped, setup_logging
 
@@ -159,8 +159,10 @@ async def main() -> None:
 
     kit = RoomKit()
     provider = GeminiLiveProvider(
-        api_key=api_key,
-        model=os.environ.get("GEMINI_MODEL", "gemini-3.8-live"),
+        GeminiLiveConfig(
+            api_key=api_key,
+            model=os.environ.get("GEMINI_MODEL", "gemini-3.8-live"),
+        )
     )
 
     # The backend subscribes to the shared source instead of opening the

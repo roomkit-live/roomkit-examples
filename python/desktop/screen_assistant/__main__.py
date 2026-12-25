@@ -25,8 +25,7 @@ macOS the Screen Recording and Accessibility permissions).
 
 Requirements:
     pip install "roomkit[screen-capture,gemini]" "roomkit-providers[local-audio,sherpa-pipeline]>=0.16.0"
-    pip install roomkit[realtime-openai]   # for OpenAI voice
-    pip install roomkit[realtime-gemini]   # for Gemini voice
+    pip install "roomkit-providers>=0.20.0"   # for OpenAI or Gemini voice
     pip install roomkit[screen-input]      # for keyboard control
     pip install "roomkit-providers[webrtc-aec]>=0.14.0"  # WebRTC echo cancellation
 

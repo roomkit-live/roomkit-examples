@@ -17,7 +17,7 @@ Architecture:
                                           pipeline → H.264 → SIP video
 
 Prerequisites:
-    pip install roomkit[anam,video,local-video,realtime-openai] roomkit-providers[sip]
+    pip install "roomkit[anam,video,local-video]" "roomkit-providers[sip]>=0.20.0"
     (local-video brings OpenCV for the watermark and the "connecting" frame)
 
 Run with:
@@ -54,11 +54,11 @@ import os
 import signal
 
 from roomkit.providers.anam import AnamAvatarProvider, AnamConfig
-from roomkit.providers.openai import OpenAIRealtimeProvider
 from roomkit.video import make_text_frame
 from roomkit.video.pipeline import VideoPipelineConfig, WatermarkFilter
 from roomkit.video.pipeline.encoder import PyAVVideoEncoder
 from roomkit.voice.realtime import RealtimeAVBridge
+from roomkit_providers.realtime.openai import OpenAIRealtimeConfig, OpenAIRealtimeProvider
 from roomkit_providers.voice import SIPVideoBackend
 
 from shared import require_env, setup_logging
@@ -90,8 +90,10 @@ async def main() -> None:
 
     # --- OpenAI Realtime (speech-to-speech, audio only) -----------------------
     openai_provider = OpenAIRealtimeProvider(
-        api_key=openai_key,
-        model=os.environ.get("OPENAI_MODEL", "gpt-realtime-2.1-mini"),
+        OpenAIRealtimeConfig(
+            api_key=openai_key,
+            model=os.environ.get("OPENAI_MODEL", "gpt-realtime-2.1-mini"),
+        )
     )
 
     # --- Anam avatar (passthrough — lip-sync only, no STT/LLM) ---------------

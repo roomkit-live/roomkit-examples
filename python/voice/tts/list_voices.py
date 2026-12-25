@@ -28,11 +28,12 @@ import os
 
 from roomkit.providers.deepgram import DeepgramAgentProvider
 from roomkit.providers.elevenlabs import ElevenLabsRealtimeConfig, ElevenLabsRealtimeProvider
-from roomkit.providers.gemini import GeminiLiveProvider
-from roomkit.providers.openai import OpenAILiveProvider, OpenAIRealtimeProvider
 from roomkit.providers.personaplex import PersonaPlexRealtimeProvider
 from roomkit.providers.xai import XAIRealtimeProvider
 from roomkit.voice.realtime import VoiceInfo
+from roomkit_providers.realtime.gemini import GeminiLiveProvider
+from roomkit_providers.realtime.openai import OpenAIRealtimeProvider
+from roomkit_providers.realtime.openai_live import OpenAILiveProvider
 
 CURATED_PROVIDERS = {
     "OpenAI Realtime": OpenAIRealtimeProvider,

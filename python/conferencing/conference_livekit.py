@@ -38,9 +38,9 @@ Environment, per mode (every variable is optional; extras add to ``livekit``):
                 — without the key, a 440 Hz beep
     AI          ANTHROPIC_API_KEY, ANTHROPIC_MODEL              roomkit-providers
                 (claude-haiku-5-5)
-    Realtime    ROOMKIT_REALTIME=1 with GEMINI_API_KEY          roomkit[realtime-gemini]
+    Realtime    ROOMKIT_REALTIME=1 with GEMINI_API_KEY          "roomkit-providers>=0.20.0"
                 (GEMINI_MODEL, default gemini-3.8-live) or OPENAI_API_KEY
-                (OPENAI_MODEL, default the provider's)           roomkit[realtime-openai]
+                (OPENAI_MODEL, default the provider's)           "roomkit-providers>=0.20.0"
                 (Gemini wins when both keys are set); ROOMKIT_VOICE picks
                 the voice, ROOMKIT_ATTRIBUTION=1 keeps
                 the per-track STT beside the provider; replaces TTS and AI
@@ -300,17 +300,19 @@ def build_realtime(notes: list[str]) -> Any | None:
     voice = os.getenv("ROOMKIT_VOICE")
     spoken = voice or "provider default"
     if os.getenv("GEMINI_API_KEY"):
-        from roomkit.providers.gemini import GeminiLiveProvider
+        from roomkit_providers.realtime.gemini import GeminiLiveConfig, GeminiLiveProvider
 
         model = os.getenv("GEMINI_MODEL", "gemini-3.8-live")
         notes.append(f"REALTIME: Gemini Live {model}, voice {spoken} (ROOMKIT_VOICE=)")
         return ConferenceRealtimeConfig(
-            provider=GeminiLiveProvider(api_key=os.environ["GEMINI_API_KEY"], model=model),
+            provider=GeminiLiveProvider(
+                GeminiLiveConfig(api_key=os.environ["GEMINI_API_KEY"], model=model)
+            ),
             system_prompt=system_prompt,
             voice=voice,
         )
     if os.getenv("OPENAI_API_KEY"):
-        from roomkit.providers.openai import OpenAIRealtimeProvider
+        from roomkit_providers.realtime.openai import OpenAIRealtimeConfig, OpenAIRealtimeProvider
 
         model = os.getenv("OPENAI_MODEL")
         notes.append(
@@ -318,8 +320,10 @@ def build_realtime(notes: list[str]) -> Any | None:
         )
         return ConferenceRealtimeConfig(
             provider=OpenAIRealtimeProvider(
-                api_key=os.environ["OPENAI_API_KEY"],
-                **({"model": model} if model else {}),
+                OpenAIRealtimeConfig(
+                    api_key=os.environ["OPENAI_API_KEY"],
+                    **({"model": model} if model else {}),
+                )
             ),
             system_prompt=system_prompt,
             voice=voice,

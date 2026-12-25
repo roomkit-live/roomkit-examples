@@ -4,7 +4,7 @@ Talk to Gemini using your system microphone — AI audio plays through
 your speakers.  No browser, no WebSocket, no server required.
 
 Requirements:
-    pip install "roomkit[realtime-gemini]" "roomkit-providers[local-audio]>=0.16.0"
+    pip install "roomkit-providers[local-audio]>=0.20.0"
     System (optional): libspeexdsp for Speex AEC (apt install libspeexdsp1)
     System (optional): librnnoise for noise suppression
 
@@ -35,9 +35,9 @@ import os
 from pathlib import Path
 
 from roomkit import RealtimeVoiceChannel, RoomKit
-from roomkit.providers.gemini import GeminiLiveProvider
 from roomkit.skills import SkillRegistry
 from roomkit_providers.local_audio import LocalAudioBackend
+from roomkit_providers.realtime.gemini import GeminiLiveConfig, GeminiLiveProvider
 
 from shared import (
     build_aec,
@@ -70,8 +70,10 @@ async def main() -> None:
 
     # --- Gemini Live provider (speech-to-speech) ---
     provider = GeminiLiveProvider(
-        api_key=env["GEMINI_API_KEY"],
-        model=os.environ.get("GEMINI_MODEL", "gemini-3.8-live"),
+        GeminiLiveConfig(
+            api_key=env["GEMINI_API_KEY"],
+            model=os.environ.get("GEMINI_MODEL", "gemini-3.8-live"),
+        )
     )
 
     # --- Audio pipeline stages ---

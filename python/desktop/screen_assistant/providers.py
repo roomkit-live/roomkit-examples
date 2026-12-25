@@ -48,21 +48,25 @@ def build_vision_provider(
 def build_voice_provider(voice_choice: str) -> object:
     """Build the realtime voice provider."""
     if voice_choice == "openai":
-        from roomkit.providers.openai import OpenAIRealtimeProvider
+        from roomkit_providers.realtime.openai import OpenAIRealtimeConfig, OpenAIRealtimeProvider
 
         model = os.environ.get("OPENAI_MODEL")
         return OpenAIRealtimeProvider(
-            api_key=os.environ["OPENAI_API_KEY"],
-            **({"model": model} if model else {}),
+            OpenAIRealtimeConfig(
+                api_key=os.environ["OPENAI_API_KEY"],
+                **({"model": model} if model else {}),
+            )
         )
-    from roomkit.providers.gemini import GeminiLiveProvider
+    from roomkit_providers.realtime.gemini import GeminiLiveConfig, GeminiLiveProvider
 
     return GeminiLiveProvider(
-        api_key=os.environ["GEMINI_API_KEY"],
-        model=os.environ.get(
-            "GEMINI_MODEL",
-            "gemini-3.8-live",
-        ),
+        GeminiLiveConfig(
+            api_key=os.environ["GEMINI_API_KEY"],
+            model=os.environ.get(
+                "GEMINI_MODEL",
+                "gemini-3.8-live",
+            ),
+        )
     )
 
 

@@ -23,7 +23,7 @@ Architecture:
                                   (~200-500 ms, conversation preserved)
 
 Requirements:
-    pip install roomkit[realtime-gemini] roomkit-providers[sip]
+    pip install "roomkit-providers[sip]>=0.20.0"
 
 Usage:
     GEMINI_API_KEY=... uv run --locked --extra sip --extra realtime-gemini python -m orchestration.orchestration_realtime_triage
@@ -69,8 +69,8 @@ from roomkit import (
     get_conversation_state,
     save_conversation_state,
 )
-from roomkit.providers.gemini import GeminiLiveProvider
 from roomkit.voice.realtime import RealtimeTranscriptionEvent
+from roomkit_providers.realtime.gemini import GeminiLiveConfig, GeminiLiveProvider
 from roomkit_providers.voice import SIPRealtimeTransport, SIPVoiceBackend
 
 # ---------------------------------------------------------------------------
@@ -119,8 +119,10 @@ async def main() -> None:
 
     # --- Gemini Live provider -----------------------------------------------
     provider = GeminiLiveProvider(
-        api_key=env["GEMINI_API_KEY"],
-        model=GEMINI_MODEL,
+        GeminiLiveConfig(
+            api_key=env["GEMINI_API_KEY"],
+            model=GEMINI_MODEL,
+        )
     )
 
     # --- RealtimeVoiceChannel -----------------------------------------------

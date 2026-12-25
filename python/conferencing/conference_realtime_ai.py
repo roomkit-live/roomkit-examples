@@ -26,11 +26,11 @@ response end — which is exactly the callback sequence a real one emits. A
 real deployment swaps two lines and changes nothing else::
 
     from roomkit import LiveKitConferenceBackend, LiveKitConfig
-    from roomkit.providers.gemini import GeminiLiveProvider  # roomkit[realtime-gemini]
+    from roomkit_providers.realtime.gemini import GeminiLiveConfig, GeminiLiveProvider  # roomkit-providers >= 0.20.0
 
     backend = LiveKitConferenceBackend(LiveKitConfig(url=..., api_key=..., api_secret=...))
     realtime = ConferenceRealtimeConfig(
-        provider=GeminiLiveProvider(api_key=...),
+        provider=GeminiLiveProvider(GeminiLiveConfig(api_key=...)),
         system_prompt="You are the meeting assistant.",
     )
 

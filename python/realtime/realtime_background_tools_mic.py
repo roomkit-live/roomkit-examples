@@ -22,7 +22,7 @@ running, so the thing you are listening for is also written down:
 microphone, for CI and for a machine with no audio device.
 
 Requires:
-    pip install "roomkit[realtime-gemini]" "roomkit-providers[local-audio]>=0.16.0"
+    pip install "roomkit-providers[local-audio]>=0.20.0"
 
 Environment variables:
     GEMINI_API_KEY         (required) Gemini API key
@@ -46,9 +46,9 @@ import time
 from typing import Any
 
 from roomkit import RealtimeVoiceChannel, RoomKit
-from roomkit.providers.gemini import GeminiLiveProvider
 from roomkit.voice import VoiceSession
 from roomkit_providers.local_audio import LocalAudioBackend
+from roomkit_providers.realtime.gemini import GeminiLiveConfig, GeminiLiveProvider
 
 from shared import build_aec, build_pipeline, require_env, run_until_stopped, setup_logging
 
@@ -88,8 +88,10 @@ async def main() -> None:
     env = require_env("GEMINI_API_KEY")
 
     provider = GeminiLiveProvider(
-        api_key=env["GEMINI_API_KEY"],
-        model=os.environ.get("GEMINI_MODEL", "gemini-3.8-live-extended-thinking"),
+        GeminiLiveConfig(
+            api_key=env["GEMINI_API_KEY"],
+            model=os.environ.get("GEMINI_MODEL", "gemini-3.8-live-extended-thinking"),
+        )
     )
 
     # AEC only: the model's own server VAD handles barge-in on cleaned audio,

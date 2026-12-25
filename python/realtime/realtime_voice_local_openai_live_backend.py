@@ -20,7 +20,7 @@ Say something like: "My flight UA482 this morning — can you check it, and get
 me on something else if it's not running?"
 
 Requirements:
-    pip install "roomkit[realtime-openai]" "roomkit-providers[local-audio,webrtc-aec]>=0.16.0"
+    pip install "roomkit-providers[local-audio,webrtc-aec]>=0.20.0"
 
 Run with:
     OPENAI_API_KEY=... ANTHROPIC_API_KEY=... \\
@@ -59,9 +59,13 @@ from roomkit import (
     RealtimeVoiceChannel,
     RoomKit,
 )
-from roomkit.providers.openai import IntegratorReasoning, OpenAILiveProvider
-from roomkit_providers.local_audio import LocalAudioBackend
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
+from roomkit_providers.local_audio import LocalAudioBackend
+from roomkit_providers.realtime.openai_live import (
+    IntegratorReasoning,
+    OpenAILiveConfig,
+    OpenAILiveProvider,
+)
 
 from shared import (
     build_aec,
@@ -203,7 +207,9 @@ async def main(clients: ChatClients) -> None:
     )
 
     # --- GPT-Live provider, integrator-side delegation ---
-    provider = OpenAILiveProvider(api_key=env["OPENAI_API_KEY"], delegation=IntegratorReasoning())
+    provider = OpenAILiveProvider(
+        OpenAILiveConfig(api_key=env["OPENAI_API_KEY"], delegation=IntegratorReasoning())
+    )
 
     # --- Audio: AEC and noise suppression, no local VAD ---
     sample_rate = 24000

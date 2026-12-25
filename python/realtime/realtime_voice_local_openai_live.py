@@ -13,7 +13,7 @@ you speak (RFC §12.4.1). The microphone stays open during playback, so keep an
 AEC (or headphones) so the model does not hear itself.
 
 Requirements:
-    pip install "roomkit[realtime-openai]" "roomkit-providers[local-audio,webrtc-aec]>=0.16.0"
+    pip install "roomkit-providers[local-audio,webrtc-aec]>=0.20.0"
 
 Run with:
     OPENAI_API_KEY=... uv run --locked --extra realtime-openai --extra local-audio --extra webrtc-aec python -m realtime.realtime_voice_local_openai_live
@@ -43,12 +43,13 @@ import json
 import os
 
 from roomkit import HookExecution, HookTrigger, RealtimeVoiceChannel, RoomKit
-from roomkit.providers.openai import (
+from roomkit_providers.local_audio import LocalAudioBackend
+from roomkit_providers.realtime.openai_live import (
     HostedReasoning,
     LiveDelegationPolicy,
+    OpenAILiveConfig,
     OpenAILiveProvider,
 )
-from roomkit_providers.local_audio import LocalAudioBackend
 
 from shared import (
     build_aec,
@@ -135,14 +136,16 @@ async def main() -> None:
     # --- GPT-Live provider, OpenAI-hosted backend ---
     model = os.environ.get("OPENAI_LIVE_MODEL")
     provider = OpenAILiveProvider(
-        api_key=env["OPENAI_API_KEY"],
-        **({"model": model} if model else {}),
-        delegation=HostedReasoning(
-            model=os.environ.get("BACKEND_MODEL", "gpt-5.6-terra"),
-            instructions=BACKEND_INSTRUCTIONS,
-            reasoning_effort="low",
-        ),
-        delegation_policy=DELEGATION,
+        OpenAILiveConfig(
+            api_key=env["OPENAI_API_KEY"],
+            **({"model": model} if model else {}),
+            delegation=HostedReasoning(
+                model=os.environ.get("BACKEND_MODEL", "gpt-5.6-terra"),
+                instructions=BACKEND_INSTRUCTIONS,
+                reasoning_effort="low",
+            ),
+            delegation_policy=DELEGATION,
+        )
     )
 
     # --- Audio: AEC and noise suppression, no local VAD ---

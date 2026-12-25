@@ -35,8 +35,8 @@ from pathlib import Path
 from typing import Any
 
 from roomkit import RealtimeVoiceChannel, RoomKit
-from roomkit.providers.gemini import GeminiLiveProvider
 from roomkit.voice import VoiceSession
+from roomkit_providers.realtime.gemini import GeminiLiveConfig, GeminiLiveProvider
 
 from shared import IncomingScenarioBackend, require_env, setup_logging
 
@@ -68,7 +68,7 @@ def inventory_tool() -> dict[str, Any]:
 
 async def run(api_key: str, output: Path) -> dict[str, Any]:
     """Run one bounded session and keep the timeline whatever happens."""
-    provider = GeminiLiveProvider(api_key=api_key, model=MODEL)
+    provider = GeminiLiveProvider(GeminiLiveConfig(api_key=api_key, model=MODEL))
     backend = IncomingScenarioBackend(capture_sample_rate=24000)
     kit = RoomKit()
 

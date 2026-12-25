@@ -14,7 +14,7 @@ default WebRTC mode (endpoint /rtc-realtime). This module is an ASGI app,
 not a script: start it with uvicorn.
 
 Requirements:
-    pip install "roomkit[realtime-gemini]" "roomkit-providers[fastrtc]>=0.19.0"
+    pip install "roomkit-providers[fastrtc]>=0.20.0"
 
 Run with:
     GEMINI_API_KEY=... uv run --locked --extra realtime-gemini --extra fastrtc uvicorn realtime.realtime_voice_fastrtc:app
@@ -37,7 +37,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 from roomkit import RealtimeVoiceChannel, RoomKit
-from roomkit.providers.gemini import GeminiLiveProvider
+from roomkit_providers.realtime.gemini import GeminiLiveConfig, GeminiLiveProvider
 from roomkit_providers.voice import FastRTCRealtimeTransport, mount_fastrtc_realtime
 
 from shared import require_env, setup_console, setup_logging
@@ -52,8 +52,10 @@ _console_cleanup = setup_console(kit)
 
 # --- Gemini Live provider ---
 provider = GeminiLiveProvider(
-    api_key=env["GEMINI_API_KEY"],
-    model="gemini-3.8-live",
+    GeminiLiveConfig(
+        api_key=env["GEMINI_API_KEY"],
+        model="gemini-3.8-live",
+    )
 )
 
 # --- FastRTC transport (WebRTC, passthrough mode) ---
