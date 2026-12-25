@@ -31,7 +31,7 @@ Live analysis feed: a WebSocket client on ws://localhost:8000/ws/analysis
 receives each analysis as JSON.
 
 Requirements:
-    pip install "roomkit[fastrtc]" "roomkit-providers[sip]>=0.17.0"
+    pip install "roomkit-providers[fastrtc,sip]>=0.19.0"
 
 Run with:
     DEEPGRAM_API_KEY=... ANTHROPIC_API_KEY=... \
@@ -79,10 +79,9 @@ from roomkit import (
 )
 from roomkit.providers.ai import AIContext, AIMessage
 from roomkit.voice import AudioBridgeConfig
-from roomkit.voice.backends import FastRTCVoiceBackend, mount_fastrtc_voice
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
-from roomkit_providers.voice import SIPVoiceBackend
+from roomkit_providers.voice import FastRTCVoiceBackend, SIPVoiceBackend, mount_fastrtc_voice
 
 # ---------------------------------------------------------------------------
 # Configuration

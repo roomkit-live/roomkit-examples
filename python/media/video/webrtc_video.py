@@ -11,7 +11,7 @@ Video flow:
     Browser camera → FastRTC WebRTC → on_video_received → Vision AI → context
 
 Requirements:
-    pip install "roomkit[fastrtc,elevenlabs]" "roomkit-providers>=0.9.0"
+    pip install "roomkit-providers[fastrtc]>=0.19.0"
 
 Run with:
     ANTHROPIC_API_KEY=... \\
@@ -45,12 +45,12 @@ from roomkit import (
     HookTrigger,
     RoomKit,
 )
-from roomkit.video.backends import FastRTCVideoBackend, mount_fastrtc_av
 from roomkit.voice.pipeline import AudioPipelineConfig, EnergyVADProvider
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
 from roomkit_providers.tts.elevenlabs import ElevenLabsConfig, ElevenLabsTTSProvider
 from roomkit_providers.vision.openai import OpenAIVision, OpenAIVisionConfig
+from roomkit_providers.voice import FastRTCVideoBackend, mount_fastrtc_av
 
 from shared import require_env, setup_logging
 
