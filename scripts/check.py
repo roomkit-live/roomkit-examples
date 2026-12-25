@@ -93,9 +93,7 @@ def check_python() -> None:
                 continue
             if source.parent.name == "screen_assistant" and source.name != "__main__.py":
                 continue
-            if source.parent.name == "travel" or (
-                source.parent.name == "native" and source.name.startswith("native_")
-            ):
+            if source.parent.name == "native" and source.name.startswith("native_"):
                 continue
             module = source.relative_to(PYTHON).with_suffix("")
             if source.name == "__main__.py":

@@ -455,7 +455,7 @@ revision imported here. [Python commands](python/README.md) and
 | `examples/roomkit_search.py` | [`python/tools/web/roomkit_search.py`](python/tools/web/roomkit_search.py) |
 | `examples/roomkit_shell_background.py` | [`python/tools/processes/roomkit_shell_background.py`](python/tools/processes/roomkit_shell_background.py) |
 | `examples/roomkit_sip_loopback.py` | [`python/telephony/tools/roomkit_sip_loopback.py`](python/telephony/tools/roomkit_sip_loopback.py) |
-| `examples/roomkit_travel.py` | [`python/desktop/ui/roomkit_travel.py`](python/desktop/ui/roomkit_travel.py) |
+| `examples/roomkit_travel.py` | Now its own project, `roomkit-travel` ([last version here](https://github.com/roomkit-live/roomkit-examples/blob/7e36c45d92c0a3e4417ed7e429f15b9f26aecd71/python/desktop/ui/roomkit_travel.py)) |
 | `examples/roomkit_ui.py` | [`python/desktop/ui/roomkit_ui.py`](python/desktop/ui/roomkit_ui.py) |
 | `examples/roomkit_voice_browser.py` | [`python/desktop/native/roomkit_voice_browser.py`](python/desktop/native/roomkit_voice_browser.py) |
 | `examples/roomkit_web.py` | [`python/tools/web/roomkit_web.py`](python/tools/web/roomkit_web.py) |
@@ -465,33 +465,7 @@ revision imported here. [Python commands](python/README.md) and
 | `examples/shell_background.rs` | [`rust/tools/processes/shell_background.rs`](rust/tools/processes/shell_background.rs) |
 | `examples/shell_command.rs` | [`rust/tools/processes/shell_command.rs`](rust/tools/processes/shell_command.rs) |
 | `examples/telephony_controls.py` | [`python/telephony/tools/telephony_controls.py`](python/telephony/tools/telephony_controls.py) |
-| `examples/travel/duplex.py` | [`python/desktop/ui/travel/duplex.py`](python/desktop/ui/travel/duplex.py) |
-| `examples/travel/duplex_test.py` | [`python/desktop/ui/travel/duplex_test.py`](python/desktop/ui/travel/duplex_test.py) |
-| `examples/travel/pages.py` | [`python/desktop/ui/travel/pages.py`](python/desktop/ui/travel/pages.py) |
-| `examples/travel/photos/README.md` | [`python/desktop/ui/travel/photos/README.md`](python/desktop/ui/travel/photos/README.md) |
-| `examples/travel/photos/avion.jpg` | [`python/desktop/ui/travel/photos/avion.jpg`](python/desktop/ui/travel/photos/avion.jpg) |
-| `examples/travel/photos/ballons.jpg` | [`python/desktop/ui/travel/photos/ballons.jpg`](python/desktop/ui/travel/photos/ballons.jpg) |
-| `examples/travel/photos/catalog.json` | [`python/desktop/ui/travel/photos/catalog.json`](python/desktop/ui/travel/photos/catalog.json) |
-| `examples/travel/photos/coucher_soleil.jpg` | [`python/desktop/ui/travel/photos/coucher_soleil.jpg`](python/desktop/ui/travel/photos/coucher_soleil.jpg) |
-| `examples/travel/photos/duo.jpg` | [`python/desktop/ui/travel/photos/duo.jpg`](python/desktop/ui/travel/photos/duo.jpg) |
-| `examples/travel/photos/famille.jpg` | [`python/desktop/ui/travel/photos/famille.jpg`](python/desktop/ui/travel/photos/famille.jpg) |
-| `examples/travel/photos/groupe.jpg` | [`python/desktop/ui/travel/photos/groupe.jpg`](python/desktop/ui/travel/photos/groupe.jpg) |
-| `examples/travel/photos/kyoto.jpg` | [`python/desktop/ui/travel/photos/kyoto.jpg`](python/desktop/ui/travel/photos/kyoto.jpg) |
-| `examples/travel/photos/kyoto_automne.jpg` | [`python/desktop/ui/travel/photos/kyoto_automne.jpg`](python/desktop/ui/travel/photos/kyoto_automne.jpg) |
-| `examples/travel/photos/kyoto_fleurs.jpg` | [`python/desktop/ui/travel/photos/kyoto_fleurs.jpg`](python/desktop/ui/travel/photos/kyoto_fleurs.jpg) |
-| `examples/travel/photos/mer.jpg` | [`python/desktop/ui/travel/photos/mer.jpg`](python/desktop/ui/travel/photos/mer.jpg) |
-| `examples/travel/photos/nature.jpg` | [`python/desktop/ui/travel/photos/nature.jpg`](python/desktop/ui/travel/photos/nature.jpg) |
-| `examples/travel/photos/neige.jpg` | [`python/desktop/ui/travel/photos/neige.jpg`](python/desktop/ui/travel/photos/neige.jpg) |
-| `examples/travel/photos/quebec.jpg` | [`python/desktop/ui/travel/photos/quebec.jpg`](python/desktop/ui/travel/photos/quebec.jpg) |
-| `examples/travel/photos/quebec_hiver.jpg` | [`python/desktop/ui/travel/photos/quebec_hiver.jpg`](python/desktop/ui/travel/photos/quebec_hiver.jpg) |
-| `examples/travel/photos/rome.jpg` | [`python/desktop/ui/travel/photos/rome.jpg`](python/desktop/ui/travel/photos/rome.jpg) |
-| `examples/travel/photos/rome_hiver.jpg` | [`python/desktop/ui/travel/photos/rome_hiver.jpg`](python/desktop/ui/travel/photos/rome_hiver.jpg) |
-| `examples/travel/photos/rome_pont.jpg` | [`python/desktop/ui/travel/photos/rome_pont.jpg`](python/desktop/ui/travel/photos/rome_pont.jpg) |
-| `examples/travel/photos/rome_terrasse.jpg` | [`python/desktop/ui/travel/photos/rome_terrasse.jpg`](python/desktop/ui/travel/photos/rome_terrasse.jpg) |
-| `examples/travel/photos/table.jpg` | [`python/desktop/ui/travel/photos/table.jpg`](python/desktop/ui/travel/photos/table.jpg) |
-| `examples/travel/photos/train.jpg` | [`python/desktop/ui/travel/photos/train.jpg`](python/desktop/ui/travel/photos/train.jpg) |
-| `examples/travel/view.py` | [`python/desktop/ui/travel/view.py`](python/desktop/ui/travel/view.py) |
-| `examples/travel/voice.py` | [`python/desktop/ui/travel/voice.py`](python/desktop/ui/travel/voice.py) |
+| `examples/travel/` | Now its own project, `roomkit-travel` ([last version here](https://github.com/roomkit-live/roomkit-examples/tree/7e36c45d92c0a3e4417ed7e429f15b9f26aecd71/python/desktop/ui/travel)) |
 | `examples/view_image.rs` | [`rust/tools/vision/view_image.rs`](rust/tools/vision/view_image.rs) |
 
 ## RoomKit Providers
