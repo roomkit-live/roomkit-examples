@@ -14,7 +14,7 @@ the microphone opens.
 
 Usage:
     uv run --locked --extra aicoustics --extra local-audio python -m voice.audio.aicoustics_denoiser
-    uv run --locked --extra aicoustics --extra local-audio python -m voice.audio.aicoustics_denoiser --model quail-2.0-s-16khz --level 0.5
+    uv run --locked --extra aicoustics --extra local-audio python -m voice.audio.aicoustics_denoiser --model quail-ms-s-16khz --level 0.5
 
 Stay quiet for the first 3 seconds (measures noise floor reduction),
 then speak for the next 3 seconds (measures speech preservation).
@@ -50,8 +50,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="ai|coustics Quail denoiser demo")
     parser.add_argument(
         "--model",
-        default="quail-vf-2.0-l-16khz",
-        help="Quail model identifier (default: quail-vf-2.0-l-16khz)",
+        default="quail-vf-2.3-l-16khz",
+        help="Quail model identifier (default: quail-vf-2.3-l-16khz)",
     )
     parser.add_argument(
         "--level",
@@ -79,7 +79,7 @@ def main() -> None:
     print()
 
     # The first frame of a stream downloads the model and builds its
-    # processor. Do it now, on a frame of silence: inside the PortAudio
+    # enhancer. Do it now, on a frame of silence: inside the PortAudio
     # callback that download would stall the audio thread.
     silence = bytes(BLOCK_SAMPLES * 2)
     dn.process(AudioFrame(data=silence, sample_rate=SAMPLE_RATE, channels=1, sample_width=2), "mic")
