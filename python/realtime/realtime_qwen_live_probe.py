@@ -1,11 +1,11 @@
 """Exercise a real Qwen Audio Live session through a RoomKit voice channel.
 
 Set DASHSCOPE_API_KEY for Singapore (or set QWEN_REGION=cn-beijing).
-Run with roomkit[websocket] and an ffmpeg build with the flite filter:
+Run with roomkit-providers 0.21 or later and an ffmpeg build with the flite filter:
 
-    uv run --locked --extra websocket python -m realtime.realtime_qwen_live_probe duplex --wav /tmp/qwen.wav
-    uv run --locked --extra websocket python -m realtime.realtime_qwen_live_probe frontend
-    uv run --locked --extra websocket python -m realtime.realtime_qwen_live_probe hosted
+    uv run --locked --extra providers python -m realtime.realtime_qwen_live_probe duplex --wav /tmp/qwen.wav
+    uv run --locked --extra providers python -m realtime.realtime_qwen_live_probe frontend
+    uv run --locked --extra providers python -m realtime.realtime_qwen_live_probe hosted
 
 Only the participant is simulated. The microphone streams synthetic speech
 and silence in 20 ms frames. A WAV contains exactly what reached the participant.
@@ -32,11 +32,8 @@ from typing import Any
 from roomkit import RealtimeVoiceChannel, RoomKit
 from roomkit.providers.ai import ProviderError
 from roomkit.voice import VoiceSession
-from roomkit.voice.realtime import (
-    MockRealtimeTransport,
-    QwenLiveConfig,
-    QwenLiveProvider,
-)
+from roomkit.voice.realtime import MockRealtimeTransport
+from roomkit_providers.realtime.qwen import QwenLiveConfig, QwenLiveProvider
 
 logger = logging.getLogger(__name__)
 COUNT = "Please count slowly in English from one to thirty."
@@ -204,7 +201,7 @@ async def probe(case: str, clips: list[bytes]) -> tuple[Evidence, bytes]:
         raise ValueError("Unsupported QWEN_REGION")
     provider = QwenLiveProvider(
         QwenLiveConfig(
-            os.environ["DASHSCOPE_API_KEY"],
+            api_key=os.environ["DASHSCOPE_API_KEY"],
             region=region,
             backend_model=os.getenv("QWEN_BACKEND_MODEL", "qwen4-max"),
             frontend_tools=case == "frontend",

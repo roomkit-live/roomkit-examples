@@ -8,11 +8,15 @@ import logging
 import runpy
 import signal
 import sys
+from collections.abc import Iterator
+from functools import partial
+from threading import Thread
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from roomkit import RoomKit
+from websockets.sync.server import ServerConnection, serve
 
 from tests.fake_audio_devices import FakeMic, FakeSpeaker
 
@@ -43,48 +47,51 @@ def _drain_block(backend) -> bytes:
 
 class Socket:
     def __init__(self) -> None:
-        self.incoming: asyncio.Queue[Any] = asyncio.Queue()
+        self.connection: ServerConnection
         self.sent: list[dict[str, Any]] = []
-        self.closed = False
+
         self.rejection: dict[str, Any] | None = None
 
     def push(self, kind: str, **fields: Any) -> None:
-        self.incoming.put_nowait(json.dumps({"type": kind, **fields}))
+        self.connection.send(json.dumps({"type": kind, **fields}))
 
-    async def recv(self) -> str:
-        return await self.incoming.get()
+    def handle(self, connection: ServerConnection) -> None:
+        self.connection = connection
+        for data in connection:
+            self.send(data)
 
-    def __aiter__(self) -> Socket:
-        return self
-
-    async def __anext__(self) -> str:
-        data = await self.recv()
-        if data is None:
-            raise StopAsyncIteration
-        return data
-
-    async def send(self, data: str) -> None:
+    def send(self, data: str | bytes) -> None:
         event = json.loads(data)
         self.sent.append(event)
         if event["type"] == "session.update":
             self.push("session.created", session={"id": "socket"})
             if self.rejection is not None:
-                self.incoming.put_nowait(json.dumps(self.rejection))
+                self.connection.send(json.dumps(self.rejection))
             else:
                 self.push("session.updated", session=event["session"])
         if event["type"] == "session.close":
             self.push("session.closed", usage={"seconds": 7})
 
-    async def close(self) -> None:
-        self.closed = True
-        self.incoming.put_nowait(None)
-
 
 @pytest.fixture
-def socket(monkeypatch: pytest.MonkeyPatch) -> Socket:
+def socket(monkeypatch: pytest.MonkeyPatch) -> Iterator[Socket]:
+    # The native WebSocket runs outside asyncio, including for the synchronous CLI.
+    from roomkit_providers.realtime import qwen
+
     ws = Socket()
-    monkeypatch.setattr("websockets.asyncio.client.connect", AsyncMock(return_value=ws))
-    return ws
+    with serve(ws.handle, "127.0.0.1", 0) as server:
+        worker = Thread(target=server.serve_forever, daemon=True)
+        worker.start()
+        url = f"ws://127.0.0.1:{server.socket.getsockname()[1]}/live"
+        config = partial(qwen.QwenLiveConfig, base_url=url)
+        monkeypatch.setattr(qwen, "QwenLiveConfig", config)
+        if demo := sys.modules.get("realtime.realtime_voice_local_qwen"):
+            monkeypatch.setattr(demo, "QwenLiveConfig", config)
+        try:
+            yield ws
+        finally:
+            server.shutdown()
+            worker.join(timeout=3)
 
 
 _TTS_REFUSAL = {
@@ -147,10 +154,10 @@ async def test_microphone_example_stores_the_final_transcript_on_stop(
     )
     send = socket.send
 
-    async def send_with_final_words(data: str) -> None:
+    def send_with_final_words(data: str | bytes) -> None:
         if json.loads(data)["type"] == "session.close":
             socket.push("session.input_transcript.delta", delta="Goodbye.")
-        await send(data)
+        send(data)
 
     monkeypatch.setattr(socket, "send", send_with_final_words)
     await demo.main()

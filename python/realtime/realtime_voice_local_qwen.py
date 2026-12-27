@@ -1,7 +1,7 @@
 """Talk to Qwen Audio Live with a microphone and speakers.
 
 Set DASHSCOPE_API_KEY and run from roomkit-examples/python/:
-    uv run --extra websocket --extra local-audio --extra webrtc-aec \\
+    uv run --extra providers --extra local-audio --extra webrtc-aec \\
         python -m realtime.realtime_voice_local_qwen
 
 Ask how many black umbrellas are in stock to hear the example tool's answer.
@@ -19,8 +19,8 @@ from typing import Any
 
 from roomkit import RealtimeVoiceChannel, RoomKit
 from roomkit.providers.ai import ProviderError
-from roomkit.voice.realtime import QwenLiveConfig, QwenLiveProvider
 from roomkit_providers.local_audio import LocalAudioBackend
+from roomkit_providers.realtime.qwen import QwenLiveConfig, QwenLiveProvider
 
 from shared import build_aec, require_env, run_until_stopped, setup_logging
 

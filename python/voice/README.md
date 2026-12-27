@@ -76,7 +76,7 @@ extra software and arguments before running an example.
 | [gemini_voice_design](tts/gemini_voice_design.py) | Make a Gemini voice from a description, or from your own recording | `uv run --locked --extra gemini python -m voice.tts.gemini_voice_design` |
 | [grok_tts](tts/grok_tts.py) | Grok (xAI) text-to-speech example | `uv run --locked --extra providers python -m voice.tts.grok_tts` |
 | [kokoro_tts_room](tts/kokoro_tts_room.py) | A room that speaks whatever is written in it, with Kokoro | `uv run --locked --extra sherpa-onnx --extra local-audio python -m voice.tts.kokoro_tts_room` |
-| [list_voices](tts/list_voices.py) | Discover the voices each realtime (speech-to-speech) provider supports | `uv run --locked python -m voice.tts.list_voices` |
+| [list_voices](tts/list_voices.py) | Discover the voices each realtime (speech-to-speech) provider supports | `uv run --locked --extra providers python -m voice.tts.list_voices` |
 | [voice_elevenlabs_context](tts/voice_elevenlabs_context.py) | ElevenLabs continues its voice from one response to the next (RFC §12.2.2) | `uv run --locked --extra elevenlabs python -m voice.tts.voice_elevenlabs_context` |
 | [voice_expressive](tts/voice_expressive.py) | ElevenLabs expressive voice assistant | `uv run --locked --extra elevenlabs --extra local-audio --extra providers --extra deepgram python -m voice.tts.voice_expressive` |
 | [voice_fish_audio](tts/voice_fish_audio.py) | Fish Audio Drama 3: a plain line, a directed one, a fed stream and a dialogue | `uv run --locked --extra fish-audio python -m voice.tts.voice_fish_audio` |

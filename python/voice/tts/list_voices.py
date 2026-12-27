@@ -12,7 +12,7 @@ mirroring the model catalog:
   catalog; ElevenLabs queries its live voices endpoint.
 
 Run with:
-    uv run --locked python -m voice.tts.list_voices
+    uv run --locked --extra providers python -m voice.tts.list_voices
 
 Environment variables (both optional, for the live ElevenLabs call):
     ELEVENLABS_API_KEY   ElevenLabs API key
@@ -29,17 +29,19 @@ import os
 from roomkit.providers.deepgram import DeepgramAgentProvider
 from roomkit.providers.elevenlabs import ElevenLabsRealtimeConfig, ElevenLabsRealtimeProvider
 from roomkit.providers.personaplex import PersonaPlexRealtimeProvider
-from roomkit.providers.xai import XAIRealtimeProvider
 from roomkit.voice.realtime import VoiceInfo
 from roomkit_providers.realtime.gemini import GeminiLiveProvider
 from roomkit_providers.realtime.openai import OpenAIRealtimeProvider
 from roomkit_providers.realtime.openai_live import OpenAILiveProvider
+from roomkit_providers.realtime.qwen import QwenLiveProvider
+from roomkit_providers.realtime.xai import XAIRealtimeProvider
 
 CURATED_PROVIDERS = {
     "OpenAI Realtime": OpenAIRealtimeProvider,
     "OpenAI GPT-Live": OpenAILiveProvider,
     "Gemini Live": GeminiLiveProvider,
     "xAI Grok": XAIRealtimeProvider,
+    "Qwen Audio Live": QwenLiveProvider,
     "Deepgram Voice Agent": DeepgramAgentProvider,
     "ElevenLabs Agents": ElevenLabsRealtimeProvider,
     "PersonaPlex": PersonaPlexRealtimeProvider,

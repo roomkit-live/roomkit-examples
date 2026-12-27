@@ -16,7 +16,7 @@ extra software and arguments before running an example.
 | [realtime_deferred_connection](realtime_deferred_connection.py) | Prepare a realtime provider while waiting for a client connection | `uv run --locked python -m realtime.realtime_deferred_connection` |
 | [realtime_elevenlabs_tools](realtime_elevenlabs_tools.py) | ElevenLabs Conversational AI with client-side tool calling | `uv run --locked --extra realtime-elevenlabs --extra local-audio python -m realtime.realtime_elevenlabs_tools` |
 | [realtime_human_input](realtime_human_input.py) | Ask a person from a speech-to-speech session with human_input_handler= | `uv run --locked python -m realtime.realtime_human_input` |
-| [realtime_qwen_live_probe](realtime_qwen_live_probe.py) | Exercise a real Qwen Audio Live session through a RoomKit voice channel | `uv run --locked --extra websocket python -m realtime.realtime_qwen_live_probe frontend` |
+| [realtime_qwen_live_probe](realtime_qwen_live_probe.py) | Exercise a real Qwen Audio Live session through a RoomKit voice channel | `uv run --locked --extra providers python -m realtime.realtime_qwen_live_probe frontend` |
 | [realtime_redis](realtime_redis.py) | Distributed ephemeral events and status bus over Redis | `uv run --locked --extra redis python -m realtime.realtime_redis` |
 | [realtime_skills](realtime_skills.py) | Load a canonical skill on demand over one bounded Gemini Live connection | `uv run --locked --extra realtime-gemini python -m realtime.realtime_skills` |
 | [realtime_tool_call_cancelled](realtime_tool_call_cancelled.py) | A tool call the model abandons: the handler stops, the audit sees it | `uv run --locked python -m realtime.realtime_tool_call_cancelled` |
@@ -35,9 +35,9 @@ extra software and arguments before running an example.
 | [realtime_voice_local_openai_live](realtime_voice_local_openai_live.py) | Full-duplex speech-to-speech with OpenAI GPT-Live (hosted reasoning) | `uv run --locked --extra realtime-openai --extra local-audio --extra webrtc-aec python -m realtime.realtime_voice_local_openai_live` |
 | [realtime_voice_local_openai_live_backend](realtime_voice_local_openai_live_backend.py) | OpenAI GPT-Live with your own reasoning backend (Claude) | `uv run --locked --extra realtime-openai --extra providers --extra local-audio --extra webrtc-aec python -m realtime.realtime_voice_local_openai_live_backend` |
 | [realtime_voice_local_personaplex](realtime_voice_local_personaplex.py) | Speech-to-speech with NVIDIA PersonaPlex using local mic/speakers | `uv run --locked --extra local-audio python -m realtime.realtime_voice_local_personaplex` |
-| [realtime_voice_local_qwen](realtime_voice_local_qwen.py) | Talk to Qwen Audio Live with a microphone and speakers | `uv run --locked --extra websocket --extra local-audio --extra webrtc-aec python -m realtime.realtime_voice_local_qwen` |
+| [realtime_voice_local_qwen](realtime_voice_local_qwen.py) | Talk to Qwen Audio Live with a microphone and speakers | `uv run --locked --extra providers --extra local-audio --extra webrtc-aec python -m realtime.realtime_voice_local_qwen` |
 | [realtime_voice_local_rime](realtime_voice_local_rime.py) | Talk to Rime Prism using a local microphone and speakers (English) | `uv run --locked --extra rime --extra local-audio --extra webrtc-aec --extra console python -m realtime.realtime_voice_local_rime` |
-| [realtime_voice_local_xai](realtime_voice_local_xai.py) | Speech-to-speech with xAI Grok Realtime using local mic/speakers | `uv run --locked --extra websocket --extra local-audio --extra webrtc-aec python -m realtime.realtime_voice_local_xai` |
+| [realtime_voice_local_xai](realtime_voice_local_xai.py) | Speech-to-speech with xAI Grok Realtime using local mic/speakers | `uv run --locked --extra providers --extra local-audio --extra webrtc-aec python -m realtime.realtime_voice_local_xai` |
 | [realtime_voice_openai_image](realtime_voice_openai_image.py) | Show an image to a live OpenAI Realtime session | `uv run --locked --extra realtime-openai python -m realtime.realtime_voice_openai_image` |
 
 ## RoomKit Providers

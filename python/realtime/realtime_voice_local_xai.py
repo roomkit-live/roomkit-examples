@@ -6,10 +6,10 @@ speaker echo so the mic stays open during playback; with AEC=0 the mic is
 muted while the AI speaks, or its own voice would come back as input.
 
 Requirements:
-    pip install "roomkit[websocket]" "roomkit-providers[local-audio,webrtc-aec]>=0.16.0"
+    pip install "roomkit-providers[local-audio,webrtc-aec]>=0.21.0"
 
 Run with:
-    XAI_API_KEY=xai-... uv run --locked --extra websocket --extra local-audio --extra webrtc-aec python -m realtime.realtime_voice_local_xai
+    XAI_API_KEY=xai-... uv run --locked --extra providers --extra local-audio --extra webrtc-aec python -m realtime.realtime_voice_local_xai
 
 Environment variables:
     XAI_API_KEY         (required) xAI API key
@@ -31,8 +31,8 @@ import asyncio
 import os
 
 from roomkit import RealtimeVoiceChannel, RoomKit
-from roomkit.providers.xai import XAIRealtimeConfig, XAIRealtimeProvider
 from roomkit_providers.local_audio import LocalAudioBackend
+from roomkit_providers.realtime.xai import XAIRealtimeConfig, XAIRealtimeProvider
 
 from shared import (
     build_aec,
