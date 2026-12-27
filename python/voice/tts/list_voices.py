@@ -26,10 +26,13 @@ from __future__ import annotations
 import asyncio
 import os
 
-from roomkit.providers.deepgram import DeepgramAgentProvider
-from roomkit.providers.elevenlabs import ElevenLabsRealtimeConfig, ElevenLabsRealtimeProvider
 from roomkit.providers.personaplex import PersonaPlexRealtimeProvider
 from roomkit.voice.realtime import VoiceInfo
+from roomkit_providers.realtime.deepgram import DeepgramAgentProvider
+from roomkit_providers.realtime.elevenlabs import (
+    ElevenLabsRealtimeConfig,
+    ElevenLabsRealtimeProvider,
+)
 from roomkit_providers.realtime.gemini import GeminiLiveProvider
 from roomkit_providers.realtime.openai import OpenAIRealtimeProvider
 from roomkit_providers.realtime.openai_live import OpenAILiveProvider

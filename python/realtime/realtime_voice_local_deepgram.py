@@ -13,7 +13,7 @@ voice behind Deepgram's turn-taking (BYO key: the endpoint carries your
 ElevenLabs key, and the voice id rides in the endpoint URL).
 
 Requirements:
-    pip install "roomkit[realtime-deepgram]" "roomkit-providers[local-audio,webrtc-aec]>=0.16.0"
+    pip install "roomkit-providers[local-audio,webrtc-aec]>=0.22.0"
 
     `aec-audio-processing` is not optional on open speakers: without it the mic is
     muted while the agent talks, so you cannot interrupt it. With it, barge-in works.
@@ -57,8 +57,8 @@ import os
 from typing import Any
 
 from roomkit import RealtimeVoiceChannel, RoomKit
-from roomkit.providers.deepgram import DeepgramAgentConfig, DeepgramAgentProvider
 from roomkit_providers.local_audio import LocalAudioBackend
+from roomkit_providers.realtime.deepgram import DeepgramAgentConfig, DeepgramAgentProvider
 
 from shared import (
     build_aec,

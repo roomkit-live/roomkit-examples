@@ -5,7 +5,7 @@ through your speakers.  ElevenLabs handles STT, LLM, TTS, and turn
 detection entirely server-side.
 
 Requirements:
-    pip install "roomkit[realtime-elevenlabs]" "roomkit-providers[local-audio]>=0.16.0"
+    pip install "roomkit-providers[local-audio]>=0.22.0"
 
 Setup:
     Create an agent on the ElevenLabs dashboard (https://elevenlabs.io/conversational-ai)
@@ -32,8 +32,11 @@ import os
 from typing import Any
 
 from roomkit import RealtimeVoiceChannel, RoomKit
-from roomkit.providers.elevenlabs import ElevenLabsRealtimeConfig, ElevenLabsRealtimeProvider
 from roomkit_providers.local_audio import LocalAudioBackend
+from roomkit_providers.realtime.elevenlabs import (
+    ElevenLabsRealtimeConfig,
+    ElevenLabsRealtimeProvider,
+)
 
 from shared import run_until_stopped, setup_console, setup_logging
 from shared.env import require_env
