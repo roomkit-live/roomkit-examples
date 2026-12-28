@@ -30,13 +30,13 @@ directory does not honour it. Never copy it to a deployment whose storage is
 not encrypted (see voice_sensitive_data.py for the encryption hook).
 
 Prerequisites:
-    pip install "roomkit-providers[local-video,video]>=0.25.0"
+    pip install "roomkit-providers[local-video,video]>=0.26.0"
 
     # For Gemini vision (--gemini):
     export GEMINI_API_KEY=AIza...
 
     # For YOLO detection (--yolo):
-    pip install roomkit[yolo]
+    pip install "roomkit-providers[yolo]>=0.26.0"
     # The weights (yolo26n.pt) are downloaded on first use into
     # <temp dir>/roomkit-yolo/, or to the path in YOLO_WEIGHTS.
 
@@ -48,9 +48,9 @@ Environment variables:
 Run with:
     uv run --locked --extra local-video --extra video python -m media.video.webcam_censor                           # mock vision
     uv run --locked --extra local-video --extra video python -m media.video.webcam_censor --gemini                  # real vision
-    uv run --locked --extra local-video --extra video python -m media.video.webcam_censor --yolo                    # YOLO detection
+    uv run --locked --extra local-video --extra video --extra yolo python -m media.video.webcam_censor --yolo                    # YOLO detection
     uv run --locked --extra local-video --extra video python -m media.video.webcam_censor --effect cartoon          # cartoon effect
-    uv run --locked --extra local-video --extra video python -m media.video.webcam_censor --yolo --effect sepia     # YOLO + sepia
+    uv run --locked --extra local-video --extra video --extra yolo python -m media.video.webcam_censor --yolo --effect sepia     # YOLO + sepia
 
 Press Ctrl+C to stop.
 """
@@ -75,21 +75,24 @@ from roomkit import (
 from roomkit.recorder import MediaRecordingConfig, RoomRecorderBinding
 from roomkit.video import VideoFrame
 from roomkit.video.pipeline import (
-    CensorVideoFilter,
     FilterContext,
     FilterEvent,
-    VideoEffectTransform,
     VideoFilterProvider,
     VideoPipelineConfig,
     VideoTransformProvider,
-    WatermarkFilter,
-    YOLODetectorFilter,
 )
 from roomkit.video.vision import (
     MockVisionProvider,
     VisionProvider,
 )
-from roomkit_providers.video import LocalVideoBackend, PyAVMediaRecorder
+from roomkit_providers.video import (
+    CensorVideoFilter,
+    LocalVideoBackend,
+    PyAVMediaRecorder,
+    VideoEffectTransform,
+    WatermarkFilter,
+    YOLODetectorFilter,
+)
 
 from shared import require_env, run_until_stopped, setup_logging
 

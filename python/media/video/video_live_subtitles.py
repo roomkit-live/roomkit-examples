@@ -11,7 +11,7 @@ binding it to another interface (MJPEG_HOST=0.0.0.0) shows your webcam
 to anyone who can reach that address.
 
 Requires:
-    pip install "roomkit-providers[local-audio,local-video,sherpa-pipeline]>=0.25.0"
+    pip install "roomkit-providers[local-audio,local-video,sherpa-pipeline]>=0.26.0"
 
 Models (download once, while online):
     python -m roomkit.local_models download ten-vad
@@ -41,13 +41,13 @@ from roomkit import HookExecution, HookTrigger, RoomKit, VideoChannel, VoiceChan
 from roomkit.providers.ai import AIContext, AIMessage
 from roomkit.video import VideoFrame, VideoPipelineConfig
 from roomkit.video.pipeline.filter import FilterContext, VideoFilterProvider
-from roomkit.video.pipeline.overlay import Overlay, OverlayPosition, SubtitleManager
+from roomkit.video.pipeline.overlay import Overlay, OverlayPosition
 from roomkit.voice.pipeline import AudioPipelineConfig
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 from roomkit_providers.local_audio import LocalAudioBackend
 from roomkit_providers.pipeline.vad import SherpaOnnxVADConfig, SherpaOnnxVADProvider
 from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
-from roomkit_providers.video import LocalVideoBackend
+from roomkit_providers.video import LocalVideoBackend, subtitle_overlay
 
 from shared import require_local_models, setup_logging, wait_for_stop
 from shared.chat import ChatClients, with_chat_clients
@@ -219,20 +219,20 @@ async def main(clients: ChatClients) -> None:
     kit = RoomKit()
     clients.close_kit_first(kit)
 
-    subtitle_mgr = SubtitleManager(
+    room_id = "subtitle-demo"
+    captions = subtitle_overlay(
         kit,
+        room_id=room_id,
         translate_fn=translate,
-        max_lines=2,
-        style={
-            "font_scale": 0.45,
-            "color": (255, 255, 255),
-            "bg_color": (0, 0, 0),
-            "padding": 6,
-            "thickness": 1,
-        },
+        max_lines=1,
+        font_scale=0.45,
+        color=(255, 255, 255),
+        bg_color=(0, 0, 0),
+        padding=6,
+        thickness=1,
     )
 
-    subtitle_mgr.overlay_filter.add_overlay(
+    captions.add_overlay(
         Overlay(
             id="title",
             content="FR -> EN Live Subtitles",
@@ -247,7 +247,7 @@ async def main(clients: ChatClients) -> None:
     frames = LatestFrame()
     server = _start_mjpeg_server(frames, host, port)
 
-    filters: list[VideoFilterProvider] = [subtitle_mgr.overlay_filter, MJPEGFilter(frames)]
+    filters: list[VideoFilterProvider] = [captions, MJPEGFilter(frames)]
 
     voice = VoiceChannel(
         "voice",
@@ -270,12 +270,12 @@ async def main(clients: ChatClients) -> None:
 
     # --- Run -------------------------------------------------------------
 
-    await kit.create_room(room_id="subtitle-demo")
-    await kit.attach_channel("subtitle-demo", "voice")
-    await kit.attach_channel("subtitle-demo", "video")
+    await kit.create_room(room_id=room_id)
+    await kit.attach_channel(room_id, "voice")
+    await kit.attach_channel(room_id, "video")
 
-    session = await kit.join("subtitle-demo", "voice", participant_id="user")
-    video_session = await kit.join("subtitle-demo", "video", participant_id="user")
+    session = await kit.join(room_id, "voice", participant_id="user")
+    video_session = await kit.join(room_id, "video", participant_id="user")
 
     # Start webcam capture (connect() creates the session, start_capture fires the frames)
     await video_backend.start_capture(video_session)

@@ -6,7 +6,7 @@ log warnings.  Inspired by FaceTouchGuard
 (https://github.com/timpratim/faceguard).
 
 Requires:
-    pip install "roomkit[mediapipe]" "roomkit-providers[local-video]>=0.25.0"
+    pip install "roomkit-providers[local-video,mediapipe]>=0.26.0"
     A webcam (device 0).
 
 Models:
@@ -36,10 +36,6 @@ import importlib.util
 import sys
 
 from roomkit import (
-    FaceTouchConfig,
-    FaceTouchFilter,
-    FaceTouchSensitivity,
-    FaceZone,
     HookExecution,
     HookTrigger,
     RoomKit,
@@ -47,7 +43,13 @@ from roomkit import (
     VideoDetectionEvent,
 )
 from roomkit.video.pipeline import VideoPipelineConfig
-from roomkit_providers.video import LocalVideoBackend
+from roomkit_providers.video import (
+    FaceTouchConfig,
+    FaceTouchFilter,
+    FaceTouchSensitivity,
+    FaceZone,
+    LocalVideoBackend,
+)
 
 from shared import run_until_stopped, setup_logging
 
@@ -58,7 +60,7 @@ async def main() -> None:
     # The filter imports MediaPipe on the first frame; without it every
     # analysed frame would log the same ImportError. Fail once, up front.
     if importlib.util.find_spec("mediapipe") is None:
-        sys.exit("mediapipe is not installed: pip install roomkit[mediapipe]")
+        sys.exit("mediapipe is not installed: pip install 'roomkit-providers[mediapipe]>=0.26.0'")
 
     kit = RoomKit()
 
