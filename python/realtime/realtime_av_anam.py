@@ -12,7 +12,7 @@ avatar's video (picture only, no sound) is encoded to an MP4 whose path is
 printed when you press Ctrl+C; open it with any video player.
 
 Requirements:
-    pip install "roomkit-providers[anam,local-audio,webrtc-aec]>=0.23.0"
+    pip install "roomkit-providers[anam,local-audio,webrtc-aec,video]>=0.24.0"
     (anam brings PyAV, which encodes the MP4; webrtc-aec is the default echo
     canceller, without it the mic is muted while the avatar speaks)
 
@@ -62,13 +62,13 @@ from pathlib import Path
 from roomkit import RealtimeAudioVideoChannel, RoomKit
 from roomkit.video import VideoFrame, VideoSession
 from roomkit.video.recorder import (
-    PyAVVideoRecorder,
     VideoRecordingConfig,
     VideoRecordingHandle,
     VideoRecordingResult,
 )
 from roomkit_providers.anam import AnamConfig, AnamRealtimeProvider
 from roomkit_providers.local_audio import LocalAudioBackend
+from roomkit_providers.video import PyAVVideoRecorder
 
 from shared import (
     build_aec,

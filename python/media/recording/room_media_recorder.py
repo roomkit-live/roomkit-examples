@@ -7,7 +7,7 @@ This demonstrates the production recording path — audio and video from
 different channels are combined into one output file per room.
 
 Prerequisites:
-    pip install "roomkit[local-video,video]" "roomkit-providers[local-audio]>=0.16.0"
+    pip install "roomkit-providers[local-video,video,local-audio]>=0.24.0"
 
 Run with:
     uv run --locked --extra local-audio --extra local-video --extra video python -m media.recording.room_media_recorder
@@ -67,13 +67,13 @@ async def main() -> None:
 
     # --- Recorder: PyAV if available, mock fallback ----------------------
     try:
-        from roomkit.recorder import PyAVMediaRecorder
+        from roomkit_providers.video import PyAVMediaRecorder
 
         recorder = PyAVMediaRecorder()
         recorder_name = "PyAV → MP4"
     except ImportError:
         recorder = MockMediaRecorder()
-        recorder_name = "Mock (install roomkit[video] for real MP4)"
+        recorder_name = "Mock (install roomkit-providers[video] for real MP4)"
 
     recording_config = MediaRecordingConfig(
         storage=args.output,

@@ -16,7 +16,7 @@ The SIP backend is used on its own: there is no room, channel or AI here.
 See sip_video_call.py for routing a SIP video call into a RoomKit room.
 
 Prerequisites:
-    pip install roomkit[video] roomkit-providers[sip]
+    pip install "roomkit-providers[video,sip]>=0.24.0"
 
 Run with:
     uv run --locked --extra sip --extra video python -m telephony.sip_send_video
@@ -46,8 +46,8 @@ from collections.abc import AsyncIterator
 
 import numpy as np
 from roomkit.video import VideoChunk, VideoFrame, VideoSession, VideoSessionState
-from roomkit.video.pipeline.encoder import PyAVVideoEncoder
 from roomkit.voice import VoiceSession
+from roomkit_providers.video import PyAVVideoEncoder
 from roomkit_providers.voice import SIPVideoBackend
 
 from shared import setup_logging

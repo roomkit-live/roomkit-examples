@@ -7,7 +7,7 @@ and xAI Grok for text-to-speech:
 
 Requirements:
     pip install "roomkit-providers[local-audio,webrtc-aec]>=0.16.0"
-    Optional, for RECORDING_DIR as MP4: pip install roomkit[video]
+    Optional, for RECORDING_DIR as MP4: pip install 'roomkit-providers[video]>=0.24.0'
 
 Environment variables:
     ANTHROPIC_API_KEY   (required) Anthropic API key
@@ -24,7 +24,7 @@ Environment variables:
 
     --- Other (optional) ---
     RECORDING_DIR       Record the room as MP4 into this directory
-                        (default: unset, no recording; needs roomkit[video],
+                        (default: unset, no recording; needs roomkit-providers[video],
                         otherwise a mock recorder that writes nothing)
     RECORDING_ENCRYPTED_AT_REST
                         Required with RECORDING_DIR: set it to 1 to state
@@ -55,8 +55,8 @@ from roomkit import (
     VoiceChannel,
 )
 from roomkit.voice.pipeline import AudioPipelineConfig
-from roomkit_providers.local_audio import LocalAudioBackend
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
+from roomkit_providers.local_audio import LocalAudioBackend
 from roomkit_providers.pipeline.aec import WebRTCAECProvider
 from roomkit_providers.pipeline.denoiser import WebRTCNoiseSuppressorProvider
 from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
@@ -177,7 +177,7 @@ async def main(clients: ChatClients) -> None:
         from roomkit.recorder import MediaRecordingConfig, RoomRecorderBinding
 
         try:
-            from roomkit.recorder import PyAVMediaRecorder
+            from roomkit_providers.video import PyAVMediaRecorder
 
             recorder = PyAVMediaRecorder()
             logger.info("Recording: PyAV → MP4 in %s/", recording_dir)
@@ -185,7 +185,7 @@ async def main(clients: ChatClients) -> None:
             from roomkit.recorder import MockMediaRecorder
 
             recorder = MockMediaRecorder()
-            logger.info("Recording: Mock (pip install roomkit[video] for MP4)")
+            logger.info("Recording: Mock (pip install 'roomkit-providers[video]>=0.24.0' for MP4)")
         recorders = [
             RoomRecorderBinding(
                 recorder=recorder,

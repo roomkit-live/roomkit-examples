@@ -17,7 +17,7 @@ Video flow:
     SIP INVITE → SDP negotiation → RTP video → H.264 NAL → video tap → print
 
 Prerequisites:
-    pip install roomkit[video] roomkit-providers[sip]
+    pip install "roomkit-providers[video,sip]>=0.24.0"
     (video brings numpy, which the voice channel's audio-level path needs,
     and PyAV for RECORDING_DIR)
 
@@ -56,11 +56,12 @@ from roomkit import (
     HookTrigger,
     RoomKit,
 )
-from roomkit.recorder import MediaRecordingConfig, PyAVMediaRecorder, RoomRecorderBinding
+from roomkit.recorder import MediaRecordingConfig, RoomRecorderBinding
 from roomkit.voice import VoiceSession
 from roomkit.voice.pipeline import AudioPipelineConfig, EnergyVADProvider
 from roomkit.voice.stt import MockSTTProvider
 from roomkit.voice.tts import MockTTSProvider
+from roomkit_providers.video import PyAVMediaRecorder
 from roomkit_providers.voice import SIPVideoBackend
 
 from shared import env_bool, run_until_stopped, setup_logging

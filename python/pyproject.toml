@@ -13,7 +13,7 @@ conflicts = [
 ]
 
 [tool.uv.sources]
-roomkit = { git = "https://github.com/roomkit-live/roomkit.git", rev = "4b0e0d03e123af882ea4d917ede44f054911fff5" }
+roomkit = { git = "https://github.com/roomkit-live/roomkit.git", rev = "470c315c30767aa91af585b6915bc12e67b07d8f" }
 roomkit-tools = { git = "https://github.com/roomkit-live/roomkit-tools.git", rev = "12dfebb7efa81f451e04f7756df70b08a05afefd" }
 
 [dependency-groups]
@@ -30,7 +30,7 @@ filterwarnings = [
 
 [project.optional-dependencies]
 tools = ["roomkit-tools[roomkit]"]
-providers = ["roomkit-providers>=0.23.0"]
+providers = ["roomkit-providers>=0.24.0"]
 personaplex = ["roomkit-providers>=0.23.0"]
 ui = ["PySide6-Essentials", "qasync"]
 acp = ["roomkit[acp]"]
@@ -56,7 +56,7 @@ litellm = ["roomkit-providers>=0.7.0"]
 livekit = ["roomkit[livekit]"]
 llamacpp = ["roomkit-providers>=0.7.0"]
 local-audio = ["roomkit-providers[local-audio]>=0.16.0"]
-local-video = ["roomkit[local-video]"]
+local-video = ["roomkit-providers[local-video]>=0.24.0"]
 mcp = ["roomkit[mcp]"]
 mediapipe = ["roomkit[mediapipe]"]
 meta = ["roomkit[meta]", "roomkit-providers>=0.7.0"]
@@ -93,7 +93,7 @@ smart-turn = ["roomkit-providers[smart-turn]>=0.14.0"]
 teams = ["roomkit-providers>=0.7.0", "aiohttp>=3.9"]
 telegram = ["roomkit-providers>=0.7.0"]
 typesafe = ["roomkit-providers>=0.7.0"]
-video = ["roomkit[video]"]
+video = ["roomkit-providers[video]>=0.24.0"]
 video-overlay = ["roomkit[video-overlay]"]
 vllm = ["roomkit-providers>=0.7.0"]
 vui = ["roomkit-providers[vui]>=0.13.0"]
