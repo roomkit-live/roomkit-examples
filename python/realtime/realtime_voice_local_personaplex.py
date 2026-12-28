@@ -5,7 +5,7 @@ through your speakers.  PersonaPlex handles turn detection, interruptions,
 and backchannels natively (Moshi architecture, 7B parameters).
 
 Requirements:
-    pip install "roomkit-providers[local-audio]>=0.16.0" websockets 'sphn>=0.1.4,<0.2' numpy
+    pip install "roomkit-providers[local-audio,webrtc-aec]>=0.23.0"
     A running PersonaPlex server (GPU: A100/H100 recommended):
         git clone https://github.com/NVIDIA/personaplex
         cd personaplex && pip install -r requirements.txt
@@ -13,7 +13,7 @@ Requirements:
 
 Run with:
     PERSONAPLEX_URL=wss://gpu-host:8998/api/chat \
-        uv run --locked --extra local-audio python -m realtime.realtime_voice_local_personaplex
+        uv run --locked --extra personaplex --extra local-audio --extra webrtc-aec python -m realtime.realtime_voice_local_personaplex
 
 Environment variables:
     PERSONAPLEX_URL     Server WebSocket URL (default: wss://localhost:8998/api/chat)
@@ -35,8 +35,8 @@ import asyncio
 import os
 
 from roomkit import RealtimeVoiceChannel, RoomKit
-from roomkit.providers.personaplex import PersonaPlexRealtimeProvider
 from roomkit_providers.local_audio import LocalAudioBackend
+from roomkit_providers.realtime.personaplex import PersonaPlexConfig, PersonaPlexRealtimeProvider
 
 from shared import (
     build_aec,
@@ -65,7 +65,7 @@ async def main() -> None:
     console_cleanup = setup_console(kit)
 
     # --- PersonaPlex provider (speech-to-speech) ---
-    provider = PersonaPlexRealtimeProvider(server_url=server_url, seed=seed)
+    provider = PersonaPlexRealtimeProvider(PersonaPlexConfig(server_url=server_url, seed=seed))
 
     # --- Audio pipeline (AEC) ---
     # PersonaPlex uses 24kHz audio natively

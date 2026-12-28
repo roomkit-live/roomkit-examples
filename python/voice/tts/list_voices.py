@@ -26,7 +26,6 @@ from __future__ import annotations
 import asyncio
 import os
 
-from roomkit.providers.personaplex import PersonaPlexRealtimeProvider
 from roomkit.voice.realtime import VoiceInfo
 from roomkit_providers.realtime.deepgram import DeepgramAgentProvider
 from roomkit_providers.realtime.elevenlabs import (
@@ -36,6 +35,7 @@ from roomkit_providers.realtime.elevenlabs import (
 from roomkit_providers.realtime.gemini import GeminiLiveProvider
 from roomkit_providers.realtime.openai import OpenAIRealtimeProvider
 from roomkit_providers.realtime.openai_live import OpenAILiveProvider
+from roomkit_providers.realtime.personaplex import PersonaPlexRealtimeProvider
 from roomkit_providers.realtime.qwen import QwenLiveProvider
 from roomkit_providers.realtime.xai import XAIRealtimeProvider
 

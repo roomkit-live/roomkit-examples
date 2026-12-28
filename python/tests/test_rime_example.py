@@ -11,11 +11,10 @@ import pytest
 from roomkit import RoomKit
 from roomkit.voice import VoiceSession, VoiceSessionState
 from roomkit.voice.pipeline import MockAECProvider
-from roomkit.voice.realtime import MockRealtimeTransport, RimeRealtimeConfig
+from roomkit.voice.realtime import MockRealtimeTransport
 from websockets.asyncio.server import ServerConnection
 
 from tests.rime_wire import prism_handshake, receive, server
-
 
 pytest.importorskip("roomkit_providers")
 
@@ -32,8 +31,9 @@ async def test_microphone_example_starts_and_closes_a_prism_session(
     expected_muted: bool,
     console_mode: str,
 ) -> None:
-    from roomkit_providers.local_audio import LocalAudioBackend
     from realtime import realtime_voice_local_rime as example
+    from roomkit_providers.local_audio import LocalAudioBackend
+    from roomkit_providers.realtime.rime import RimeRealtimeConfig
 
     monkeypatch.setenv("RIME_API_KEY", "test-key")
     monkeypatch.setenv("RIME_VOICE", "astra")

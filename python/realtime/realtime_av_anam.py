@@ -12,7 +12,7 @@ avatar's video (picture only, no sound) is encoded to an MP4 whose path is
 printed when you press Ctrl+C; open it with any video player.
 
 Requirements:
-    pip install "roomkit[anam]" "roomkit-providers[local-audio,webrtc-aec]>=0.16.0"
+    pip install "roomkit-providers[anam,local-audio,webrtc-aec]>=0.23.0"
     (anam brings PyAV, which encodes the MP4; webrtc-aec is the default echo
     canceller, without it the mic is muted while the avatar speaks)
 
@@ -34,6 +34,7 @@ GET https://api.anam.ai/v1/avatars, /v1/voices, /v1/llms, /v1/personas.
 Environment variables:
     ANAM_API_KEY        (required) Anam API key
     ANAM_AVATAR_ID      Avatar id (required unless ANAM_PERSONA_ID is set)
+    ANAM_AVATAR_MODEL   Optional inline model, e.g. cara-4.1-express
     ANAM_VOICE_ID       Voice id (required unless ANAM_PERSONA_ID is set)
     ANAM_LLM_ID         LLM id (required unless ANAM_PERSONA_ID is set)
     ANAM_PERSONA_ID     Persona from Anam Lab: brings its own avatar, voice, LLM
@@ -59,7 +60,6 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from roomkit import RealtimeAudioVideoChannel, RoomKit
-from roomkit.providers.anam import AnamConfig, AnamRealtimeProvider
 from roomkit.video import VideoFrame, VideoSession
 from roomkit.video.recorder import (
     PyAVVideoRecorder,
@@ -67,6 +67,7 @@ from roomkit.video.recorder import (
     VideoRecordingHandle,
     VideoRecordingResult,
 )
+from roomkit_providers.anam import AnamConfig, AnamRealtimeProvider
 from roomkit_providers.local_audio import LocalAudioBackend
 
 from shared import (
@@ -136,6 +137,7 @@ def build_provider(api_key: str) -> AnamRealtimeProvider:
     config = AnamConfig(
         api_key=api_key,
         avatar_id=env["ANAM_AVATAR_ID"],
+        avatar_model=os.environ.get("ANAM_AVATAR_MODEL") or None,
         voice_id=env["ANAM_VOICE_ID"],
         llm_id=env["ANAM_LLM_ID"],
         language_code=os.environ.get("ANAM_LANGUAGE", "en"),

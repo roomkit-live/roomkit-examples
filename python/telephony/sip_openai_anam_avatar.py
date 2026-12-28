@@ -17,7 +17,7 @@ Architecture:
                                           pipeline → H.264 → SIP video
 
 Prerequisites:
-    pip install "roomkit[anam,video,local-video]" "roomkit-providers[sip]>=0.20.0"
+    pip install "roomkit[video,local-video]" "roomkit-providers[anam,sip]>=0.23.0"
     (local-video brings OpenCV for the watermark and the "connecting" frame)
 
 Run with:
@@ -33,6 +33,7 @@ Environment variables:
     SYSTEM_PROMPT        System prompt override
     ANAM_API_KEY         Anam API key (required)
     ANAM_AVATAR_ID       Avatar from lab.anam.ai (required)
+    ANAM_AVATAR_MODEL    Optional inline model, e.g. cara-4.1-express
     ANAM_VOICE_ID        Voice from lab.anam.ai (optional; unused in passthrough,
                          where OpenAI speaks)
     ANAM_LLM_ID          LLM from lab.anam.ai (optional; unused in passthrough,
@@ -53,11 +54,11 @@ import logging
 import os
 import signal
 
-from roomkit.providers.anam import AnamAvatarProvider, AnamConfig
 from roomkit.video import make_text_frame
 from roomkit.video.pipeline import VideoPipelineConfig, WatermarkFilter
 from roomkit.video.pipeline.encoder import PyAVVideoEncoder
 from roomkit.voice.realtime import RealtimeAVBridge
+from roomkit_providers.anam import AnamAvatarProvider, AnamConfig
 from roomkit_providers.realtime.openai import OpenAIRealtimeConfig, OpenAIRealtimeProvider
 from roomkit_providers.voice import SIPVideoBackend
 
@@ -101,6 +102,7 @@ async def main() -> None:
         AnamConfig(
             api_key=anam_key,
             avatar_id=avatar_id,
+            avatar_model=os.environ.get("ANAM_AVATAR_MODEL") or None,
             voice_id=voice_id,
             llm_id=llm_id,
             enable_audio_passthrough=True,

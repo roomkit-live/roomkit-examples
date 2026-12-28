@@ -4,7 +4,7 @@ Accept incoming SIP video calls and connect them to an Anam AI avatar.
 Caller audio → Anam STT → LLM → TTS → avatar audio+video → SIP/RTP → caller.
 
 Prerequisites:
-    pip install roomkit[anam,video,local-video] roomkit-providers[sip]
+    pip install "roomkit[video,local-video]" "roomkit-providers[anam,sip]>=0.23.0"
     (local-video brings OpenCV for the watermark and the "connecting" frame)
 
 Run with:
@@ -17,6 +17,7 @@ Run with:
 Environment variables:
     ANAM_API_KEY          Anam API key (required)
     ANAM_AVATAR_ID        Avatar ID from lab.anam.ai (required unless ANAM_PERSONA_ID)
+    ANAM_AVATAR_MODEL     Optional inline model, e.g. cara-4.1-express
     ANAM_VOICE_ID         Voice ID from lab.anam.ai (required unless ANAM_PERSONA_ID)
     ANAM_LLM_ID           LLM ID from lab.anam.ai (required unless ANAM_PERSONA_ID)
     ANAM_PERSONA_ID       Pre-defined persona from Anam Lab (alternative to the three above)
@@ -38,11 +39,11 @@ import logging
 import os
 import signal
 
-from roomkit.providers.anam import AnamConfig, AnamRealtimeProvider
 from roomkit.video import make_text_frame
 from roomkit.video.pipeline import VideoPipelineConfig, WatermarkFilter
 from roomkit.video.pipeline.encoder import PyAVVideoEncoder
 from roomkit.voice.realtime import RealtimeAVBridge
+from roomkit_providers.anam import AnamConfig, AnamRealtimeProvider
 from roomkit_providers.voice import SIPVideoBackend
 
 from shared import require_env, setup_logging
@@ -82,6 +83,7 @@ async def main() -> None:
             api_key=api_key,
             persona_id=persona_id,
             avatar_id=avatar_id,
+            avatar_model=None if persona_id else os.environ.get("ANAM_AVATAR_MODEL") or None,
             voice_id=voice_id,
             llm_id=llm_id,
             language_code=os.environ.get("ANAM_LANGUAGE", "en"),
