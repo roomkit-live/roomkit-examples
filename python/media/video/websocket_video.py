@@ -21,10 +21,10 @@ The bundled browser page captures the webcam at ~10 fps and sends
 raw_rgb24 frames.
 
 Requirements:
-    pip install roomkit fastapi uvicorn
+    pip install "roomkit-providers[websocket-video]>=0.27.0" "uvicorn[standard]"
 
 Run with (from roomkit-examples/python/):
-    uv run --locked --extra web uvicorn media.video.websocket_video:app
+    uv run --locked --extra web --extra websocket-video --extra websocket uvicorn media.video.websocket_video:app
 
 Then open http://localhost:8000 and click Start.  GET /health returns
 the number of frames received.  No environment variable is needed.
@@ -37,7 +37,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
 from roomkit import RoomKit
-from roomkit.video.backends import WebSocketVideoBackend, mount_websocket_video
+from roomkit_providers.video import WebSocketVideoBackend, mount_websocket_video
 
 from shared import setup_logging
 

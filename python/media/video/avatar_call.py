@@ -8,18 +8,20 @@ Audio flow:  SIP INVITE → RTP audio → Deepgram STT → Claude AI → ElevenL
 Video flow:  TTS audio → Avatar → H.264 encode → RTP video → caller sees avatar
 
 Modes:
-  - **Mock avatar** (default): shows the reference image as a static frame.
-  - **WebSocket avatar** (``--avatar-url``): connects to a remote animation
-    server (any model speaking the protocol of
-    ``roomkit.video.avatar.websocket``).
+  - **Mock avatar** (default) displays a static portrait or solid colors.
+  - **MuseTalk** (``--musetalk DIR``) runs a local v1.5 checkout on CUDA.
+  - **WebSocket avatar** (``--avatar-url``) sends the portrait and audio to
+    an animation server implementing the RoomKit avatar protocol.
 
 Reference image: no portrait ships with the examples. Put one (PNG/JPEG) at
 ``media/video/avatar.png`` (next to this file) or pass ``--image PATH``; with
 neither, a solid blue placeholder is used.
 
 Prerequisites:
-    pip install "roomkit[elevenlabs]" "roomkit-providers[sip,webrtc-aec,video,video-overlay,local-video]>=0.26.0"
-    # --avatar-url also needs: pip install roomkit[websocket]
+    pip install "roomkit-providers[sip,webrtc-aec,video,video-overlay,local-video]>=0.27.0"
+    # For --avatar-url add the websocket-avatar extra.
+    # For --musetalk prepare the local networks and inference dependencies.
+    # Use --inexact to keep the additional packages when running uv.
 
 Environment variables:
     DEEPGRAM_API_KEY     (required) Deepgram API key
@@ -41,7 +43,7 @@ Environment variables:
 Run with:
     uv run --locked --extra sip --extra video --extra video-overlay --extra local-video --extra webrtc-aec --extra deepgram --extra elevenlabs --extra providers python -m media.video.avatar_call
     uv run --locked --extra sip --extra video --extra video-overlay --extra local-video --extra webrtc-aec --extra deepgram --extra elevenlabs --extra providers python -m media.video.avatar_call --image path/to/portrait.png
-    uv run --locked --extra sip --extra video --extra video-overlay --extra local-video --extra webrtc-aec --extra deepgram --extra elevenlabs --extra providers python -m media.video.avatar_call --avatar-url http://gpu-server:8765
+    uv run --locked --extra sip --extra video --extra video-overlay --extra local-video --extra webrtc-aec --extra deepgram --extra elevenlabs --extra providers --extra websocket-avatar python -m media.video.avatar_call --avatar-url http://gpu-server:8765
 
 Press Ctrl+C to stop.
 """
@@ -64,7 +66,7 @@ from roomkit import (
     RoomKit,
 )
 from roomkit.recorder import MediaRecordingConfig, RoomRecorderBinding
-from roomkit.video.avatar import AvatarProvider, MockAvatarProvider, WebSocketAvatarProvider
+from roomkit.video.avatar import AvatarProvider, MockAvatarProvider
 from roomkit.video.pipeline import VideoPipelineConfig
 from roomkit.voice import InterruptionConfig, InterruptionStrategy, VoiceSession
 from roomkit.voice.pipeline import AudioPipelineConfig
@@ -72,7 +74,13 @@ from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
 from roomkit_providers.pipeline.aec import WebRTCAECProvider
 from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
 from roomkit_providers.tts.elevenlabs import ElevenLabsConfig, ElevenLabsTTSProvider
-from roomkit_providers.video import PyAVMediaRecorder, PyAVVideoEncoder, WatermarkFilter
+from roomkit_providers.video import (
+    MuseTalkAvatarProvider,
+    PyAVMediaRecorder,
+    PyAVVideoEncoder,
+    WatermarkFilter,
+    WebSocketAvatarProvider,
+)
 from roomkit_providers.voice import SIPVideoBackend
 
 from shared import env_bool, require_env, setup_logging, voice_language, wait_for_stop
@@ -91,6 +99,8 @@ PLACEHOLDER_RGB = (0, 0, 128)  # navy blue
 def _build_avatar(args: argparse.Namespace) -> AvatarProvider:
     if args.avatar_url:
         return WebSocketAvatarProvider(base_url=args.avatar_url, fps=30)
+    if args.musetalk:
+        return MuseTalkAvatarProvider(musetalk_dir=args.musetalk, fps=30)
     return MockAvatarProvider(fps=30, color=(0, 200, 0), idle_color=(80, 80, 80))
 
 
@@ -117,7 +127,9 @@ def _reference_image(image: str | None, width: int, height: int) -> tuple[bytes,
 @with_chat_clients
 async def main(clients: ChatClients) -> None:
     parser = argparse.ArgumentParser(description="Avatar Video Call Demo")
-    parser.add_argument("--avatar-url", default=None, help="Avatar service URL")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--avatar-url", help="Send the portrait and audio to this animation service")
+    mode.add_argument("--musetalk", metavar="DIR", help="Local MuseTalk v1.5 checkout with weights")
     parser.add_argument(
         "--image",
         default=None,
@@ -281,10 +293,9 @@ async def main(clients: ChatClients) -> None:
     # --- Start ------------------------------------------------------------------
     await backend.start()
 
-    mode = f"WebSocket ({args.avatar_url})" if args.avatar_url else "Mock"
     print("Avatar Video Call Demo")
     print("=" * 60)
-    print(f"Avatar  : {mode} ({avatar.name}, {avatar.fps}fps, {avatar_width}x{avatar_height})")
+    print(f"Avatar  : {avatar.name} ({avatar.fps}fps, {avatar_width}x{avatar_height})")
     print(f"STT     : Deepgram {deepgram_model}")
     print("TTS     : ElevenLabs")
     print(f"AI      : {ai_model}")
