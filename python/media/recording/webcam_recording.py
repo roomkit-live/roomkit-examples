@@ -4,7 +4,7 @@ Records webcam frames to an MP4 file using OpenCVVideoRecorder.
 Pure recording — no AI, no vision, just camera → MP4.
 
 Prerequisites:
-    pip install "roomkit-providers[local-video]>=0.24.0"
+    pip install "roomkit-providers[local-video]>=0.25.0"
 
 Run with:
     uv run --locked --extra local-video python -m media.recording.webcam_recording
@@ -30,9 +30,9 @@ from pathlib import Path
 
 from roomkit import HookExecution, HookTrigger, RoomKit, SessionStartedEvent, VideoChannel
 from roomkit.video import VideoFrame
-from roomkit.video.backends import LocalVideoBackend
 from roomkit.video.pipeline import VideoPipelineConfig
 from roomkit.video.recorder import MockVideoRecorder, VideoRecordingConfig
+from roomkit_providers.video import LocalVideoBackend
 
 from shared import setup_logging
 

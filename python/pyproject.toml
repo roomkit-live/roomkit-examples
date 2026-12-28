@@ -13,7 +13,7 @@ conflicts = [
 ]
 
 [tool.uv.sources]
-roomkit = { git = "https://github.com/roomkit-live/roomkit.git", rev = "470c315c30767aa91af585b6915bc12e67b07d8f" }
+roomkit = { git = "https://github.com/roomkit-live/roomkit.git", rev = "6e15c0a90c78d542769a15aee60417525bc7c506" }
 roomkit-tools = { git = "https://github.com/roomkit-live/roomkit-tools.git", rev = "12dfebb7efa81f451e04f7756df70b08a05afefd" }
 
 [dependency-groups]
@@ -30,7 +30,7 @@ filterwarnings = [
 
 [project.optional-dependencies]
 tools = ["roomkit-tools[roomkit]"]
-providers = ["roomkit-providers>=0.24.0"]
+providers = ["roomkit-providers>=0.25.0"]
 personaplex = ["roomkit-providers>=0.23.0"]
 ui = ["PySide6-Essentials", "qasync"]
 acp = ["roomkit[acp]"]
@@ -56,7 +56,7 @@ litellm = ["roomkit-providers>=0.7.0"]
 livekit = ["roomkit[livekit]"]
 llamacpp = ["roomkit-providers>=0.7.0"]
 local-audio = ["roomkit-providers[local-audio]>=0.16.0"]
-local-video = ["roomkit-providers[local-video]>=0.24.0"]
+local-video = ["roomkit-providers[local-video]>=0.25.0"]
 mcp = ["roomkit[mcp]"]
 mediapipe = ["roomkit[mediapipe]"]
 meta = ["roomkit[meta]", "roomkit-providers>=0.7.0"]
@@ -85,7 +85,7 @@ redis = ["roomkit-providers>=0.7.0", "redis>=5.0.2"]
 rime = ["roomkit-providers>=0.23.0"]
 rnnoise = ["roomkit-providers[rnnoise]>=0.14.0"]
 rtp = ["roomkit-providers[rtp]>=0.17.0"]
-screen-capture = ["roomkit[screen-capture]"]
+screen-capture = ["roomkit-providers[screen-capture]>=0.25.0"]
 screen-input = ["roomkit[screen-input]"]
 sherpa-onnx = ["roomkit-providers[sherpa-pipeline]>=0.15.0"]
 sip = ["roomkit-providers[sip]>=0.17.0"]

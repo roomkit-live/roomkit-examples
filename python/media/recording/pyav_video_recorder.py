@@ -5,7 +5,7 @@ PyAVVideoRecorder (FFmpeg via PyAV). Produces 10-50x smaller files
 than the OpenCV recorder. Supports NVIDIA hardware encoding (NVENC).
 
 Prerequisites:
-    pip install "roomkit-providers[local-video,video]>=0.24.0"
+    pip install "roomkit-providers[local-video,video]>=0.25.0"
 
 Run with:
     uv run --locked --extra local-video --extra video python -m media.recording.pyav_video_recorder
@@ -40,11 +40,10 @@ from pathlib import Path
 
 from roomkit import HookExecution, HookTrigger, RoomKit, SessionStartedEvent, VideoChannel
 from roomkit.video import VideoFrame
-from roomkit.video.backends import LocalVideoBackend
 from roomkit.video.pipeline import VideoPipelineConfig
 from roomkit.video.recorder import VideoRecordingConfig
 from roomkit.voice.pipeline import RecordingEncryption
-from roomkit_providers.video import PyAVVideoRecorder
+from roomkit_providers.video import LocalVideoBackend, PyAVVideoRecorder
 
 from shared import setup_logging
 

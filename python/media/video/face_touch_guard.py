@@ -6,7 +6,7 @@ log warnings.  Inspired by FaceTouchGuard
 (https://github.com/timpratim/faceguard).
 
 Requires:
-    pip install roomkit[local-video,mediapipe]
+    pip install "roomkit[mediapipe]" "roomkit-providers[local-video]>=0.25.0"
     A webcam (device 0).
 
 Models:
@@ -46,8 +46,8 @@ from roomkit import (
     VideoChannel,
     VideoDetectionEvent,
 )
-from roomkit.video.backends import LocalVideoBackend
 from roomkit.video.pipeline import VideoPipelineConfig
+from roomkit_providers.video import LocalVideoBackend
 
 from shared import run_until_stopped, setup_logging
 

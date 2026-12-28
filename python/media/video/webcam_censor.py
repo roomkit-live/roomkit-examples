@@ -30,10 +30,9 @@ directory does not honour it. Never copy it to a deployment whose storage is
 not encrypted (see voice_sensitive_data.py for the encryption hook).
 
 Prerequisites:
-    pip install "roomkit-providers[local-video,video]>=0.24.0"
+    pip install "roomkit-providers[local-video,video]>=0.25.0"
 
     # For Gemini vision (--gemini):
-    pip install "roomkit-providers>=0.6.0"
     export GEMINI_API_KEY=AIza...
 
     # For YOLO detection (--yolo):
@@ -75,7 +74,6 @@ from roomkit import (
 )
 from roomkit.recorder import MediaRecordingConfig, RoomRecorderBinding
 from roomkit.video import VideoFrame
-from roomkit.video.backends import LocalVideoBackend
 from roomkit.video.pipeline import (
     CensorVideoFilter,
     FilterContext,
@@ -91,7 +89,7 @@ from roomkit.video.vision import (
     MockVisionProvider,
     VisionProvider,
 )
-from roomkit_providers.video import PyAVMediaRecorder
+from roomkit_providers.video import LocalVideoBackend, PyAVMediaRecorder
 
 from shared import require_env, run_until_stopped, setup_logging
 

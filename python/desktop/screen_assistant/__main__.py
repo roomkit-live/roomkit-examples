@@ -24,8 +24,7 @@ Screen capture and the keyboard/mouse tools need a desktop session (and on
 macOS the Screen Recording and Accessibility permissions).
 
 Requirements:
-    pip install "roomkit[screen-capture,gemini]" "roomkit-providers[local-audio,sherpa-pipeline]>=0.16.0"
-    pip install "roomkit-providers>=0.20.0"   # for OpenAI or Gemini voice
+    pip install "roomkit-providers[local-audio,screen-capture,sherpa-pipeline]>=0.25.0"
     pip install roomkit[screen-input]      # for keyboard control
     pip install "roomkit-providers[webrtc-aec]>=0.14.0"  # WebRTC echo cancellation
 
@@ -96,8 +95,8 @@ from roomkit import (
     VideoChannel,
 )
 from roomkit.orchestration import JSONLSessionAuditor, ToolAuditEntry
-from roomkit.video.backends import ScreenCaptureBackend
 from roomkit_providers.local_audio import LocalAudioBackend
+from roomkit_providers.video import ScreenCaptureBackend
 
 from shared import (
     auto_select_provider,

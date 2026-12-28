@@ -11,7 +11,7 @@ binding it to another interface (MJPEG_HOST=0.0.0.0) shows your webcam
 to anyone who can reach that address.
 
 Requires:
-    pip install "roomkit[local-video]" "roomkit-providers[local-audio,sherpa-pipeline]>=0.16.0"
+    pip install "roomkit-providers[local-audio,local-video,sherpa-pipeline]>=0.25.0"
 
 Models (download once, while online):
     python -m roomkit.local_models download ten-vad
@@ -39,14 +39,15 @@ import cv2
 import numpy as np
 from roomkit import HookExecution, HookTrigger, RoomKit, VideoChannel, VoiceChannel
 from roomkit.providers.ai import AIContext, AIMessage
-from roomkit.video import VideoFrame, VideoPipelineConfig, get_local_video_backend
+from roomkit.video import VideoFrame, VideoPipelineConfig
 from roomkit.video.pipeline.filter import FilterContext, VideoFilterProvider
 from roomkit.video.pipeline.overlay import Overlay, OverlayPosition, SubtitleManager
 from roomkit.voice.pipeline import AudioPipelineConfig
-from roomkit_providers.local_audio import LocalAudioBackend
 from roomkit_providers.llm.anthropic import Anthropic, AnthropicConfig
+from roomkit_providers.local_audio import LocalAudioBackend
 from roomkit_providers.pipeline.vad import SherpaOnnxVADConfig, SherpaOnnxVADProvider
 from roomkit_providers.stt.deepgram import DeepgramSTTConfig, DeepgramSTTProvider
+from roomkit_providers.video import LocalVideoBackend
 
 from shared import require_local_models, setup_logging, wait_for_stop
 from shared.chat import ChatClients, with_chat_clients
@@ -205,7 +206,7 @@ async def main(clients: ChatClients) -> None:
         input_sample_rate=16000,
         output_sample_rate=24000,
     )
-    video_backend = get_local_video_backend()(
+    video_backend = LocalVideoBackend(
         device=0,
         fps=CAPTURE_FPS,
         width=640,

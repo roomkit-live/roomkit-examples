@@ -7,7 +7,7 @@ This demonstrates the production recording path — audio and video from
 different channels are combined into one output file per room.
 
 Prerequisites:
-    pip install "roomkit-providers[local-video,video,local-audio]>=0.24.0"
+    pip install "roomkit-providers[local-video,video,local-audio]>=0.25.0"
 
 Run with:
     uv run --locked --extra local-audio --extra local-video --extra video python -m media.recording.room_media_recorder
@@ -41,9 +41,9 @@ from pathlib import Path
 from roomkit import RoomKit, VideoChannel, VoiceChannel
 from roomkit.recorder import MediaRecordingConfig, MockMediaRecorder, RoomRecorderBinding
 from roomkit.video import VideoFrame
-from roomkit.video.backends import LocalVideoBackend
 from roomkit.voice.pipeline import AudioPipelineConfig
 from roomkit_providers.local_audio import LocalAudioBackend
+from roomkit_providers.video import LocalVideoBackend
 
 from shared import setup_logging
 

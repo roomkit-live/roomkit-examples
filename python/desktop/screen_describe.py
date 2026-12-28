@@ -21,14 +21,12 @@ Supports three vision modes:
 - **Ollama mode**: sends frames to a local Ollama model.
 
 Prerequisites:
-    pip install roomkit[screen-capture]
+    pip install "roomkit-providers[screen-capture]>=0.25.0"
 
     # For Gemini mode:
-    pip install "roomkit-providers>=0.6.0"
     export GEMINI_API_KEY=AIza...
 
     # For Ollama mode:
-    pip install "roomkit-providers>=0.6.0"
     ollama pull qwen3.5       # or qwen3-vl:8b, llava, etc.
 
 Run with:
@@ -64,11 +62,11 @@ from roomkit import (
     WebSocketChannel,
 )
 from roomkit.providers.ai import MockAIProvider
-from roomkit.video.backends import ScreenCaptureBackend
 from roomkit.video.vision import (
     MockVisionProvider,
     VisionProvider,
 )
+from roomkit_providers.video import ScreenCaptureBackend
 
 from shared import require_env, run_until_stopped, setup_logging
 
