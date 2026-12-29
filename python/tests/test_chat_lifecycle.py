@@ -126,6 +126,7 @@ async def test_webcam_assistant_closes_vision(
     monkeypatch: pytest.MonkeyPatch, setup_fails: bool
 ) -> None:
     pytest.importorskip("roomkit_providers")
+    pytest.importorskip("roomkit_tools")
     from media.video import webcam_assistant as demo
     from roomkit.video.vision import MockVisionProvider
 

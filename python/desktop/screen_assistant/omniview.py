@@ -104,7 +104,7 @@ class OmniViewClient:
         import base64
         import io
 
-        from roomkit.video.vision import capture_screen_frame
+        from roomkit_tools.roomkit.vision import capture_screen_frame
 
         frame = capture_screen_frame(self.monitor)
         if frame is None:

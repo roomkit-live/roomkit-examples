@@ -4874,7 +4874,7 @@ requires-dist = [
     { name = "roomkit-providers", extras = ["websocket-video"], marker = "extra == 'websocket-video'", specifier = ">=0.27.0" },
     { name = "roomkit-providers", extras = ["webtransport"], marker = "extra == 'webtransport'", specifier = ">=0.17.0" },
     { name = "roomkit-providers", extras = ["yolo"], marker = "extra == 'yolo'", specifier = ">=0.26.0" },
-    { name = "roomkit-tools", extras = ["roomkit"], marker = "extra == 'tools'", git = "https://github.com/roomkit-live/roomkit-tools.git?rev=12dfebb7efa81f451e04f7756df70b08a05afefd" },
+    { name = "roomkit-tools", extras = ["roomkit"], marker = "extra == 'tools'", git = "https://github.com/roomkit-live/roomkit-tools.git?rev=f6465417094203eef2a88a64b19053cd8883de02" },
     { name = "uvicorn", marker = "extra == 'web'" },
 ]
 provides-extras = ["tools", "providers", "personaplex", "ui", "acp", "aicoustics", "anam", "anthropic", "azure", "azure-speech", "buzz", "cerebras", "console", "deepgram", "deepseek", "discord", "elevenlabs", "fastrtc", "fish-audio", "fluxions", "gemini", "gradium", "kimi", "litellm", "livekit", "llamacpp", "local-audio", "local-video", "mcp", "mediapipe", "meta", "meta-stt", "minimax", "mistral", "mistral-voice", "neutts", "ollama", "openai", "openrouter", "opentelemetry", "phonon", "pocket-tts", "polargrid", "postgres", "pyroscope", "qwen-ai", "qwen-tts", "realtime-deepgram", "realtime-elevenlabs", "realtime-gemini", "realtime-openai", "redis", "rime", "rnnoise", "rtp", "screen-capture", "screen-input", "sherpa-onnx", "sip", "smart-turn", "teams", "telegram", "typesafe", "video", "video-overlay", "vllm", "vui", "web", "webrtc-aec", "websocket", "websocket-avatar", "websocket-video", "webtransport", "whatsapp-personal", "xai", "yolo"]
@@ -5014,8 +5014,8 @@ yolo = [
 
 [[package]]
 name = "roomkit-tools"
-version = "0.6.0"
-source = { git = "https://github.com/roomkit-live/roomkit-tools.git?rev=12dfebb7efa81f451e04f7756df70b08a05afefd#12dfebb7efa81f451e04f7756df70b08a05afefd" }
+version = "0.8.0"
+source = { git = "https://github.com/roomkit-live/roomkit-tools.git?rev=f6465417094203eef2a88a64b19053cd8883de02#f6465417094203eef2a88a64b19053cd8883de02" }
 
 [package.optional-dependencies]
 roomkit = [

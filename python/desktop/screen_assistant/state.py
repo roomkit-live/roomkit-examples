@@ -8,8 +8,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from roomkit.video.vision import DescribeScreenTool, ScreenInputTools, VisionProvider
+from roomkit.video.vision import VisionProvider
 from roomkit_providers.video import ScreenCaptureBackend
+from roomkit_tools.roomkit.vision import DescribeScreenTool, ScreenInputTools
 
 from .omniview import OmniViewClient
 from .telemetry import CostTrackingTelemetry

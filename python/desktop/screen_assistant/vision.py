@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 
 from roomkit.tools import fence
-from roomkit.video.vision import capture_screen_frame
+from roomkit_tools.roomkit.vision import capture_screen_frame
 
 from .state import ScreenAssistantState
 

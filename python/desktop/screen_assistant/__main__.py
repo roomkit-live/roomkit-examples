@@ -24,16 +24,14 @@ Screen capture and the keyboard/mouse tools need a desktop session (and on
 macOS the Screen Recording and Accessibility permissions).
 
 Requirements:
-    pip install "roomkit-providers[local-audio,screen-capture,sherpa-pipeline]>=0.25.0"
-    pip install roomkit[screen-input]      # for keyboard control
-    pip install "roomkit-providers[webrtc-aec]>=0.14.0"  # WebRTC echo cancellation
+    Use the locked extras below. Enable screen input only on a trusted desktop.
 
 Run with (Gemini only):
-    GEMINI_API_KEY=... uv run --locked --extra screen-capture --extra local-audio --extra gemini --extra sherpa-onnx python -m desktop.screen_assistant
+    GEMINI_API_KEY=... uv run --locked --extra tools --extra screen-capture --extra screen-input --extra local-audio --extra gemini --extra sherpa-onnx --extra webrtc-aec python -m desktop.screen_assistant
 
 Run with (OpenAI voice + Gemini vision):
     GEMINI_API_KEY=... OPENAI_API_KEY=... VISION_TOOL=gemini \
-        uv run --locked --extra screen-capture --extra local-audio --extra gemini --extra sherpa-onnx python -m desktop.screen_assistant
+        uv run --locked --extra tools --extra screen-capture --extra screen-input --extra local-audio --extra gemini --extra sherpa-onnx --extra webrtc-aec python -m desktop.screen_assistant
 
 Environment variables:
     GEMINI_API_KEY       (required) Gemini API key

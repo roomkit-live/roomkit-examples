@@ -6,7 +6,7 @@ permissions:
 jobs:
   offline-examples:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
@@ -16,9 +16,12 @@ jobs:
       - run: make check
         env:
           RUSTUP_TOOLCHAIN: "1.92.0"
-      - name: Test examples with the published provider package
+      - run: rustup toolchain install 1.99.1 --profile minimal
+      - name: Test examples with the published providers and pinned tools
         working-directory: python
-        run: uv run --locked --group test --extra providers --extra teams python -m pytest -q
+        env:
+          RUSTUP_TOOLCHAIN: "1.99.1"
+        run: uv run --locked --group test --extra providers --extra teams --extra tools --extra screen-capture python -m pytest -q
 
   rust-integrations:
     runs-on: ubuntu-latest
