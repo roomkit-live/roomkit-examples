@@ -119,3 +119,32 @@ async def test_voice_session_stops_before_releasing_clients(
 
     await voice()
     assert order == ["console", "room", "late", "early"]
+
+
+@pytest.mark.parametrize("setup_fails", [False, True])
+async def test_webcam_assistant_closes_vision(
+    monkeypatch: pytest.MonkeyPatch, setup_fails: bool
+) -> None:
+    pytest.importorskip("roomkit_providers")
+    from media.video import webcam_assistant as demo
+    from roomkit.video.vision import MockVisionProvider
+
+    vision = MockVisionProvider()
+    close = AsyncMock()
+    monkeypatch.setattr(vision, "close", close)
+    monkeypatch.setattr(demo, "require_env", lambda *names: dict.fromkeys(names, "offline"))
+    monkeypatch.setattr(demo, "OpenAIVision", lambda config: vision)
+    monkeypatch.setattr("builtins.input", lambda *_: "quit")
+
+    def chat(config: object) -> MockAIProvider:
+        if setup_fails:
+            raise RuntimeError("chat setup failed")
+        return MockAIProvider()
+
+    monkeypatch.setattr(demo, "Anthropic", chat)
+    if setup_fails:
+        with pytest.raises(RuntimeError, match="chat setup failed"):
+            await demo.main()
+    else:
+        await demo.main()
+    close.assert_awaited_once_with()

@@ -10,6 +10,7 @@ from typing import Concatenate
 
 from roomkit import RoomKit
 from roomkit.providers.ai import AIProvider
+from roomkit.video.vision import VisionProvider
 
 
 def check_google_route(*, vertex: bool = False) -> None:
@@ -27,7 +28,7 @@ def check_google_route(*, vertex: bool = False) -> None:
 
 
 class ChatClients:
-    """Own the chat clients created by one run. A channel may share a client."""
+    """Own the chat and vision clients created by one run. A channel may share a client."""
 
     def __init__(self, stack: AsyncExitStack, kits: AsyncExitStack) -> None:
         self._kits = kits
@@ -38,7 +39,7 @@ class ChatClients:
         """Register shutdown before setup can fail, even before creating a client."""
         self._kits.push_async_callback(kit.close)
 
-    def own[C: AIProvider](self, client: C) -> C:
+    def own[C: AIProvider | VisionProvider](self, client: C) -> C:
         # The bound callback keeps the client alive until the stack unwinds.
         if id(client) not in self._registered:
             self._stack.push_async_callback(client.close)

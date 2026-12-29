@@ -8,11 +8,11 @@ The agent has two tools:
 - **describe_webcam** — capture a frame and analyze it with vision
 
 Requirements:
-    pip install roomkit[local-video] "roomkit-providers>=0.6.0"
+    pip install roomkit "roomkit-providers[local-video]>=0.30.0"
 
 Run with:
     ANTHROPIC_API_KEY=sk-... OPENAI_API_KEY=sk-... \
-        uv run --locked --extra providers --extra local-video --extra openai python -m media.video.webcam_assistant
+        uv run --locked --extra providers --extra local-video python -m media.video.webcam_assistant
 
 Environment variables:
     ANTHROPIC_API_KEY    (required) Anthropic API key for Claude chat
@@ -64,13 +64,15 @@ async def main(clients: ChatClients) -> None:
     device = int(os.environ.get("WEBCAM_DEVICE", "0"))
 
     # --- Vision + tools ------------------------------------------------------
-    vision = OpenAIVision(
-        OpenAIVisionConfig(
-            api_key=openai_key,
-            base_url=os.getenv("OPENAI_BASE_URL") or "https://api.openai.com/v1",
-            model="gpt-6.2-sol",
-            max_tokens=25000,
-        ),
+    vision = clients.own(
+        OpenAIVision(
+            OpenAIVisionConfig(
+                api_key=openai_key,
+                base_url=os.getenv("OPENAI_BASE_URL") or "https://api.openai.com/v1",
+                model="gpt-6.2-sol",
+                max_tokens=25000,
+            ),
+        )
     )
     webcam_tool = DescribeWebcamTool(vision, device=device)
     list_tool = ListWebcamsTool()
