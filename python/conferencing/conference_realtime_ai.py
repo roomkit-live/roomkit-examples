@@ -25,8 +25,8 @@ provider's half explicitly — response start, audio deltas, transcript,
 response end — which is exactly the callback sequence a real one emits. A
 real deployment swaps two lines and changes nothing else::
 
-    from roomkit import LiveKitConferenceBackend, LiveKitConfig
-    from roomkit_providers.realtime.gemini import GeminiLiveConfig, GeminiLiveProvider  # roomkit-providers >= 0.20.0
+    from roomkit_providers.conference import LiveKitConferenceBackend, LiveKitConfig
+    from roomkit_providers.realtime.gemini import GeminiLiveConfig, GeminiLiveProvider  # roomkit-providers[livekit] >= 0.28.0
 
     backend = LiveKitConferenceBackend(LiveKitConfig(url=..., api_key=..., api_secret=...))
     realtime = ConferenceRealtimeConfig(

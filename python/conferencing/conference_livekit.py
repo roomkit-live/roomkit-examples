@@ -9,32 +9,37 @@ It is the participant named "roomkit" that joins your meeting, subscribes to
 your microphone, transcribes what you say attributed to who said it, and
 publishes the AI's audio as its own track.
 
-Start a LiveKit dev server (dev credentials: ``devkey`` / ``secret``):
+Start a local LiveKit server and run the example in the same shell.
+Use a fresh signing secret for each server. Run these commands from
+the Python examples directory.
 
-    cat > livekit.yaml <<'EOF'
+    export ROOMKIT_LIVEKIT_API_KEY=localtest
+    export ROOMKIT_LIVEKIT_API_SECRET="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
+    export LIVEKIT_CONFIG="
     port: 7880
+    keys:
+      $ROOMKIT_LIVEKIT_API_KEY: $ROOMKIT_LIVEKIT_API_SECRET
     rtc:
       tcp_port: 7881
       udp_port: 7882
-      use_external_ip: false
       node_ip: 127.0.0.1
-    EOF
-    docker run --rm -p 7880:7880 -p 7881:7881 -p 7882:7882/udp \\
-        -e LIVEKIT_CONFIG="$(cat livekit.yaml)" \\
-        livekit/livekit-server --dev --bind 0.0.0.0
-
-Then run this script (``pip install roomkit[livekit]``):
-
+      use_external_ip: false"
+    docker run --rm -d --name roomkit-livekit-demo -e LIVEKIT_CONFIG \\
+        -p 127.0.0.1:7880:7880 -p 127.0.0.1:7881:7881 -p 127.0.0.1:7882:7882/udp \\
+        livekit/livekit-server:v1.13 --bind 0.0.0.0
     uv run --locked --extra livekit python -m conferencing.conference_livekit
 
-Environment, per mode (every variable is optional; extras add to ``livekit``):
+Stop the demo server with ``docker stop roomkit-livekit-demo``. The
+``livekit`` extra installs ``roomkit-providers[livekit]>=0.28.0``.
+
+Environment, per mode (extras add to ``livekit``):
 
     SFU         ROOMKIT_LIVEKIT_URL (ws://127.0.0.1:7880), ROOMKIT_LIVEKIT_API_KEY
-                (devkey), ROOMKIT_LIVEKIT_API_SECRET (secret), ROOMKIT_ROOM
+                and ROOMKIT_LIVEKIT_API_SECRET (required), ROOMKIT_ROOM
                 (demo-meeting)
     STT         DEEPGRAM_API_KEY, DEEPGRAM_LANGUAGE (en)        roomkit-providers>=0.9.0
                 — without the key, a stubbed STT
-    TTS         ELEVENLABS_API_KEY, ELEVENLABS_VOICE_ID         roomkit[elevenlabs]
+    TTS         ELEVENLABS_API_KEY, ELEVENLABS_VOICE_ID         roomkit-providers>=0.13.0
                 — without the key, a 440 Hz beep
     AI          ANTHROPIC_API_KEY, ANTHROPIC_MODEL              roomkit-providers
                 (claude-haiku-5-5)
@@ -120,8 +125,6 @@ from roomkit import (
     EventSource,
     HookTrigger,
     InboundMessage,
-    LiveKitConferenceBackend,
-    LiveKitConfig,
     RoomContext,
     RoomEvent,
     RoomKit,
@@ -130,12 +133,13 @@ from roomkit import (
 from roomkit.voice import AudioChunk
 from roomkit.voice.pipeline import AudioPipelineConfig, AudioPipelineContract
 from roomkit.voice.tts import TTSProvider
+from roomkit_providers.conference import LiveKitConferenceBackend, LiveKitConfig
 
 from shared.chat import ChatClients, with_chat_clients
 
 URL = os.getenv("ROOMKIT_LIVEKIT_URL", "ws://127.0.0.1:7880")
-API_KEY = os.getenv("ROOMKIT_LIVEKIT_API_KEY", "devkey")
-API_SECRET = os.getenv("ROOMKIT_LIVEKIT_API_SECRET", "secret")
+API_KEY = os.getenv("ROOMKIT_LIVEKIT_API_KEY")
+API_SECRET = os.getenv("ROOMKIT_LIVEKIT_API_SECRET")
 ROOM_ID = os.getenv("ROOMKIT_ROOM", "demo-meeting")
 PRESENTER = "alice"
 """The one human whose screen share may carry its sound."""
@@ -512,6 +516,7 @@ async def main(clients: ChatClients) -> None:
         LiveKitConfig(url=URL, api_key=API_KEY, api_secret=API_SECRET)
     )
     kit = RoomKit()
+    clients.close_kit_first(kit)
     conference = ConferenceChannel(
         "conf",
         backend=backend,
@@ -668,9 +673,13 @@ clicked; speak, and [HEARD * ...] must still attribute you correctly.
 """)
         await show_conference_state(kit, conference, backend)
     else:
-        print("\nOpen BOTH links, each in its own tab (or one on your phone):\n")
-        for human in HUMANS:
-            print(await admit(kit, conference, room.id, human))
+        links = [await admit(kit, conference, room.id, human) for human in HUMANS]
+        # Minting access starts a background join. Wait for the media connection
+        # before accepting input, including an immediate EOF from a script.
+        await conference.ensure_bot(room.id)
+        print("\nOpen BOTH links, each in its own tab on this computer:\n")
+        for link in links:
+            print(link)
         print("=" * 74)
         if realtime is not None:
             print("""
@@ -740,10 +749,9 @@ Type a sentence to make the bot speak, or Ctrl-C to end.
         pass
     finally:
         print("\nBot leaving...")
-        await kit.close()
-        print("Done. Check the tabs: 'roomkit' must be gone.")
 
 
 if __name__ == "__main__":
     with contextlib.suppress(KeyboardInterrupt):
         asyncio.run(main())
+        print("Done. Check the tabs: 'roomkit' must be gone.")

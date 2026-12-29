@@ -13,7 +13,7 @@ conflicts = [
 ]
 
 [tool.uv.sources]
-roomkit = { git = "https://github.com/roomkit-live/roomkit.git", rev = "6840b99c91ffa05608959b2604b6eec6bae45039" }
+roomkit = { git = "https://github.com/roomkit-live/roomkit.git", rev = "1a86223c2610505fc5309d729926d812d5da46c6" }
 roomkit-tools = { git = "https://github.com/roomkit-live/roomkit-tools.git", rev = "12dfebb7efa81f451e04f7756df70b08a05afefd" }
 
 [dependency-groups]
@@ -30,7 +30,7 @@ filterwarnings = [
 
 [project.optional-dependencies]
 tools = ["roomkit-tools[roomkit]"]
-providers = ["roomkit-providers>=0.27.0"]
+providers = ["roomkit-providers>=0.28.0"]
 personaplex = ["roomkit-providers>=0.23.0"]
 ui = ["PySide6-Essentials", "qasync"]
 acp = ["roomkit[acp]"]
@@ -53,7 +53,7 @@ gemini = ["roomkit[gemini]", "roomkit-providers>=0.13.0"]
 gradium = ["roomkit-providers>=0.13.0"]
 kimi = ["roomkit-providers>=0.7.0"]
 litellm = ["roomkit-providers>=0.7.0"]
-livekit = ["roomkit[livekit]"]
+livekit = ["roomkit-providers[livekit]>=0.28.0"]
 llamacpp = ["roomkit-providers>=0.7.0"]
 local-audio = ["roomkit-providers[local-audio]>=0.16.0"]
 local-video = ["roomkit-providers[local-video]>=0.26.0"]
@@ -99,7 +99,7 @@ vllm = ["roomkit-providers>=0.7.0"]
 vui = ["roomkit-providers[vui]>=0.13.0"]
 web = ["fastapi", "uvicorn"]
 webrtc-aec = ["roomkit-providers[webrtc-aec]>=0.14.0"]
-websocket = ["roomkit[websocket]"]
+websocket = ["roomkit-providers[websocket]>=0.28.0"]
 websocket-avatar = ["roomkit-providers[websocket-avatar]>=0.27.0"]
 websocket-video = ["roomkit-providers[websocket-video]>=0.27.0"]
 webtransport = ["roomkit-providers[webtransport]>=0.17.0"]
