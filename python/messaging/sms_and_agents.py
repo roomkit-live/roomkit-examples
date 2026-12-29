@@ -29,7 +29,7 @@ back. The agent is a mock AI for the same reason — swap it for an
 ``ACPChannel`` (see ``acp_claude_code.py``) and nothing else changes.
 
 Requires:
-    pip install "roomkit[console]"
+    pip install "roomkit-providers[console]>=0.29.0"
 
 Run with:
     CONSOLE=1 uv run --locked --extra console python -m messaging.sms_and_agents

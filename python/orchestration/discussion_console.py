@@ -14,7 +14,7 @@ speak queue.
 Logs go to ``discussion_console.log`` while the screen is up.
 
 Requires the console extra and an Anthropic key:
-    pip install roomkit[console] roomkit-providers
+    pip install roomkit "roomkit-providers[console]>=0.29.0"
     ANTHROPIC_API_KEY=... uv run --locked --extra console --extra providers python -m orchestration.discussion_console
 """
 

@@ -11,7 +11,7 @@ return reasoning as structured *thinking* chunks; the AIChannel's
 turns it off.
 
 Requires:
-    pip install roomkit roomkit-providers   (and roomkit[console] for colored output)
+    pip install roomkit roomkit-providers   (and roomkit-providers[console]>=0.29.0 for colored output)
 
 Environment:
     MISTRAL_API_KEY   — your Mistral API key

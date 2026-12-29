@@ -23,7 +23,7 @@ Environment variables:
     ANTHROPIC_API_KEY   (required) Anthropic API key for workers
     XAI_MODEL           Grok model (default: grok-2-audio)
     XAI_VOICE           Voice preset: eve | ara | rex | sal | leo (default: eve)
-    CONSOLE             Set to 1 for the voice console dashboard (needs roomkit[console])
+    CONSOLE             Set to 1 for the voice console dashboard (needs roomkit-providers[console]>=0.29.0)
 """
 
 from __future__ import annotations

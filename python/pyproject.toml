@@ -13,7 +13,7 @@ conflicts = [
 ]
 
 [tool.uv.sources]
-roomkit = { git = "https://github.com/roomkit-live/roomkit.git", rev = "1a86223c2610505fc5309d729926d812d5da46c6" }
+roomkit = { git = "https://github.com/roomkit-live/roomkit.git", rev = "ac69bc6dbac114f443a10c2d9cb142aececa576c" }
 roomkit-tools = { git = "https://github.com/roomkit-live/roomkit-tools.git", rev = "12dfebb7efa81f451e04f7756df70b08a05afefd" }
 
 [dependency-groups]
@@ -30,7 +30,7 @@ filterwarnings = [
 
 [project.optional-dependencies]
 tools = ["roomkit-tools[roomkit]"]
-providers = ["roomkit-providers>=0.28.0"]
+providers = ["roomkit-providers>=0.29.0"]
 personaplex = ["roomkit-providers>=0.23.0"]
 ui = ["PySide6-Essentials", "qasync"]
 acp = ["roomkit[acp]"]
@@ -41,7 +41,7 @@ azure = ["roomkit[azure]", "roomkit-providers>=0.7.0"]
 azure-speech = ["roomkit-providers>=0.13.0"]
 buzz = ["roomkit-providers[buzz]>=0.17.0"]
 cerebras = ["roomkit-providers>=0.7.0"]
-console = ["roomkit[console]"]
+console = ["roomkit-providers[console]>=0.29.0"]
 deepgram = ["roomkit-providers>=0.9.0"]
 deepseek = ["roomkit-providers>=0.7.0"]
 discord = ["roomkit-providers>=0.7.0"]

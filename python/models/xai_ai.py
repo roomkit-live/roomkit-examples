@@ -13,7 +13,7 @@ returned by Chat Completions. List the catalog with ``models/list_models.py``.
 For Grok *voice* (speech-to-speech), see ``XAIRealtimeProvider`` instead.
 
 Requires:
-    pip install roomkit roomkit-providers   (and roomkit[console] for colored output)
+    pip install roomkit roomkit-providers   (and roomkit-providers[console]>=0.29.0 for colored output)
 
 Environment:
     XAI_API_KEY  — your xAI API key (https://console.x.ai)

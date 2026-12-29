@@ -19,7 +19,7 @@ workspace-scoped ``https://{WorkspaceId}.{region}.maas.aliyuncs.com/
 compatible-mode/v1`` form.
 
 Requires:
-    pip install roomkit roomkit-providers   (and roomkit[console] for colored output)
+    pip install roomkit roomkit-providers   (and roomkit-providers[console]>=0.29.0 for colored output)
 
 Environment:
     DASHSCOPE_API_KEY  — your Model Studio API key (https://bailian.console.aliyun.com)

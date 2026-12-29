@@ -10,7 +10,7 @@ emit a thinking trace render inline (💭) above the answer when ``show_thinking
 is on. List every available slug with ``models/list_models.py``.
 
 Requires:
-    pip install roomkit roomkit-providers   (and roomkit[console] for colored output)
+    pip install roomkit roomkit-providers   (and roomkit-providers[console]>=0.29.0 for colored output)
 
 Environment:
     OPENROUTER_API_KEY  — your OpenRouter API key (https://openrouter.ai/keys)

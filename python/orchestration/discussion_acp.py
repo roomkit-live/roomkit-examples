@@ -16,7 +16,7 @@ its support tickets. The run:
 yourself (``/task @dev ...`` starts a task, ``/tasks`` lists them).
 
 Requires:
-    pip install "roomkit[acp,console]"
+    pip install "roomkit[acp]" "roomkit-providers[console]>=0.29.0"
     Node.js 22+ with ``npx``, and Claude Code signed in once:
     npx -y @agentclientprotocol/claude-agent-acp@0.61.0 --cli auth login --claudeai
 

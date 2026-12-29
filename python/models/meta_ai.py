@@ -9,7 +9,7 @@ how long it thinks (``minimal`` answers a one-liner in ~3 s, ``low`` in ~5 s),
 and ``none`` is sent as ``minimal``. The reasoning is counted, not returned.
 
 Requires:
-    pip install roomkit-providers   (and roomkit[console] for colored output)
+    pip install roomkit-providers   (and roomkit-providers[console]>=0.29.0 for colored output)
 
 Environment:
     META_API_KEY  — your Meta Model API key

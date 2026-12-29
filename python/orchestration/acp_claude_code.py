@@ -8,7 +8,7 @@ Claude Code runs as an ACP agent subprocess. Each tool permission is presented
 in the terminal and, when approved, is granted once.
 
 Requires:
-    pip install "roomkit[acp,console]"
+    pip install "roomkit[acp]" "roomkit-providers[console]>=0.29.0"
     Node.js 22+ with ``npx`` available
 
 The CLI uses Rich's live Markdown renderer. It refreshes for every text delta
@@ -58,8 +58,8 @@ from roomkit import (
     RoomEvent,
     RoomKit,
 )
-from roomkit.console import terminal_input
 from roomkit.tools import ExternalToolHandler, ToolDecision
+from roomkit_providers.console import terminal_input
 
 from shared import console_enabled, existing_directory, non_negative_int, setup_logging
 

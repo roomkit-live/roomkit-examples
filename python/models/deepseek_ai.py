@@ -17,7 +17,7 @@ example uses the OpenAI-shaped one, which is the richer of the two: the
 Anthropic path drops prompt caching markers, images and the models listing.
 
 Requires:
-    pip install roomkit roomkit-providers   (and roomkit[console] for colored output)
+    pip install roomkit roomkit-providers   (and roomkit-providers[console]>=0.29.0 for colored output)
 
 Environment:
     DEEPSEEK_API_KEY  — your DeepSeek API key (https://platform.deepseek.com)

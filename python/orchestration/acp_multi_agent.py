@@ -53,7 +53,7 @@ each agent reports; the token count beside it is mostly context re-read from
 cache and is not what you pay.
 
 Requires:
-    pip install "roomkit[acp,console]"
+    pip install "roomkit[acp]" "roomkit-providers[console]>=0.29.0"
     Node.js 22+ with ``npx`` available
 
 Authenticate each agent once:
@@ -97,8 +97,8 @@ from roomkit import (
     RoomKit,
     TextContent,
 )
-from roomkit.console import terminal_input, terminal_select
 from roomkit.tools import ExternalToolHandler, ToolDecision
+from roomkit_providers.console import terminal_input, terminal_select
 
 from shared import console_enabled, existing_directory, setup_logging
 

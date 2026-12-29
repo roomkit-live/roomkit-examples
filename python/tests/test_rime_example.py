@@ -49,7 +49,7 @@ async def test_microphone_example_starts_and_closes_a_prism_session(
             assert not self.closed
             self.closed = True
 
-    monkeypatch.setattr("roomkit.console.RoomKitConsole", Dashboard)
+    monkeypatch.setattr("roomkit_providers.console.RoomKitConsole", Dashboard)
     if aec_mode is None:
         monkeypatch.delenv("AEC", raising=False)
     else:

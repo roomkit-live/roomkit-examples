@@ -11,7 +11,7 @@ The proxy speaks the OpenAI Chat Completions API and normalises reasoning into
 the answer when ``show_thinking`` is on.
 
 Requires:
-    pip install roomkit roomkit-providers   (and roomkit[console] for colored output)
+    pip install roomkit roomkit-providers   (and roomkit-providers[console]>=0.29.0 for colored output)
 
     A running LiteLLM proxy. Quickest start (no upstream key needed — the
     proxy mocks the response):
