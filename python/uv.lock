@@ -4497,7 +4497,7 @@ wheels = [
 [[package]]
 name = "roomkit"
 version = "0.127.0.dev0"
-source = { git = "https://github.com/roomkit-live/roomkit.git?rev=f81d0276bdee1b992e0e66fa0050c1369b974f42#f81d0276bdee1b992e0e66fa0050c1369b974f42" }
+source = { git = "https://github.com/roomkit-live/roomkit.git?rev=d1b21626be247938ff2b2e967088663c7391ee4d#d1b21626be247938ff2b2e967088663c7391ee4d" }
 dependencies = [
     { name = "httpx2" },
     { name = "pydantic" },
@@ -4795,15 +4795,15 @@ requires-dist = [
     { name = "pyside6-essentials", marker = "extra == 'ui'" },
     { name = "qasync", marker = "extra == 'ui'" },
     { name = "redis", marker = "extra == 'redis'", specifier = ">=5.0.2" },
-    { name = "roomkit", git = "https://github.com/roomkit-live/roomkit.git?rev=f81d0276bdee1b992e0e66fa0050c1369b974f42" },
-    { name = "roomkit", extras = ["acp"], marker = "extra == 'acp'", git = "https://github.com/roomkit-live/roomkit.git?rev=f81d0276bdee1b992e0e66fa0050c1369b974f42" },
-    { name = "roomkit", extras = ["azure"], marker = "extra == 'azure'", git = "https://github.com/roomkit-live/roomkit.git?rev=f81d0276bdee1b992e0e66fa0050c1369b974f42" },
-    { name = "roomkit", extras = ["gemini"], marker = "extra == 'gemini'", git = "https://github.com/roomkit-live/roomkit.git?rev=f81d0276bdee1b992e0e66fa0050c1369b974f42" },
-    { name = "roomkit", extras = ["mcp"], marker = "extra == 'mcp'", git = "https://github.com/roomkit-live/roomkit.git?rev=f81d0276bdee1b992e0e66fa0050c1369b974f42" },
-    { name = "roomkit", extras = ["meta"], marker = "extra == 'meta'", git = "https://github.com/roomkit-live/roomkit.git?rev=f81d0276bdee1b992e0e66fa0050c1369b974f42" },
-    { name = "roomkit", extras = ["openai"], marker = "extra == 'openai'", git = "https://github.com/roomkit-live/roomkit.git?rev=f81d0276bdee1b992e0e66fa0050c1369b974f42" },
-    { name = "roomkit", extras = ["openrouter"], marker = "extra == 'openrouter'", git = "https://github.com/roomkit-live/roomkit.git?rev=f81d0276bdee1b992e0e66fa0050c1369b974f42" },
-    { name = "roomkit", extras = ["screen-input"], marker = "extra == 'screen-input'", git = "https://github.com/roomkit-live/roomkit.git?rev=f81d0276bdee1b992e0e66fa0050c1369b974f42" },
+    { name = "roomkit", git = "https://github.com/roomkit-live/roomkit.git?rev=d1b21626be247938ff2b2e967088663c7391ee4d" },
+    { name = "roomkit", extras = ["acp"], marker = "extra == 'acp'", git = "https://github.com/roomkit-live/roomkit.git?rev=d1b21626be247938ff2b2e967088663c7391ee4d" },
+    { name = "roomkit", extras = ["azure"], marker = "extra == 'azure'", git = "https://github.com/roomkit-live/roomkit.git?rev=d1b21626be247938ff2b2e967088663c7391ee4d" },
+    { name = "roomkit", extras = ["gemini"], marker = "extra == 'gemini'", git = "https://github.com/roomkit-live/roomkit.git?rev=d1b21626be247938ff2b2e967088663c7391ee4d" },
+    { name = "roomkit", extras = ["mcp"], marker = "extra == 'mcp'", git = "https://github.com/roomkit-live/roomkit.git?rev=d1b21626be247938ff2b2e967088663c7391ee4d" },
+    { name = "roomkit", extras = ["meta"], marker = "extra == 'meta'", git = "https://github.com/roomkit-live/roomkit.git?rev=d1b21626be247938ff2b2e967088663c7391ee4d" },
+    { name = "roomkit", extras = ["openai"], marker = "extra == 'openai'", git = "https://github.com/roomkit-live/roomkit.git?rev=d1b21626be247938ff2b2e967088663c7391ee4d" },
+    { name = "roomkit", extras = ["openrouter"], marker = "extra == 'openrouter'", git = "https://github.com/roomkit-live/roomkit.git?rev=d1b21626be247938ff2b2e967088663c7391ee4d" },
+    { name = "roomkit", extras = ["screen-input"], marker = "extra == 'screen-input'", git = "https://github.com/roomkit-live/roomkit.git?rev=d1b21626be247938ff2b2e967088663c7391ee4d" },
     { name = "roomkit-providers", marker = "extra == 'anthropic'", specifier = ">=0.7.0" },
     { name = "roomkit-providers", marker = "extra == 'azure'", specifier = ">=0.7.0" },
     { name = "roomkit-providers", marker = "extra == 'azure-speech'", specifier = ">=0.13.0" },

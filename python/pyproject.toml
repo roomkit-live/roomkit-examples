@@ -13,7 +13,7 @@ conflicts = [
 ]
 
 [tool.uv.sources]
-roomkit = { git = "https://github.com/roomkit-live/roomkit.git", rev = "f81d0276bdee1b992e0e66fa0050c1369b974f42" }
+roomkit = { git = "https://github.com/roomkit-live/roomkit.git", rev = "d1b21626be247938ff2b2e967088663c7391ee4d" }
 roomkit-tools = { git = "https://github.com/roomkit-live/roomkit-tools.git", rev = "12dfebb7efa81f451e04f7756df70b08a05afefd" }
 
 [dependency-groups]
