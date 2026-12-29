@@ -35,10 +35,10 @@ real desktop. Run only the commands for the features you want to try.
 
 ## Tools and Providers
 
-The `providers` extra installs [RoomKit Providers 0.6.0](https://pypi.org/project/roomkit-providers/0.6.0/)
-from PyPI. Wheels are available for CPython 3.12+ on Linux x86-64 (glibc 2.34+)
-and macOS 26+ on Apple Silicon. For other targets, check the
-[build requirements](https://github.com/roomkit-live/roomkit-providers/blob/v0.6.0/CONTRIBUTING.md#development-environment)
+The `providers` extra installs [RoomKit Providers 0.30.0](https://pypi.org/project/roomkit-providers/0.30.0/)
+from PyPI. Wheels are available for CPython 3.12+ on Linux x86-64 and ARM64
+(glibc 2.34+), and macOS 26+ on Apple Silicon. For other targets, check the
+[build requirements](https://github.com/roomkit-live/roomkit-providers/blob/v0.30.0/CONTRIBUTING.md#development-environment)
 before installing from source. To read the catalogue offline, unset
 `OPENAI_API_KEY` and `OPENROUTER_API_KEY` first.
 
@@ -46,9 +46,11 @@ before installing from source. To read the catalogue offline, unset
 uv run --locked --extra providers python -m models.list_models
 ```
 
-The `tools` extra still builds its pinned bindings from source. See the
-[Tools installation guide](https://github.com/roomkit-live/roomkit-tools/blob/main/guide/installation.md)
-for Rust 1.94+ and the other prerequisites.
+The `tools` extra installs [RoomKit Tools 0.9.0](https://pypi.org/project/roomkit-tools/0.9.0/)
+from PyPI, including the screen and webcam description tools. CPython 3.12+
+can use prebuilt wheels on Linux x86-64 (glibc 2.34+), macOS on Apple Silicon
+and Windows x86-64. For other platforms, see the
+[Tools installation guide](https://github.com/roomkit-live/roomkit-tools/blob/v0.9.0/guide/installation.md).
 
 - [Read a file with Tools](tools/README.md#roomkit-tools)
 - [Stream Amazon Ergo via Bedrock or Vercel](models/README.md#amazon-ergo)

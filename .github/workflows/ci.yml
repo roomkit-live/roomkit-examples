@@ -16,11 +16,8 @@ jobs:
       - run: make check
         env:
           RUSTUP_TOOLCHAIN: "1.92.0"
-      - run: rustup toolchain install 1.99.1 --profile minimal
-      - name: Test examples with the published providers and pinned tools
+      - name: Test examples with the published providers and tools
         working-directory: python
-        env:
-          RUSTUP_TOOLCHAIN: "1.99.1"
         run: uv run --locked --group test --extra providers --extra teams --extra tools --extra screen-capture python -m pytest -q
 
   rust-integrations:
