@@ -13,7 +13,7 @@ conflicts = [
 ]
 
 [tool.uv.sources]
-roomkit = { git = "https://github.com/roomkit-live/roomkit.git", rev = "ac69bc6dbac114f443a10c2d9cb142aececa576c" }
+roomkit = { git = "https://github.com/roomkit-live/roomkit.git", rev = "f81d0276bdee1b992e0e66fa0050c1369b974f42" }
 roomkit-tools = { git = "https://github.com/roomkit-live/roomkit-tools.git", rev = "12dfebb7efa81f451e04f7756df70b08a05afefd" }
 
 [dependency-groups]
@@ -30,7 +30,7 @@ filterwarnings = [
 
 [project.optional-dependencies]
 tools = ["roomkit-tools[roomkit]"]
-providers = ["roomkit-providers>=0.29.0"]
+providers = ["roomkit-providers>=0.30.0"]
 personaplex = ["roomkit-providers>=0.23.0"]
 ui = ["PySide6-Essentials", "qasync"]
 acp = ["roomkit[acp]"]
