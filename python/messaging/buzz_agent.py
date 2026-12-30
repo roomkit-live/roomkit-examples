@@ -1,4 +1,4 @@
-"""A first-class Buzz agent, powered by RoomKit's ``BuzzAgent`` runner.
+"""A first-class Buzz agent, powered by the ``roomkit_providers.buzz.agent`` runner.
 
 What "first-class" means here is the lifecycle contract every Buzz agent is
 expected to honor, however it was launched:
@@ -22,7 +22,7 @@ uses, so this very script is deployable by a bash one-liner, a systemd unit,
 or a container entrypoint.
 
 Requires:
-    pip install roomkit "roomkit-providers>=0.6.0"
+    pip install roomkit "roomkit-providers>=0.32.0"
 
 Run with:
     BUZZ_RELAY_URL=wss://your-community.communities.buzz.xyz \
@@ -51,7 +51,7 @@ import os
 import sys
 
 from roomkit import RoomKit
-from roomkit.providers.buzz import BuzzAgent
+from roomkit_providers.buzz.agent import BuzzAgent
 from roomkit_providers.buzz.relay import BuzzConfig, BuzzRelay
 
 from shared import require_env, setup_logging
