@@ -6,6 +6,7 @@ import re
 import subprocess
 import sys
 import tomllib
+import warnings
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -65,10 +66,23 @@ def check_imports(path: Path) -> None:
             raise SystemExit(f"{path}: nested uv run command")
     for node in ast.walk(tree):
         if isinstance(node, ast.ImportFrom) and (node.module or "").split(".")[0] == "roomkit":
+            check_sdk_names(path, node)
+
+
+def check_sdk_names(path: Path, node: ast.ImportFrom) -> None:
+    # Migrated names stay in __all__ until the compatibility period ends.
+    # Resolve SDK exports without executing the example.
+    assert node.module
+    with warnings.catch_warnings():
+        warnings.filterwarnings("error", r"roomkit[.].* is deprecated", FutureWarning)
+        try:
             module = importlib.import_module(node.module)
             for item in node.names:
                 if item.name not in getattr(module, "__all__", ()):
                     raise SystemExit(f"{path}:{node.lineno}: {node.module}.{item.name} is private")
+                getattr(module, item.name)
+        except (FutureWarning, ImportError, AttributeError) as exc:
+            raise SystemExit(f"{path}:{node.lineno}: {exc}") from exc
 
 
 def check_python() -> None:

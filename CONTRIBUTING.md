@@ -8,7 +8,9 @@
    [Python shared](python/shared/) or [Rust shared](rust/shared/).
 3. State the run command, permissions and expected result. Identify simulated
    providers. Keep resources specific to an application beside it.
-4. Use public SDK imports. Run Python modules from `python/` with `python -m`.
+4. Use public SDK imports for contracts and mocks. Import migrated providers
+   and tools directly from `roomkit_providers` and `roomkit_tools`. The offline
+   check rejects deprecated SDK aliases. Run Python modules from `python/` with `python -m`.
    Register Rust targets in the matching manifest for the [SDK](rust/Cargo.toml),
    [Tools](rust/tools/Cargo.toml) or [Providers](rust/providers/Cargo.toml).
    Commit the lockfiles.
