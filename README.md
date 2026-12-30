@@ -48,7 +48,7 @@ and permissions. Some programs can make calls or control the desktop.
 | Orchestration | [38](python/orchestration/README.md) | [4](rust/orchestration/README.md) |
 | Models | [28](python/models/README.md) | [1](rust/models/README.md) |
 | Tools and skills | [45](python/tools/README.md) | [23](rust/tools/README.md) |
-| Voice | [65](python/voice/README.md) | [1](rust/voice/README.md) |
+| Voice | [66](python/voice/README.md) | [1](rust/voice/README.md) |
 | Realtime voice | [36](python/realtime/README.md) | [2](rust/realtime/README.md) |
 | Telephony | [24](python/telephony/README.md) | — |
 | Conferencing | [16](python/conferencing/README.md) | [2](rust/conferencing/README.md) |

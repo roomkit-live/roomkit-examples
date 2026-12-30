@@ -47,6 +47,7 @@ extra software and arguments before running an example.
 | [voice_sherpa_onnx_vad](audio/voice_sherpa_onnx_vad.py) | Neural VAD + Denoiser with sherpa-onnx | `uv run --locked --extra local-audio --extra sherpa-onnx python -m voice.audio.voice_sherpa_onnx_vad` |
 | [voice_smart_turn](audio/voice_smart_turn.py) | Audio-native turn detection with smart-turn | `uv run --locked --extra local-audio --extra vllm --extra sherpa-onnx --extra smart-turn python -m voice.audio.voice_smart_turn` |
 | [wake_word](audio/wake_word.py) | A wake phrase you type, recognized on this machine, opens a call | `uv run --locked --extra realtime-gemini --extra local-audio --extra sherpa-onnx python -m voice.audio.wake_word` |
+| [wake_word_tinyasr](audio/wake_word_tinyasr.py) | A wake phrase heard by TinyASR, which allows commercial use, opens a call | `uv run --locked --extra realtime-gemini --extra local-audio --extra tinyasr python -m voice.audio.wake_word_tinyasr` |
 | [wav_recorder](audio/wav_recorder.py) | Debug audio recording with WavFileRecorder | `uv run --locked python -m voice.audio.wav_recorder` |
 
 ## Speech to text

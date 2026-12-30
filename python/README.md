@@ -25,7 +25,7 @@ real desktop. Run only the commands for the features you want to try.
 | [Orchestration](orchestration/README.md) | 38 | Coordinate specialists, handoffs and external agents. |
 | [Models](models/README.md) | 28 | Choose a provider and configure model requests. |
 | [Tools and skills](tools/README.md) | 45 | Run tools, serve MCP requests and expose skills. |
-| [Voice](voice/README.md) | 65 | Transcribe, synthesize and process audio. |
+| [Voice](voice/README.md) | 66 | Transcribe, synthesize and process audio. |
 | [Realtime voice](realtime/README.md) | 36 | Connect a live speech model to a voice channel. |
 | [Telephony](telephony/README.md) | 24 | Handle SIP calls and RTP media. |
 | [Conferencing](conferencing/README.md) | 16 | Manage meetings, participants and conference media. |
@@ -35,10 +35,10 @@ real desktop. Run only the commands for the features you want to try.
 
 ## Tools and Providers
 
-The `providers` extra installs [RoomKit Providers 0.31.0](https://pypi.org/project/roomkit-providers/0.31.0/)
+The `providers` extra installs [RoomKit Providers 0.31.1](https://pypi.org/project/roomkit-providers/0.31.1/)
 from PyPI. Wheels are available for CPython 3.12+ on Linux x86-64 and ARM64
 (glibc 2.34+), and macOS 26+ on Apple Silicon. For other targets, check the
-[build requirements](https://github.com/roomkit-live/roomkit-providers/blob/v0.31.0/CONTRIBUTING.md#development-environment)
+[build requirements](https://github.com/roomkit-live/roomkit-providers/blob/v0.31.1/CONTRIBUTING.md#development-environment)
 before installing from source. To read the catalogue offline, unset
 `OPENAI_API_KEY` and `OPENROUTER_API_KEY` first.
 
