@@ -86,3 +86,4 @@ disposable test databases. Live voice examples can use your microphone.
 | [`voice_channel`](voice/voice_channel/main.rs) | Assemble a local voice pipeline | `cargo run --locked --features local-audio --example voice_channel` |
 | [`voice_local_agent`](voice/voice_local_agent/main.rs) | Speak with a local voice agent | `cargo run --locked --features local-audio --example voice_local_agent` |
 | [`wake_word`](voice/wake_word/main.rs) | Start a conversation with a wake word | `cargo run --locked --features local-audio,sherpa-onnx --example wake_word` |
+| [`wake_word_tinyasr`](voice/wake_word/tinyasr.rs) | Start a conversation with a wake word heard by TinyASR, which allows commercial use | `cargo run --locked --features local-audio,tinyasr --example wake_word_tinyasr` |

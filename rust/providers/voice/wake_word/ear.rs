@@ -3,15 +3,12 @@ use super::conversation::Assistant;
 use roomkit::{
     ChannelError,
     voice::{
-        AudioCaptureSource, CaptureOptions, VoiceBackend, WakeWordListener, WakeWordListenerOptions,
+        AudioCaptureSource, CaptureOptions, VoiceBackend, WakeWordDetector, WakeWordListener,
+        WakeWordListenerOptions,
     },
 };
 use roomkit_providers_local_audio::{LocalAudioBackend, LocalAudioOptions, LocalMicSource};
-use roomkit_providers_local_models::{
-    download_local_model, find_local_model, is_downloaded, local_model_config,
-};
-use roomkit_providers_sherpa_onnx::{SherpaOnnxWakeWordConfig, SherpaOnnxWakeWordDetector};
-use std::{env, path::PathBuf, sync::Arc, time::Duration};
+use std::{env, sync::Arc, time::Duration};
 
 /// Ends when the user presses Ctrl-C.
 pub(super) type CtrlC = tokio::task::JoinHandle<std::io::Result<()>>;
@@ -23,9 +20,10 @@ pub(super) struct Ear {
 }
 
 impl Ear {
-    pub(super) async fn new(
+    pub(super) fn new(
         audio: &LocalAudioOptions,
         phrases: &[String],
+        detector: Arc<dyn WakeWordDetector>,
     ) -> Result<Self, ChannelError> {
         let microphone = Arc::new(LocalMicSource::new(
             CaptureOptions {
@@ -34,14 +32,9 @@ impl Ear {
             },
             audio.input_device.clone(),
         )?);
-        let detector = SherpaOnnxWakeWordDetector::kroko_fr(
-            kroko_directory().await?,
-            phrases,
-            &SherpaOnnxWakeWordConfig::default(),
-        )?;
         let listener = WakeWordListener::new(
             Arc::<LocalMicSource>::clone(&microphone),
-            Arc::new(detector),
+            detector,
             WakeWordListenerOptions::default(),
         );
         Ok(Self {
@@ -95,33 +88,11 @@ impl Ear {
     }
 }
 
-/// The phrases to wait for, from the arguments that are not flags.
-pub(super) fn phrases(arguments: Vec<String>) -> Vec<String> {
-    if arguments.is_empty() {
-        vec!["salut marcel".into()]
-    } else {
-        arguments
-    }
-}
-
-fn setting<T: std::str::FromStr>(name: &str, default: T) -> Result<T, ChannelError> {
+pub(super) fn setting<T: std::str::FromStr>(name: &str, default: T) -> Result<T, ChannelError> {
     match env::var(name) {
         Ok(value) => value
             .parse()
-            .map_err(|_| format!("{name} must be a whole number").into()),
+            .map_err(|_| format!("{name} is not a valid number").into()),
         Err(_) => Ok(default),
     }
-}
-
-/// The French recognizer's files, downloaded the first time.
-async fn kroko_directory() -> Result<PathBuf, ChannelError> {
-    if let Some(directory) = env::var_os("SHERPA_STT_MODEL_DIR") {
-        return Ok(directory.into());
-    }
-    let kroko = find_local_model("zipformer-fr-kroko-2025-08-06", None)?;
-    if !is_downloaded(kroko, None)? {
-        println!("Downloading {} ({} MB).", kroko.name, kroko.size_mb);
-        download_local_model(kroko, None).await?;
-    }
-    Ok(local_model_config(&kroko.name, &kroko.kind, None)?.directory)
 }

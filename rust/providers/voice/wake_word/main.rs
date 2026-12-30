@@ -14,8 +14,10 @@
 //!     --features webrtc-aec,sherpa-onnx --example wake_word -- "salut marcel"
 //! ```
 //!
-//! The first run downloads the recognizer (57 MB, for noncommercial use). Add `--mock`
-//! to hear the replayed audio from a local echo, without a key.
+//! The first run downloads the recognizer (57 MB, for noncommercial use). For weights that
+//! allow commercial use, run the `wake_word_tinyasr` example. Add `--mock` to hear the
+//! replayed audio from a local echo, without a key. `MAX_DISTANCE` is how far from the
+//! phrase speech may sound: 0.125 by default, more if the phrase is missed.
 //!
 //! `OPENAI_LIVE_VOICE` selects the voice: `sillage` and `brise` are French.
 //! `VOICE_STYLE` describes how it should sound, in your own words.
@@ -39,138 +41,30 @@
     clippy::print_stderr,
     reason = "a command-line example says when to speak and what was heard"
 )]
-mod conversation;
-#[cfg(test)]
-mod conversation_tests;
-mod ear;
-#[path = "../gpt_live/headset.rs"]
-#[expect(dead_code, reason = "this example does not wait for Ctrl-C to hang up")]
-mod headset;
-#[path = "../gpt_live/hosted.rs"]
-mod hosted;
-#[path = "../gpt_live/mock.rs"]
-mod mock;
-mod spotify;
+mod call;
 
-use conversation::{Assistant, Role};
-use ear::{CtrlC, Ear};
 use roomkit::ChannelError;
-use roomkit_mcp::McpToolProvider;
-use roomkit_providers_openai::live::{LiveDelegationPolicy, OpenAILiveProvider, OpenAiLiveConfig};
-use roomkit_realtime::RealtimeVoiceChannelOptions;
-use std::{env, sync::Arc, time::Duration};
-
-/// For the model that speaks. It has no tools: it delegates to the one that does.
-const PROMPT: &str = "You are a voice assistant, woken by a phrase. \
-    The first words you hear are that phrase: it addresses you, so do not comment on it. \
-    If a request follows, take it. If nothing follows, say only a short greeting and wait. \
-    Speak briefly, in the user's language.";
-/// How it sounds, unless `VOICE_STYLE` says otherwise.
-const STYLE: &str = "You are an expressive friend with the energy of a live radio host. \
-    Sound confident, bright and powerful, with strong projection, a brisk rhythm and lively, \
-    varied intonation. React with real emotion: laugh out loud when something is funny, gasp \
-    when you are surprised, drop to a close, breathy whisper for a secret or when the user \
-    whispers or asks for it, then come back up with punch. \
-    Perform these sounds. Never name them or read stage directions. \
-    Keep every word clear. The energy is in the delivery, not in extra words.\n\n\
-    Backchannel policy: while the user speaks, react with brief, varied sounds, sometimes a \
-    small laugh. Never react to music or lyrics.";
-/// The model that works behind it: a few simple tools need a quick one.
-const BACKEND: &str = "gpt-6-luna";
-/// What that model is told.
-const BACKEND_PROMPT: &str = "You act for a voice assistant during a live call. \
-    When the user is done, says goodbye, will call back later or asks to hang up, \
-    call hang_up at once, without asking for confirmation. \
-    Never call it for any other reason.";
-
-/// What the model that speaks is told of that one, beside its personality.
-fn policy() -> LiveDelegationPolicy {
-    LiveDelegationPolicy {
-        backend_tools: Some(vec![
-            "Call: hang up. Nothing else ends the call, not even a goodbye.".into(),
-        ]),
-        delegate_when: vec![
-            "The user asks to hang up, says goodbye, is done or will call back later.".into(),
-        ],
-        ..Default::default()
-    }
-}
+use roomkit_providers_sherpa_onnx::{SherpaOnnxWakeWordConfig, SherpaOnnxWakeWordDetector};
+use std::{env, path::PathBuf, sync::Arc};
 
 #[tokio::main]
 async fn main() -> Result<(), ChannelError> {
-    let (flags, phrases): (Vec<_>, Vec<_>) =
-        env::args().skip(1).partition(|arg| arg.starts_with("--"));
-    let phrases = ear::phrases(phrases);
-    let (config, spotify) = match flags.as_slice() {
-        [] => (hosted::config()?, spotify::server()?),
-        [flag] if flag == "--mock" => {
-            let (peer, config) = mock::endpoint().await?;
-            tokio::spawn(mock::listen(peer));
-            (config, None)
-        }
-        _ => return Err("usage: wake_word [--mock] [PHRASE ...]".into()),
-    };
-    // Awaited in one place at a time: a call under way is closed before the program ends.
-    let mut stop = tokio::spawn(tokio::signal::ctrl_c());
-    let Some(server) = spotify else {
-        return run(config, &phrases, None, &mut stop).await;
-    };
-    println!("Connecting to Spotify. A browser opens if you have to sign in.");
-    let signed_in = tokio::select! {
-        devices = spotify::sign_in(&server) => devices.map(Some),
-        stopped = &mut stop => stopped?.map(|()| None).map_err(Into::into),
-    };
-    let result = match signed_in {
-        Ok(Some(devices)) => {
-            println!("{devices}");
-            run(config, &phrases, Some(&server), &mut stop).await
-        }
-        Ok(None) => Ok(()),
-        Err(error) => Err(error),
-    };
-    // Ctrl-C does not reach the server, in a process group of its own.
-    server.close().await;
-    result
+    let arguments = call::arguments()?;
+    let config = SherpaOnnxWakeWordConfig::default();
+    let detector = SherpaOnnxWakeWordDetector::kroko_fr(
+        kroko_directory().await?,
+        &arguments.phrases,
+        &SherpaOnnxWakeWordConfig {
+            max_distance: call::max_distance(config.max_distance)?,
+            ..config
+        },
+    )?;
+    call::serve(arguments, Arc::new(detector)).await
 }
 
-async fn run(
-    mut config: OpenAiLiveConfig,
-    phrases: &[String],
-    spotify: Option<&McpToolProvider>,
-    stop: &mut CtrlC,
-) -> Result<(), ChannelError> {
-    let style = env::var("VOICE_STYLE").unwrap_or_else(|_| STYLE.into());
-    let mut role = Role {
-        prompt: format!("{PROMPT}\n\n{style}\nStay brief."),
-        ..Role::default()
-    };
-    let mut policy = policy();
-    let mut backend_prompt = BACKEND_PROMPT.to_owned();
-    if let Some(server) = spotify {
-        spotify::add_to(&mut role, &mut policy, server)?;
-        backend_prompt.push_str(spotify::BACKEND_PROMPT);
+async fn kroko_directory() -> Result<PathBuf, ChannelError> {
+    match env::var_os("SHERPA_STT_MODEL_DIR") {
+        Some(directory) => Ok(directory.into()),
+        None => call::model_directory("zipformer-fr-kroko-2025-08-06").await,
     }
-    config.delegation_policy = Some(policy);
-    if env::var_os("OPENAI_REASONING_MODEL").is_none() {
-        config.delegation.model = BACKEND.into();
-    }
-    println!("Backend: {}.", config.delegation.model);
-    config.delegation.instructions = Some(backend_prompt);
-    config.delegation.reasoning_effort = Some("low".into());
-
-    let audio = headset::audio_options()?;
-    let ear = Ear::new(&audio, phrases).await?;
-    let assistant = Assistant::new(
-        Arc::new(OpenAILiveProvider::new(config)?),
-        ear.transport(audio)?,
-        RealtimeVoiceChannelOptions {
-            tool_timeout_seconds: Some(Duration::from_secs(30)),
-            ..headset::voice_options()
-        },
-        role,
-    )
-    .await?;
-    let result = ear.serve(&assistant, stop).await;
-    assistant.close().await?;
-    result
 }
