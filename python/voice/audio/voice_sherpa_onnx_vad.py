@@ -10,11 +10,11 @@ Supported VAD models:
   - Silero VAD: widely used, slightly heavier
 
 Prerequisites:
-    pip install "roomkit-providers[local-audio,sherpa-pipeline]>=0.16.0"
+    pip install "roomkit-providers[local-audio,sherpa-pipeline]>=0.31.0"
 
 Models (download once, while online):
-    python -m roomkit.local_models download ten-vad gtcrn-simple
-    python -m roomkit.local_models download silero-vad   # for VAD_MODEL=silero-vad
+    python -m roomkit_providers.local_models download ten-vad gtcrn-simple
+    python -m roomkit_providers.local_models download silero-vad   # for VAD_MODEL=silero-vad
 
 Run with VAD only:
     uv run --locked --extra local-audio --extra sherpa-onnx python -m voice.audio.voice_sherpa_onnx_vad

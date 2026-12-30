@@ -23,7 +23,7 @@ Requirements:
 
 Models (download once, while online): TEN-VAD, and Kroko, a French streaming
 Zipformer transducer (model license: huggingface.co/Banafo/Kroko-ASR):
-    python -m roomkit.local_models download ten-vad zipformer-fr-kroko-2025-08-06
+    python -m roomkit_providers.local_models download ten-vad zipformer-fr-kroko-2025-08-06
     (with TURN_DETECTOR=smart-turn, add smart-turn-v3.2-cpu)
 
 Run (from roomkit-examples/python/):

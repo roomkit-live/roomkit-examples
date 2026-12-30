@@ -22,10 +22,10 @@ audio simply goes nowhere without an STT provider.
 
 Model (download once, while online)::
 
-    python -m roomkit.local_models download kokoro-int8-multi-lang-v1_0
+    python -m roomkit_providers.local_models download kokoro-int8-multi-lang-v1_0
 
 Requires:
-    pip install "roomkit-providers[local-audio,sherpa-pipeline]>=0.16.0"
+    pip install "roomkit-providers[local-audio,sherpa-pipeline]>=0.31.0"
 
 Environment variables:
     KOKORO_LANG   espeak-ng language for text other than English or Chinese (default: none)

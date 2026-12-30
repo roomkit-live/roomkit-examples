@@ -4,8 +4,8 @@ Use the microphone, TEN-VAD, Kroko French, an OpenAI-compatible server and
 NeuTTS Mini 1. Prepare the model and voices before starting capture.
 
 Requirements:
-    pip install "roomkit-providers[local-audio,sherpa-pipeline,neutts]>=0.16.0"
-    python -m roomkit.local_models download zipformer-fr-kroko-2025-08-06 ten-vad
+    pip install "roomkit-providers[local-audio,sherpa-pipeline,neutts]>=0.31.0"
+    python -m roomkit_providers.local_models download zipformer-fr-kroko-2025-08-06 ten-vad
 
     Accept the terms at https://huggingface.co/neuphonic/neutts-mini-1,
     then download the pinned model with an authorized account:

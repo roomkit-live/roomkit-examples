@@ -28,10 +28,10 @@ Requirements:
 Models (download once, while online): TEN-VAD, and Kroko, an English streaming
 Zipformer transducer that holds up on microphone speech (model license:
 huggingface.co/Banafo/Kroko-ASR):
-    python -m roomkit.local_models download ten-vad zipformer-en-kroko-2025-08-06
+    python -m roomkit_providers.local_models download ten-vad zipformer-en-kroko-2025-08-06
     # Turn detection (optional, used once downloaded): Smart Turn v3 hears
     # whether a sentence is over; without it, a turn ends at every 0.6 s pause
-    python -m roomkit.local_models download smart-turn-v3.2-cpu
+    python -m roomkit_providers.local_models download smart-turn-v3.2-cpu
 
     Vui's weights and voice presets download from Hugging Face on first run.
 
@@ -99,7 +99,7 @@ from roomkit import (
     TTSContextConfig,
     VoiceChannel,
 )
-from roomkit.local_models import is_downloaded
+from roomkit_providers.local_models import is_downloaded
 from roomkit.providers.ai import AIProvider
 from roomkit.voice.pipeline import AECProvider, AudioPipelineConfig
 from roomkit.voice.tts import (

@@ -10,8 +10,8 @@ Until the phrase is heard, no audio leaves the computer. The detector uses about
 6 % of one core.
 
 Requirements:
-    pip install "roomkit-providers[local-audio,sherpa-pipeline]>=0.20.0"
-    python -m roomkit.local_models download zipformer-fr-kroko-2025-08-06
+    pip install "roomkit-providers[local-audio,sherpa-pipeline]>=0.31.0"
+    python -m roomkit_providers.local_models download zipformer-fr-kroko-2025-08-06
     (the weights are for noncommercial use)
 
 Run with:

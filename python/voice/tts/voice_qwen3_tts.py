@@ -8,7 +8,7 @@ Audio flow:
     Mic -> [Pipeline] -> VAD -> STT -> LLM -> Qwen3-TTS (voice clone) -> Speaker
 
 Requirements:
-    pip install "roomkit[openai]" "roomkit-providers[local-audio,sherpa-pipeline,qwen-tts]>=0.16.0"
+    pip install "roomkit[openai]" "roomkit-providers[local-audio,sherpa-pipeline,qwen-tts]>=0.31.0"
 
     System dependencies:
     - CUDA GPU with 4GB+ VRAM (for Qwen3-TTS 1.7B model)
@@ -18,7 +18,7 @@ Requirements:
       Ollama: ollama pull qwen3:8b && ollama serve
 
     Models (download once, while online):
-      python -m roomkit.local_models download zipformer-en-kroko-2025-08-06 ten-vad
+      python -m roomkit_providers.local_models download zipformer-en-kroko-2025-08-06 ten-vad
 
     Reference audio for voice cloning:
       Record 3-10 seconds of clean speech and provide the transcript.

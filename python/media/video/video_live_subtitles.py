@@ -11,10 +11,10 @@ binding it to another interface (MJPEG_HOST=0.0.0.0) shows your webcam
 to anyone who can reach that address.
 
 Requires:
-    pip install "roomkit-providers[local-audio,local-video,sherpa-pipeline]>=0.26.0"
+    pip install "roomkit-providers[local-audio,local-video,sherpa-pipeline]>=0.31.0"
 
 Models (download once, while online):
-    python -m roomkit.local_models download ten-vad
+    python -m roomkit_providers.local_models download ten-vad
 
 Environment variables:
     DEEPGRAM_API_KEY   Deepgram key (French STT)

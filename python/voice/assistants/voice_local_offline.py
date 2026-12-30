@@ -9,10 +9,10 @@ knows their files, pinned to their SHA-256, and downloads them once.
     Mic → RNNoise → TEN-VAD → zipformer STT → Smart Turn → SmolLM2 → Kokoro → Speaker
 
 Requirements:
-    pip install "roomkit-providers[local-audio,sherpa-pipeline,smart-turn,rnnoise]>=0.16.0"
+    pip install "roomkit-providers[local-audio,sherpa-pipeline,smart-turn,rnnoise]>=0.31.0"
 
 Once, while online (about 220 MB):
-    python -m roomkit.local_models download \\
+    python -m roomkit_providers.local_models download \\
         zipformer-en-2023-06-26 kokoro-int8-multi-lang-v1_0 ten-vad smart-turn-v3.2-cpu
 
 The first start also downloads llama.cpp and the GGUF model; from then on the

@@ -7,13 +7,14 @@ import re
 from pathlib import Path
 
 import pytest
-from roomkit.local_models import LOCAL_MODELS
+
+LOCAL_MODELS = pytest.importorskip("roomkit_providers.local_models").LOCAL_MODELS
 
 EXAMPLES = Path(__file__).parents[1]
 KNOWN = {model.name for model in LOCAL_MODELS}
 # A download command in a docstring, its names possibly continued on the next lines.
 DOWNLOAD = re.compile(
-    r"python -m roomkit\.local_models download((?:[ \t]+[\w.\-]+|[ \t]*\\\\?\n)+)"
+    r"python -m roomkit_providers\.local_models download((?:[ \t]+[\w.\-]+|[ \t]*\\\\?\n)+)"
 )
 
 

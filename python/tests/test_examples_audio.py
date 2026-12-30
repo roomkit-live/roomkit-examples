@@ -8,13 +8,14 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
-from roomkit.local_models import find_local_model
 
 from shared.audio import build_agc, build_denoiser, build_turn_detector, build_vad
 
 
 def _downloaded(monkeypatch: pytest.MonkeyPatch, root: Path, *names: str) -> Path:
     """Mark local models downloaded in *root* (the marker alone) and point to it."""
+    from roomkit_providers.local_models import find_local_model
+
     monkeypatch.setenv("ROOMKIT_MODELS_DIR", str(root))
     for name in names:
         model = find_local_model(name)
@@ -207,6 +208,7 @@ def test_a_denoiser_model_file_overrides_the_local_model(monkeypatch, tmp_path) 
 def test_a_missing_local_model_exits_with_the_download_command(
     monkeypatch, caplog, tmp_path, stage, mode, model
 ) -> None:
+    pytest.importorskip("roomkit_providers")
     monkeypatch.setenv("TURN_DETECTOR" if stage == "TURN" else stage, mode)
     monkeypatch.delenv(f"{stage}_MODEL", raising=False)
     monkeypatch.setenv("ROOMKIT_MODELS_DIR", str(tmp_path))
@@ -215,7 +217,7 @@ def test_a_missing_local_model_exits_with_the_download_command(
         build()
 
     assert excinfo.value.code == 1
-    assert f"python -m roomkit.local_models download {model}" in caplog.text
+    assert f"python -m roomkit_providers.local_models download {model}" in caplog.text
 
 
 @pytest.mark.parametrize("mode", ["ten", "silero"])

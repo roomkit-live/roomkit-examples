@@ -11,10 +11,10 @@ Audio pipeline:
   Mic → [Denoiser] → VAD → Parakeet TDT STT → Local LLM → TTS → Speaker
 
 Prerequisites:
-    pip install "roomkit-providers[local-audio,sherpa-pipeline]>=0.16.0"
+    pip install "roomkit-providers[local-audio,sherpa-pipeline]>=0.31.0"
 
 Models (download once, while online; Parakeet is about 490 MB):
-    python -m roomkit.local_models download parakeet-tdt-0.6b-v3-int8 ten-vad
+    python -m roomkit_providers.local_models download parakeet-tdt-0.6b-v3-int8 ten-vad
     uvx --from huggingface-hub hf download gradium/phonon-31m-en config.json tokenizer.json model.q8.gguf default-voice.safetensors
     # with VAD_MODEL_TYPE=silero: silero-vad; with DENOISE=1: gtcrn-simple
 

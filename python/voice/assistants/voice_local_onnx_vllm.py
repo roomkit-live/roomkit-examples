@@ -15,7 +15,7 @@ Audio flows through the full pipeline:
   → sherpa-onnx STT → Local LLM → Phonon TTS → [Recorder tap] → Speaker
 
 Requirements:
-    pip install "roomkit-providers[local-audio,sherpa-pipeline]>=0.16.0"
+    pip install "roomkit-providers[local-audio,sherpa-pipeline]>=0.31.0"
     Optional: roomkit-providers[webrtc-aec] for AEC=webrtc, roomkit-providers[smart-turn] for
     SMART_TURN=1
     A local LLM server — pick one:
@@ -51,13 +51,13 @@ GPU acceleration (CUDA) for sherpa-onnx:
 
 Models (download once, while online):
     # VAD (TEN-VAD), STT (Kroko zipformer, streaming), TTS (Gradium Phonon)
-    python -m roomkit.local_models download \\
+    python -m roomkit_providers.local_models download \\
         ten-vad zipformer-en-kroko-2025-08-06
     uvx --from huggingface-hub hf download gradium/phonon-31m-en config.json tokenizer.json model.q8.gguf default-voice.safetensors
     # Optional: denoiser (DENOISE=1), turn detection (SMART_TURN=1)
-    python -m roomkit.local_models download gtcrn-simple smart-turn-v3.2-cpu
+    python -m roomkit_providers.local_models download gtcrn-simple smart-turn-v3.2-cpu
 
-    `python -m roomkit.local_models list` shows the other models the
+    `python -m roomkit_providers.local_models list` shows the other models the
     STT_MODEL and VAD_MODEL variables take.
 
 Run with Ollama (recommended):
@@ -124,7 +124,7 @@ Environment variables:
 
     --- Turn detection (optional) ---
     SMART_TURN          1 enables audio-native turn detection (smart-turn-v3.2-cpu)
-                        (default: 0). Requires: pip install "roomkit-providers[smart-turn]>=0.14.0"
+                        (default: 0). Requires: pip install "roomkit-providers[smart-turn]>=0.31.0"
     SMART_TURN_THRESHOLD  Completion probability threshold 0-1 (default: 0.5)
 
     --- Other ---

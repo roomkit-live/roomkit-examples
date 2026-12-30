@@ -14,7 +14,7 @@ Requirements:
       Ollama: ollama pull qwen3:8b && ollama serve
 
     Models (download once, while online):
-      python -m roomkit.local_models download ten-vad qwen3-asr-0.6b-int8
+      python -m roomkit_providers.local_models download ten-vad qwen3-asr-0.6b-int8
       uvx --from huggingface-hub hf download gradium/phonon-31m-en config.json tokenizer.json model.q8.gguf default-voice.safetensors
 
 Run:

@@ -18,9 +18,9 @@ Requirements:
 Models (download once, while online):
     # VAD: TEN-VAD; STT: Kroko, a Zipformer transducer, French, streaming
     # (model license: huggingface.co/Banafo/Kroko-ASR)
-    python -m roomkit.local_models download ten-vad zipformer-fr-kroko-2025-08-06
+    python -m roomkit_providers.local_models download ten-vad zipformer-fr-kroko-2025-08-06
     # Turn detection (optional, multilingual): a pause no longer splits a sentence
-    python -m roomkit.local_models download smart-turn-v3.2-cpu
+    python -m roomkit_providers.local_models download smart-turn-v3.2-cpu
 
     Extract the French INT8 export from
     https://huggingface.co/Duf-1/pocket-tts-sherpa-onnx and set
@@ -119,7 +119,7 @@ from roomkit import (
     RoomKit,
     VoiceChannel,
 )
-from roomkit.local_models import is_downloaded
+from roomkit_providers.local_models import is_downloaded
 from roomkit.providers.ai import AIProvider
 from roomkit.tools import MCPToolProvider
 from roomkit.voice.pipeline import AECProvider, AudioPipelineConfig, PipelineDebugTaps

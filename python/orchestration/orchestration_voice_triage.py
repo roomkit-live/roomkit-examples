@@ -13,10 +13,10 @@ is ready, it's injected into the advisor's context and shared on the next turn.
     SIP Call → VoiceChannel → Triage → Advisor → (background: Insurance lookup)
 
 Requirements:
-    pip install "roomkit[gemini,elevenlabs]" "roomkit-providers[sip,sherpa-pipeline]>=0.17.0"
+    pip install "roomkit[gemini,elevenlabs]" "roomkit-providers[sip,sherpa-pipeline]>=0.31.0"
 
 Models (download once, while online):
-    python -m roomkit.local_models download ten-vad
+    python -m roomkit_providers.local_models download ten-vad
 
 Run with:
     GEMINI_API_KEY=... DEEPGRAM_API_KEY=... ELEVENLABS_API_KEY=... \\

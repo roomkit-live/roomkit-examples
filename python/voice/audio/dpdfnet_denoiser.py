@@ -18,7 +18,7 @@ unchanged, with a warning.
 
 Models (download once, while online)::
 
-    python -m roomkit.local_models download dpdfnet2 gtcrn-simple
+    python -m roomkit_providers.local_models download dpdfnet2 gtcrn-simple
 
 Test audio (download once, into voice/audio/models/)::
 
@@ -30,11 +30,11 @@ Test audio (download once, into voice/audio/models/)::
 
 The same release has ``dpdfnet_baseline.onnx`` (lighter), ``dpdfnet4.onnx`` and
 ``dpdfnet8.onnx``: download one and pass it with ``--model``. For a 48 kHz
-file, ``python -m roomkit.local_models download dpdfnet2-48khz-hr`` and pass
-``--model "$(python -m roomkit.local_models path dpdfnet2-48khz-hr)/dpdfnet2_48khz_hr.onnx"``.
+file, ``python -m roomkit_providers.local_models download dpdfnet2-48khz-hr`` and pass
+``--model "$(python -m roomkit_providers.local_models path dpdfnet2-48khz-hr)/dpdfnet2_48khz_hr.onnx"``.
 
 Requires:
-    pip install "roomkit-providers[sherpa-pipeline]>=0.14.0"
+    pip install "roomkit-providers[sherpa-pipeline]>=0.31.0"
 
 Run with:
     uv run --extra sherpa-onnx python -m voice.audio.dpdfnet_denoiser

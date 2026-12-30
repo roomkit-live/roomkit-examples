@@ -20,10 +20,10 @@ How it works:
      Accumulated audio and text are combined when the turn completes.
 
 Requirements:
-    pip install "roomkit-providers[local-audio,sherpa-pipeline,smart-turn]>=0.16.0"
+    pip install "roomkit-providers[local-audio,sherpa-pipeline,smart-turn]>=0.31.0"
 
 Models (download once, while online):
-    python -m roomkit.local_models download \\
+    python -m roomkit_providers.local_models download \\
         smart-turn-v3.2-cpu ten-vad zipformer-en-kroko-2025-08-06
     uvx --from huggingface-hub hf download gradium/phonon-31m-en config.json tokenizer.json model.q8.gguf default-voice.safetensors
 
@@ -47,7 +47,7 @@ Environment variables:
 
     --- Local speech models ---
     STT_MODEL             Local STT model (default: zipformer-en-kroko-2025-08-06;
-                          python -m roomkit.local_models list --kind sherpa-onnx-stt)
+                          python -m roomkit_providers.local_models list --kind sherpa-onnx-stt)
     TTS_MODEL             phonon-31m-en (default) or kokoro-int8-multi-lang-v1_0
 
     --- VAD (sherpa-onnx) ---

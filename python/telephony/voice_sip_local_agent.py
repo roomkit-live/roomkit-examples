@@ -15,17 +15,17 @@ on-premise telephony AI.
 Every call joins the ``support`` room.
 
 Requirements:
-    pip install "roomkit[openai]" "roomkit-providers[sip,sherpa-pipeline]>=0.17.0"
+    pip install "roomkit[openai]" "roomkit-providers[sip,sherpa-pipeline]>=0.31.0"
     A local LLM server — pick one:
       Ollama:   ollama pull qwen3:8b && ollama serve
       vLLM:     vllm serve Qwen/Qwen3-8B --port 8000
 
 Models (download once, while online):
-    python -m roomkit.local_models download \\
+    python -m roomkit_providers.local_models download \\
         ten-vad zipformer-en-kroko-2025-08-06
     uvx --from huggingface-hub hf download gradium/phonon-31m-en config.json tokenizer.json model.q8.gguf default-voice.safetensors
     # Denoiser (optional, recommended for noisy phone lines; DENOISE=1)
-    python -m roomkit.local_models download gtcrn-simple
+    python -m roomkit_providers.local_models download gtcrn-simple
 
 Usage:
     LLM_MODEL=qwen3:8b \\
@@ -49,7 +49,7 @@ Environment variables:
 
     --- STT (sherpa-onnx) ---
     STT_MODEL           Local STT model (default: zipformer-en-kroko-2025-08-06;
-                        python -m roomkit.local_models list --kind sherpa-onnx-stt)
+                        python -m roomkit_providers.local_models list --kind sherpa-onnx-stt)
 
     --- Local TTS ---
     TTS_MODEL           phonon-31m-en (default) or kokoro-int8-multi-lang-v1_0
